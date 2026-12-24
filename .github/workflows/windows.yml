@@ -1,0 +1,35 @@
+name: Build Liqwig Glass for Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['RELEASE.md']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile the x64 backdrop and package the mod
+        shell: cmd
+        run: call tools\build-windows.cmd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Liqwig-Glass-RC4-Windows
+          path: dist/*
+          if-no-files-found: error
+      - name: Publish RC4 as a prerelease
+        if: github.event_name == 'push' && github.repository == 'Dreirox/Liqwig-Glass'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = (Get-ChildItem dist -File).FullName
+          gh release create v0.5.1-beta.1.rc.4 @files --target "$env:GITHUB_SHA" --prerelease --title "Liqwig Glass · Beta 1 RC4" --notes-file RELEASE.md
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

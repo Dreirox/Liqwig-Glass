@@ -1,0 +1,38 @@
+// Liqwig Glass — Dreirox — Beta 1 RC 4
+// Bundled palette; editable accent in Liqwig Glass settings.
+// Omitted named colors remain stock; gradient choice has global scope.
+Gradient: false
+
+// General UI accent; red Record/arm and other dedicated semantic roles are not set.
+Accent (default): #F5F5F5
+Accent (hitech): #F5F5F5
+Implicit On (subtle): #E4E4E4
+Number field bar background: #E4E4E4
+Knob Value Color: #F5F5F5
+Meter Hitech: #F5F5F5
+
+// Equal neutral endpoints for the shared native control palette.
+Knob Body: #4B4B4B73
+Knob Body Lighter: #4B4B4B73
+Knob Body Lightest: #4B4B4B73
+Knob Body Darkest: #4B4B4B73
+Knob Stroke: #303030B8
+Knob Emboss Highlight: #FFFFFF00
+Knob Emboss Shadow: #00000000
+Knob Value Background: #AAAAAA40
+Knob Value Background (dark): #30303066
+
+// Neutral default notification roles; integrated theme can apply the chosen tint to backings.
+Notification Background: #292929
+Notification Normal: #F5F5F5
+Notification Error: #FFD0D0
+Popup Notification Background: #292929E6
+
+// Browser-only selection roles; resolved with the active accent.
+Dark tree background (selected): #707070
+Dark tree background (standby selected): #4B4B4B
+Dark tree selection frame: #A5A5A5
+
+// Loading progress fill and track; follow effective tint independently of accent.
+Progress bar: #A0A0A0
+Progress background: #393939BB

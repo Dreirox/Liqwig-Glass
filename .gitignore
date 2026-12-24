@@ -1,0 +1,12 @@
+/build/
+/dist/
+/deps/
+*.log
+*.tsv
+*.dll
+*.pdb
+*.obj
+*.exp
+*.lib
+*.class
+*.zip

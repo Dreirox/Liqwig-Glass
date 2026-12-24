@@ -1,0 +1,40 @@
+"""Package the RC4 helper and, for the Windows release, its native backdrop."""
+from pathlib import Path
+import argparse, hashlib, io, json, struct, zipfile
+
+root=Path(__file__).resolve().parents[1]
+mod=root/'bitwig-liquid-glass'
+parser=argparse.ArgumentParser()
+parser.add_argument('--existing-native', action='store_true')
+args=parser.parse_args()
+name='existing-native' if args.existing_native else 'windows-x64'
+out=root/'dist'/('liqwig-glass-beta-1-rc-4-'+name+'.zip')
+out.parent.mkdir(exist_ok=True)
+manifest=json.loads((mod/'mod.json').read_text(encoding='utf-8'))
+assert manifest['mod']['id']==mod.name and manifest['mod']['version']=='0.5.1-beta.1.rc.4'
+parts={k:(mod/k).read_bytes() for k in ('README.md','helper.jar','actions.properties','preferences.properties','theme/liquid-glass-theme.bte')}
+parts['LICENSE']=(root/'LICENSE').read_bytes()
+with zipfile.ZipFile(io.BytesIO(parts['helper.jar'])) as jar:
+    assert jar.testzip() is None
+    assert {'LiquidGlassNativeProbe.class','GlassProbe.class','dev/dreirox/glass/GlassState.class'}<=set(jar.namelist())
+    assert all(not x.startswith(('com/bitwig/','bml/')) for x in jar.namelist())
+    assert b'glass_theme_map_v39' not in jar.read('dev/dreirox/glass/GlassPrefs.class')
+if not args.existing_native:
+    dll=(root/'build/liqwig-glass.dll').read_bytes()
+    assert dll[:2]==b'MZ'
+    offset=struct.unpack_from('<I',dll,60)[0]
+    assert dll[offset:offset+6]==b'PE\x00\x00\x64\x86'
+    assert struct.unpack_from('<H',dll,offset+22)[0]&0x2000
+    assert b'Java_LiquidGlassNativeProbe_snapshot\x00' in dll
+    key='native/liqwig-glass.dll'
+    parts[key]=dll
+    manifest['resources']['windows-backdrop']={'kind':'file','path':key,'media_type':'application/octet-stream'}
+parts['mod.json']=(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n').encode()
+with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
+    for k,data in sorted(parts.items()):
+        z.writestr(mod.name+'/'+k,data)
+with zipfile.ZipFile(out) as z:
+    assert z.testzip() is None
+    assert all(mod.name+'/'+r['path'] in z.namelist() for r in manifest['resources'].values())
+out.with_suffix('.zip.sha256').write_text(hashlib.sha256(out.read_bytes()).hexdigest()+'  '+out.name+'\n')
+print(out)
