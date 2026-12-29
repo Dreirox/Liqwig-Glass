@@ -30,7 +30,7 @@ Click a picture to see it in full size.
 
 ![Bitwig mixer with the Frutiger Aero palette](screenshots/frutiger-aero-mixer.png)
 
-**Midnight Fjonrd**
+**Midnight Fjord**
 
 ![Bitwig arranger and devices with a blue tint](screenshots/blue-arranger.png)
 
@@ -38,7 +38,7 @@ Click a picture to see it in full size.
 
 ![Bitwig arranger, mixer and devices with a dark tint](screenshots/dark-mixer.png)
 
-**Black cherry with the piano roll**
+**Black Cherry with the piano roll**
 
 ![Bitwig piano roll with a rose tint](screenshots/rose-piano-roll.png)
 
