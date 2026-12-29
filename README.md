@@ -4,7 +4,7 @@
 
 Glass look for Bitwig Studio 6.1.4 and Patchbay on Windows x64: see-through panels, rounded controls and a blurred desktop behind the window.
 
-![Bitwig mixer with the Frutiger Aero palette](screenshots/frutiger-aero-mixer.jpg)
+![Bitwig arranger with the Frutiger Aero palette](screenshots/frutiger-aero-arranger.jpg)
 
 ## What you can change
 
@@ -15,6 +15,10 @@ Glass look for Bitwig Studio 6.1.4 and Patchbay on Windows x64: see-through pane
 - Roundness, opacity and visual hierarchy, plus switches for single panels.
 
 ## Screenshots
+
+**Frutiger Aero mixer**
+
+![Bitwig mixer with the Frutiger Aero palette](screenshots/frutiger-aero-mixer.jpg)
 
 **Violet tint**
 
