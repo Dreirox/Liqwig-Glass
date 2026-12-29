@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as td:
   b=h['bridge']
   b['descriptor']=re.sub(r'L([^;]+);',lambda m:'L'+reverse.get(m[1],m[1])+';',b['descriptor'])
  data['built_against']['bitwig_version']='6.1.4'
- data['mod']['version']='0.6.0-beta.2.614'
+ data['mod']['version']='0.6.0-beta.2.0.1.614'
  # Keep path comparisons in 6.1 vocabulary, including string switches and compound paths.
  # Only include aliases needed by the mod. Translate the two reflected gradient fields explicitly.
  stage=tmp/'src';shutil.copytree(mod/'src',stage)

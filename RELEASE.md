@@ -1,5 +1,7 @@
 # Liqwig Glass Beta 2
 
+**Updated to 2.0.1:** fixes lighter and darker stripes in the arranger when zooming or panning, and gives the piano roll in Classic the same lighter grey as the arranger.
+
 ## New in Beta 2
 
 - **Glass everywhere by default.** Arranger, mixer, browser, inspector, detail editor and device panel no longer depend on a list of known parts, so far fewer solid blocks are left.

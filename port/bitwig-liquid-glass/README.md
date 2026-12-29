@@ -1,6 +1,6 @@
 # Liqwig Glass
 
-**Beta 2** by Dreirox
+**Beta 2.0.1** by Dreirox
 
 Glass look for Bitwig Studio 6.1.4 and Patchbay on Windows x64: see-through panels, rounded controls and a blurred desktop behind the window.
 

@@ -4,7 +4,7 @@
     "id": "bitwig-liquid-glass",
     "name": "Liqwig Glass",
     "area": "Appearance",
-    "version": "0.6.0-beta.2.614",
+    "version": "0.6.0-beta.2.0.1.614",
     "author": "dreirox",
     "description": "Translucent panels, rounded controls and Windows backdrops for Bitwig Studio. Includes the native bridge.",
     "tags": [
@@ -827,6 +827,12 @@
       "owner": "aMh",
       "name": "MRY",
       "descriptor": "(LPUL;LbiQ;LaZv;)V"
+    },
+    "offset-exact-color": {
+      "kind": "method",
+      "owner": "com.bitwig.graphics.eD",
+      "name": "MRY",
+      "descriptor": "(Liok;)V"
     }
   },
   "hooks": [
@@ -2660,6 +2666,21 @@
       "bridge": {
         "method": "createTimelinePicture",
         "descriptor": "(Ldve;Z)LdoR;",
+        "args": []
+      }
+    },
+    {
+      "id": "offset-exact-color",
+      "target": "offset-exact-color",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEINTERFACE",
+        "target": "editor-piano-key-brush",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "exactColor",
+        "descriptor": "(Lcom/bitwig/graphics/SYo;Liok;)V",
         "args": []
       }
     }

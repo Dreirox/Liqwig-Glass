@@ -410,7 +410,7 @@ public final class GlassProbe {
     }
     // lwq.v33 paints the base grid color explicitly, bypassing duh.a_.
     // Capture only the current invocation; its one rectangle call is replaced below.
-    private record LaneContext(rxJ graphics,String type,int panel,boolean diagnostic) {}
+    private record LaneContext(rxJ graphics,String type,int panel,boolean diagnostic,boolean content) {}
     private static final ThreadLocal<LaneContext> laneContext =new Slot<>();
     public static void enterLane(duh widget,rxJ graphics){
         laneContext.remove();
@@ -420,10 +420,10 @@ public final class GlassProbe {
             if(r!=null && r.panel()==4 && GlassState.arrangerEnabled() && GlassState.arrangerLanes()){
                 String type=widget.getClass().getName();
                 if(inRuler(widget))return;
-                laneContext.set(new LaneContext(graphics,type,4,false));
+                laneContext.set(new LaneContext(graphics,type,4,false,true));
             }else if(r!=null && r.panel()==6 && (GlassState.editorLanes() || GlassState.debugPanel()==6)){
                 String type=widgetType(widget);
-                laneContext.set(new LaneContext(graphics,type,6,GlassState.debugPanel()==6));
+                laneContext.set(new LaneContext(graphics,type,6,GlassState.debugPanel()==6,GlassState.classic()&&containsPath(compactPath(widget),TL+"QmE")));
                 {if(GlassState.detailedLog()&&GlassState.claimLog("editor-lane-entry:"+type))GlassState.log("Detail Editor lane reached: size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
             }
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("lane-entry-error"))GlassState.log("Arranger lane entry failed: "+e);}}
@@ -451,7 +451,7 @@ public final class GlassProbe {
             float opacity=(float)(GlassState.panelOpacity(ctx.panel())/100.0);
             int tint=GlassState.effectiveTint();
             Ieo color=GlassState.get()==8 ? new Ieo(0f,0.8f,1f,0.25f) :
-                GlassState.classic()&&ctx.panel()==4 ? new Ieo(CLASSIC_LANE,CLASSIC_LANE,CLASSIC_LANE,opacity) :
+                GlassState.classic()&&ctx.content() ? new Ieo(CLASSIC_LANE,CLASSIC_LANE,CLASSIC_LANE,classicLaneAlpha(opacity)) :
                 tint==2 ? new Ieo((float)(GlassState.effectiveRed()/255.0),(float)(GlassState.effectiveGreen()/255.0),(float)(GlassState.effectiveBlue()/255.0),opacity) :
                 tint==0 ? new Ieo(original.jaQ(),original.EwU(),original.qKA(),opacity) : new Ieo(0.08f,0.08f,0.09f,opacity);
 
@@ -464,6 +464,8 @@ public final class GlassProbe {
         if(!success)g.v33(x,y,width,height,original);
     }
     static final float CLASSIC_LANE=.52f;
+    /** Arranger and piano roll have the same grey in Bitwig 5, so they share one strength too. */
+    private static float classicLaneAlpha(float own){return GlassState.arrangerEnabled()&&GlassState.arrangerOpacity()<100?(float)(GlassState.arrangerOpacity()/100):own;}
     /**
      * The lines between the lanes are gaps with a light veil. Classic lanes are light themselves, and on clear glass
      * veil and lane ended up equally bright. The clearer the glass, the less veil: the gap then reads as a dark line, as in Bitwig 5.
@@ -2218,6 +2220,12 @@ public final class GlassProbe {
         }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("dev18-floating-shell","Floating shell fallback: "+failure);return false;}
     }
     /** Every color of the interface is packed here on its way to the renderer. */
+    /**
+     * Bitwig can set a color exactly or let the renderer adjust it. Everything see-through here is set exactly. More than
+     * 2000 pixels into a scrolled area Bitwig draws through a helper that turns "exact" into "adjusted", so the same glass
+     * came out darker there; zooming and panning across that point left stripes in the arranger.
+     */
+    public static void exactColor(rxJ g,Ieo color){if(darkTest())g.TUp(color);else g.YLV(color);}
     public static int lookColor(Ieo color){return GlassState.look(color.AxB());}
     private static final Set<duh> lookRoots=Collections.newSetFromMap(new WeakHashMap<>());
     static{GlassState.onLookChanged(GlassProbe::repaintAll);}
@@ -4280,6 +4288,7 @@ public final class GlassProbe {
         try{
             if(stock==null||stock.cPL()||!darkTest()||!GlassState.editorEnabled()||!GlassState.editorTools()||GlassState.editorOpacity()>=100
                 ||!pianoPitchCanvasPath(widget.SLz(),widget.skO(),compactPath(widget)))return stock;
+            if(GlassState.classic())return new Ieo(0f,0f,0f,.26f); // a light line would get lost on the lighter lanes
             return pitchSeparatorTint(stock,GlassState.dividerBrightness());
         }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("rc11-separator","Piano separator fallback: "+failure);return stock;}
     }
@@ -4864,7 +4873,9 @@ public final class GlassProbe {
         Region r=region(widget);
         if(r==null||!editorSeparatorPath(r.panel(),compactPath(widget)))return original;
         if(GlassState.opacityScan())OpacityScanner.focus(widget,"Dev20 editor lane separator");
-        return new Ieo(.90f,.90f,.90f,(float)(.06+.20*GlassState.dividerBrightness()/100));
+        float line=(float)(.06+.20*GlassState.dividerBrightness()/100);
+        if(GlassState.classic()&&containsPath(compactPath(widget),"aIA"))line*=classicLaneLine(classicLaneAlpha((float)(GlassState.editorOpacity()/100)));
+        return new Ieo(.90f,.90f,.90f,line);
     }
     public static Ieo editorSplitterColor(eeC theme,duh widget){
         Ieo original=theme.v33(widget);

@@ -1,5 +1,10 @@
 # Changelog
 
+## Beta 2.0.1 (0.6.0-beta.2.0.1)
+
+- Fixed: lighter and darker stripes in the arranger when zooming or panning. Glass had a slightly different tone more than 2000 pixels into a scrolled area.
+- Classic: the piano roll has the same lighter grey as the arranger.
+
 ## Beta 2 (0.6.0-beta.2)
 
 - **Glass everywhere by default.** Arranger, mixer, browser, inspector, detail editor and device panel no longer depend on a list of known parts, so far fewer solid blocks are left.

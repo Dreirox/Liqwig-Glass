@@ -628,7 +628,7 @@ public final class GlassState {
         widgetInspector=n;
         refreshInspectorIndicator();
         log("Widget inspector enabled="+n+" epoch="+widgetInspectorEpoch);
-        if(n)widgetInspectorReport("Liqwig Glass Beta 2 | Widget Inspector\nTime: "+Instant.now()+"\nEpoch: "+widgetInspectorEpoch+"\nCapture enabled; waiting for a pointer event in the project window.\n");
+        if(n)widgetInspectorReport("Liqwig Glass Beta 2.0.1 | Widget Inspector\nTime: "+Instant.now()+"\nEpoch: "+widgetInspectorEpoch+"\nCapture enabled; waiting for a pointer event in the project window.\n");
     }
     // A held shortcut can produce action events every 30 ms. Re-arm only
     // after a quiet interval; direct preference changes remain immediate.
@@ -737,7 +737,7 @@ public final class GlassState {
     /** Writes problems only, unless the detailed log is on. The file starts over at 2 MB. */
     public static synchronized void log(String message){
         if(!detailedLog&&!isProblem(message))return;
-        String s="[liqwig-glass Beta 2] "+Instant.now()+" "+message;
+        String s="[liqwig-glass Beta 2.0.1] "+Instant.now()+" "+message;
         System.err.println(s);
         try{
             Files.createDirectories(DIR);
