@@ -30,7 +30,7 @@ Click a picture to see it in full size.
 
 ![Bitwig mixer with the Frutiger Aero palette](screenshots/frutiger-aero-mixer.png)
 
-**Midnoght Fjonrd**
+**Midnight Fjonrd**
 
 ![Bitwig arranger and devices with a blue tint](screenshots/blue-arranger.png)
 
