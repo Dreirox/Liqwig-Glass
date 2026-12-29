@@ -4,6 +4,8 @@
 
 Glass look for Bitwig Studio 6.1.4 and Patchbay on Windows x64: see-through panels, rounded controls and a blurred desktop behind the window.
 
+![Bitwig mixer with the Frutiger Aero palette](screenshots/frutiger-aero-mixer.jpg)
+
 ## What you can change
 
 - **Backdrop:** Acrylic, Hyperglass, Mica, Mica Alt or Clear.
@@ -11,6 +13,20 @@ Glass look for Bitwig Studio 6.1.4 and Patchbay on Windows x64: see-through pane
 - **Accent color**, separate from the tint.
 - **Contrast, brightness and color intensity** of the whole interface.
 - Roundness, opacity and visual hierarchy, plus switches for single panels.
+
+## Screenshots
+
+**Violet tint**
+
+![Bitwig arranger with a violet tint](screenshots/violet-arranger.jpg)
+
+**Rose tint**
+
+![Bitwig arranger with a rose tint](screenshots/rose-arranger.jpg)
+
+**Dark blue tint**
+
+![Bitwig arranger with a dark blue tint](screenshots/dark-blue-arranger.jpg)
 
 ## Requirements
 
