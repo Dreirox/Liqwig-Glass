@@ -29,7 +29,7 @@ final class MaterialPreview {
     static boolean active(){return GlassState.widgetInspector()&&GlassState.get()==9&&GlassState.debugPanel()==0;}
     static boolean stockEligible(int mode,int debug,int panel,String theme,int red,int green,int blue,float alpha){
         int max=Math.max(red,Math.max(green,blue)),min=Math.min(red,Math.min(green,blue));
-        return mode==9&&debug==0&&theme!=null&&((panel>=1&&panel<=6&&theme.matches("Grey [0-5]"))||((panel==2||panel==3||panel==4||panel==5||panel==7)&&theme.equals("Display Background")))&&alpha>=.999f&&alpha<=1f&&min>=0&&max<=110&&max-min<=12;
+        return mode==9&&debug==0&&theme!=null&&((panel>=1&&panel<=6&&theme.matches("Grey [0-5]"))||((panel==2||panel==3||panel==4||panel==5||panel==7)&&theme.equals("Display Background")))&&alpha>=.999f&&alpha<=1f&&min>=0&&max<=110&&(max-min<=12||GlassProbe.coolBacking(red,green,blue));
     }
     private static void remember(duh w,Sample sample){
         synchronized(samples){
@@ -115,7 +115,7 @@ final class MaterialPreview {
         for(int i=0;w!=null&&i<64;i++,w=w.xxo()){
             if(i>0)chain.append(" <- ");chain.append(w.getClass().getName());
         }
-        String report="Liqwig Glass RC4 | Material experiment\nTime: "+java.time.Instant.now()+"\nEpoch: "+t.epoch+"\nPanel: "+s.panel+"\nRoute: "+(s.role==DEVICE_FACE_ROLE?"previously stock custom device face":s.stock()?"previously stock standard background":"existing glass")+"\nTheme: "+s.theme+"\nOriginal RGB: "+((s.rgb>>16)&255)+","+((s.rgb>>8)&255)+","+(s.rgb&255)+"\nBaseline alpha: "+s.alpha+"\nRequested alpha: "+p.alpha+"\nResult: "+result+"\nVisible bounds at pin: "+t.bounds+"\nHierarchy: "+chain+"\nSession-only experiment; no permanent rule saved.\n";
+        String report="Liqwig Glass Beta 1 | Material experiment\nTime: "+java.time.Instant.now()+"\nEpoch: "+t.epoch+"\nPanel: "+s.panel+"\nRoute: "+(s.role==DEVICE_FACE_ROLE?"previously stock custom device face":s.stock()?"previously stock standard background":"existing glass")+"\nTheme: "+s.theme+"\nOriginal RGB: "+((s.rgb>>16)&255)+","+((s.rgb>>8)&255)+","+(s.rgb&255)+"\nBaseline alpha: "+s.alpha+"\nRequested alpha: "+p.alpha+"\nResult: "+result+"\nVisible bounds at pin: "+t.bounds+"\nHierarchy: "+chain+"\nSession-only experiment; no permanent rule saved.\n";
         GlassState.materialPreviewReport(report);
         if(attempt)GlassState.materialAttemptReport(s.panel+":"+s.role+":"+s.theme+":"+s.rgb+":"+p.alpha+":"+chain,report);
         if(discovery)GlassState.materialDiscoveryReport(s.panel+":"+s.theme+":"+s.rgb+":"+p.alpha+":"+chain,report);

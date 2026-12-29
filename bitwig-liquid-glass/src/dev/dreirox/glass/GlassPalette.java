@@ -54,6 +54,87 @@ public record GlassPalette(Map<String,Integer> roles, boolean flat) {
             default -> -1;
         };
     }
+    /** A bright accent in the tint's own hue. Greys stay neutral instead of picking up a random color. */
+    public static int tintAccentRgb(int r,int g,int b){
+        r=clamp(r);g=clamp(g);b=clamp(b);
+        int max=Math.max(r,Math.max(g,b)),min=Math.min(r,Math.min(g,b));
+        if(max==0)return 0xEBEBEB;
+        double saturation=(max-min)/(double)max,target=saturation<.08?saturation:Math.max(.38,Math.min(.56,saturation*.85));
+        double scale=max==min?0:target/saturation;
+        return (vivid(r,max,scale)<<16)|(vivid(g,max,scale)<<8)|vivid(b,max,scale);
+    }
+    private static int vivid(int c,int max,double scale){return clamp((int)Math.round(235*(1-(max-c)/(double)max*scale)));}
+    /** Loud end of the volume meters; -1 keeps Bitwig's own colors. Colorless choices fall back to the other source. */
+    public static int meterTopRgb(int mode,int tintAccent,int accent){
+        if(mode<=0)return -1;
+        int first=mode==2?accent:tintAccent,second=mode==2?tintAccent:accent;
+        return colorful(first)?first:colorful(second)?second:-1;
+    }
+    private static boolean colorful(int rgb){
+        if(rgb<0)return false;
+        int r=(rgb>>>16)&255,g=(rgb>>>8)&255,b=rgb&255;
+        return Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b))>=25;
+    }
+    /** Menu and dashboard surfaces: the tint's hue, dark enough for white text, keeping darker fields darker. */
+    public static int shellTintRgb(int rgb,int r,int g,int b){
+        r=clamp(r);g=clamp(g);b=clamp(b);
+        int sr=(rgb>>>16)&255,sg=(rgb>>>8)&255,sb=rgb&255,max=Math.max(r,Math.max(g,b)),base=Math.max(sr,Math.max(sg,sb));
+        if(max==0||base>115)return rgb;
+        double scale=Math.max(44,Math.min(112,max))/(double)max*(.60+.40*Math.min(1,base/63d));
+        return (mix(sr,r*scale,.8)<<16)|(mix(sg,g*scale,.8)<<8)|mix(sb,b*scale,.8);
+    }
+    /**
+     * The palette's hue at the brightness that makes Frutiger Aero read as colored glass: as bright as white text allows.
+     * strength 0 returns the original dark tint, 1 the full color.
+     */
+    public static int[] vividTint(int[] rgb,double strength){
+        int max=Math.max(rgb[0],Math.max(rgb[1],rgb[2])),min=Math.min(rgb[0],Math.min(rgb[1],rgb[2]));
+        double s=max==0?0:(max-min)/(double)max,target=s<.08?s:Math.max(.32,Math.min(.72,s*1.05)),k=max==min?0:target/s;
+        int[] best=rgb.clone();
+        for(int top=max;top<=178;top++){
+            int[] c=new int[3];
+            for(int i=0;i<3;i++)c[i]=max==0?top:clamp((int)Math.round(top*(1-(max-rgb[i])/(double)max*k)));
+            if(luminance(c)>.155)break;
+            best=c;
+        }
+        double t=Math.max(0,Math.min(1,strength));
+        for(int i=0;i<3;i++)best[i]=mix(rgb[i],best[i],t);
+        return best;
+    }
+    private static double luminance(int[] c){
+        double[] w={.2126,.7152,.0722};double l=0;
+        for(int i=0;i<3;i++){double v=c[i]/255d;l+=w[i]*(v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));}
+        return l;
+    }
+    /** Neutral glass under a vivid tint: close to the panel color, dark stock surfaces a little deeper, light ones pale. */
+    public static int toneRgb(int rgb,int r,int g,int b){
+        int max=Math.max((rgb>>>16)&255,Math.max((rgb>>>8)&255,rgb&255));
+        if(max<=115){double k=.70+.18*Math.min(1,max/63d);return (clamp((int)Math.round(r*k))<<16)|(clamp((int)Math.round(g*k))<<8)|clamp((int)Math.round(b*k));}
+        double k=max/255d;
+        return (mix((rgb>>>16)&255,(r+(255-r)*.55)*k,.6)<<16)|(mix((rgb>>>8)&255,(g+(255-g)*.55)*k,.6)<<8)|mix(rgb&255,(b+(255-b)*.55)*k,.6);
+    }
+    /** Overall look: contrast, brightness and color intensity in percent, 100 = unchanged. Alpha is never touched. */
+    public static int[] lookTable(int contrast,int brightness){
+        double gamma=Math.pow(2,(100-Math.max(0,Math.min(200,brightness)))/100d*.9),slope=.5+Math.max(0,Math.min(200,contrast))/200d;
+        int[] table=new int[256];
+        for(int i=0;i<256;i++)table[i]=clamp((int)Math.round(255*(.4+(Math.pow(i/255d,gamma)-.4)*slope)));
+        return table;
+    }
+    public static int look(int argb,int[] table,int intensity){
+        int r=table[(argb>>>16)&255],g=table[(argb>>>8)&255],b=table[argb&255];
+        if(intensity!=100){
+            double k=intensity/100d,l=.2126*r+.7152*g+.0722*b;
+            r=mix(l,r,k);g=mix(l,g,k);b=mix(l,b,k);
+        }
+        return (argb&0xFF000000)|(r<<16)|(g<<8)|b;
+    }
+    /** Button faces under a vivid tint: clearly colored, never brighter than white text can stand. */
+    public static int vividFaceRgb(int rgb,int r,int g,int b){
+        int max=Math.max((rgb>>>16)&255,Math.max((rgb>>>8)&255,rgb&255));
+        double k=.62+.23*Math.min(1,max/115d),lift=max>115?.92:1;
+        return (mix((rgb>>>16)&255,r*lift,k)<<16)|(mix((rgb>>>8)&255,g*lift,k)<<8)|mix(rgb&255,b*lift,k);
+    }
+    private static int mix(double from,double to,double k){return clamp((int)Math.round(from+(to-from)*k));}
     private static int clamp(int x){return Math.max(0,Math.min(255,x));}
     public Map<String,Integer> resolve(int choice,int r,int g,int b){
         int rgb=accentRgb(choice,r,g,b);

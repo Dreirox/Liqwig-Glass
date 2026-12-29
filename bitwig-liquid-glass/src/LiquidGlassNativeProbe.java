@@ -4,7 +4,7 @@ import java.nio.file.*;
 public final class LiquidGlassNativeProbe {
     private LiquidGlassNativeProbe(){}
     private static native long snapshot();
-    private static boolean attempted,loaded;
+    private static boolean attempted,loaded,reported;
     public static synchronized void stage(){
         try{
             if(!attempted){
@@ -20,7 +20,7 @@ public final class LiquidGlassNativeProbe {
                 System.load(dll.toAbsolutePath().toString());
                 loaded=true;
             }
-            if(loaded)snapshot();
+            if(loaded){long info=snapshot();if(!reported){reported=true;GlassState.windowsInfo(info);}}
         }catch(RuntimeException|LinkageError e){
             loaded=false;
             GlassState.once("native-load","Windows backdrop unavailable. "+e);

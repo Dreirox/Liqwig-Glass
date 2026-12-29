@@ -36,23 +36,23 @@ public final class GlassState {
             return target;
         }catch(java.io.IOException|SecurityException ignored){return root;}
     }
-    private static final Path LOG=DIR.resolve("dreirox-liquid-glass-beta1-rc4.log"), CFG=DIR.resolve("dreirox-liquid-glass-v02.properties");
+    private static final Path LOG=DIR.resolve("dreirox-liquid-glass.log"), CFG=DIR.resolve("dreirox-liquid-glass-v02.properties");
     private static final Set<String> SEEN=ConcurrentHashMap.newKeySet();
     private static volatile int mode=read();
     private static final Path OPACITY=DIR.resolve("dreirox-liquid-glass-opacity.txt"), TINT=DIR.resolve("dreirox-liquid-glass-tint.txt"), BACKDROP=(GROUP_NATIVE?DIR:ROOT).resolve("dreirox-liquid-glass-backdrop.txt");
-    private static volatile int opacity=readInt(OPACITY,65,0,100), tint=readInt(TINT,0,0,2), backdrop=readInt(BACKDROP,1,0,4);
+    private static volatile int opacity=readInt(OPACITY,30,0,100), tint=readInt(TINT,0,0,2), backdrop=readInt(BACKDROP,1,0,4);
     private static final Path RED=DIR.resolve("dreirox-liquid-glass-red.txt"), GREEN=DIR.resolve("dreirox-liquid-glass-green.txt"), BLUE=DIR.resolve("dreirox-liquid-glass-blue.txt");
     private static volatile int red=readInt(RED,20,0,255), green=readInt(GREEN,20,0,255), blue=readInt(BLUE,23,0,255);
     private static final Path BROWSER=DIR.resolve("dreirox-liquid-glass-browser-enabled.txt"), INSPECTOR=DIR.resolve("dreirox-liquid-glass-inspector-enabled.txt"), DEVICE=DIR.resolve("dreirox-liquid-glass-device-enabled.txt");
     private static final Path INSPECTOR_OPACITY=DIR.resolve("dreirox-liquid-glass-inspector-opacity.txt"), DEVICE_OPACITY=DIR.resolve("dreirox-liquid-glass-device-opacity.txt");
-    private static volatile boolean browserEnabled=readInt(BROWSER,1,0,1)==1, inspectorEnabled=readInt(INSPECTOR,0,0,1)==1, deviceEnabled=readInt(DEVICE,0,0,1)==1;
-    private static volatile int inspectorOpacity=readInt(INSPECTOR_OPACITY,65,0,100), deviceOpacity=readInt(DEVICE_OPACITY,65,0,100);
+    private static volatile boolean browserEnabled=readInt(BROWSER,1,0,1)==1, inspectorEnabled=readInt(INSPECTOR,1,0,1)==1, deviceEnabled=readInt(DEVICE,1,0,1)==1;
+    private static volatile int inspectorOpacity=readInt(INSPECTOR_OPACITY,25,0,100), deviceOpacity=readInt(DEVICE_OPACITY,20,0,100);
     private static final Path INSPECTOR_SECTIONS=DIR.resolve("dreirox-liquid-glass-inspector-sections-v37.txt");
-    private static volatile boolean inspectorSections=readInt(INSPECTOR_SECTIONS,0,0,1)==1;
+    private static volatile boolean inspectorSections=readInt(INSPECTOR_SECTIONS,1,0,1)==1;
     private static final Path INSPECTOR_FADERS=DIR.resolve("dreirox-liquid-glass-inspector-faders-v40.txt");
-    private static volatile boolean inspectorFaders=readInt(INSPECTOR_FADERS,0,0,1)==1;
+    private static volatile boolean inspectorFaders=readInt(INSPECTOR_FADERS,1,0,1)==1;
     private static final Path INSPECTOR_HOST=DIR.resolve("dreirox-liquid-glass-inspector-host-v60.txt");
-    private static volatile boolean inspectorHost=readInt(INSPECTOR_HOST,0,0,1)==1;
+    private static volatile boolean inspectorHost=readInt(INSPECTOR_HOST,1,0,1)==1;
     public static boolean inspectorHost(){return inspectorHost;}
     public static void inspectorHost(boolean n){inspectorHost=n;writeInt(INSPECTOR_HOST,n?1:0);log("Inspector host backing setting="+n);}
     public static boolean inspectorFaders(){return inspectorFaders;}
@@ -60,77 +60,77 @@ public final class GlassState {
     public static boolean inspectorSections(){return inspectorSections;}
     public static void inspectorSections(boolean n){inspectorSections=n;writeInt(INSPECTOR_SECTIONS,n?1:0);log("Inspector section glass setting="+n);}
     private static final Path DEVICE_HEADERS=DIR.resolve("dreirox-liquid-glass-device-headers-v41.txt"), DEVICE_SHELLS=DIR.resolve("dreirox-liquid-glass-device-shells-v41.txt");
-    private static volatile boolean deviceHeaders=readInt(DEVICE_HEADERS,0,0,1)==1, deviceShells=readInt(DEVICE_SHELLS,0,0,1)==1;
+    private static volatile boolean deviceHeaders=readInt(DEVICE_HEADERS,1,0,1)==1, deviceShells=readInt(DEVICE_SHELLS,1,0,1)==1;
     public static boolean deviceHeaders(){return deviceHeaders;}
     public static void deviceHeaders(boolean n){deviceHeaders=n;writeInt(DEVICE_HEADERS,n?1:0);log("Device header glass setting="+n);}
     public static boolean deviceShells(){return deviceShells;}
     public static void deviceShells(boolean n){deviceShells=n;writeInt(DEVICE_SHELLS,n?1:0);log("Device shell glass setting="+n);}
     private static final Path DEVICE_FACES=DIR.resolve("dreirox-liquid-glass-device-faces-v84.txt");
-    private static volatile boolean deviceFaces=readInt(DEVICE_FACES,0,0,1)==1;
+    private static volatile boolean deviceFaces=readInt(DEVICE_FACES,1,0,1)==1;
     public static boolean deviceFaces(){return deviceFaces;}
     public static void deviceFaces(boolean n){deviceFaces=n;writeInt(DEVICE_FACES,n?1:0);log("Device control face glass setting="+n);}
     private static final Path GRIDCANVAS=DIR.resolve("dreirox-liquid-glass-gridCanvas-v86.txt");
-    private static volatile boolean gridCanvas=readInt(GRIDCANVAS,0,0,1)==1;
+    private static volatile boolean gridCanvas=readInt(GRIDCANVAS,1,0,1)==1;
     public static boolean gridCanvas(){return gridCanvas;}
     public static void gridCanvas(boolean n){gridCanvas=n;writeInt(GRIDCANVAS,n?1:0);log("Expanded Grid canvas glass setting="+n);}
     private static final Path DEVICEDISPLAYS=DIR.resolve("dreirox-liquid-glass-deviceDisplays-v86.txt");
-    private static volatile boolean deviceDisplays=readInt(DEVICEDISPLAYS,0,0,1)==1;
+    private static volatile boolean deviceDisplays=readInt(DEVICEDISPLAYS,1,0,1)==1;
     public static boolean deviceDisplays(){return deviceDisplays;}
     public static void deviceDisplays(boolean n){deviceDisplays=n;writeInt(DEVICEDISPLAYS,n?1:0);log("Device display backing glass setting="+n);}
     private static final Path DEVICEMETERS=DIR.resolve("dreirox-liquid-glass-deviceMeters-v86.txt");
-    private static volatile boolean deviceMeters=readInt(DEVICEMETERS,0,0,1)==1;
+    private static volatile boolean deviceMeters=readInt(DEVICEMETERS,1,0,1)==1;
     public static boolean deviceMeters(){return deviceMeters;}
     public static void deviceMeters(boolean n){deviceMeters=n;writeInt(DEVICEMETERS,n?1:0);log("Device meter backing glass setting="+n);}
     private static final Path DEVICELISTS=DIR.resolve("dreirox-liquid-glass-deviceLists-v86.txt");
-    private static volatile boolean deviceLists=readInt(DEVICELISTS,0,0,1)==1;
+    private static volatile boolean deviceLists=readInt(DEVICELISTS,1,0,1)==1;
     public static boolean deviceLists(){return deviceLists;}
     public static void deviceLists(boolean n){deviceLists=n;writeInt(DEVICELISTS,n?1:0);log("Device nested list backing glass setting="+n);}
     private static final Path BROWSERTABS=DIR.resolve("dreirox-liquid-glass-browserTabs-v88.txt");
-    private static volatile boolean browserTabs=readInt(BROWSERTABS,0,0,1)==1;
+    private static volatile boolean browserTabs=readInt(BROWSERTABS,1,0,1)==1;
     public static boolean browserTabs(){return browserTabs;}
     public static void browserTabs(boolean n){browserTabs=n;writeInt(BROWSERTABS,n?1:0);log("Browser filter tabs glass setting="+n);}
     private static final Path REMOTEPANELS=DIR.resolve("dreirox-liquid-glass-remotePanels-v88.txt");
-    private static volatile boolean remotePanels=readInt(REMOTEPANELS,0,0,1)==1;
+    private static volatile boolean remotePanels=readInt(REMOTEPANELS,1,0,1)==1;
     public static boolean remotePanels(){return remotePanels;}
     public static void remotePanels(boolean n){remotePanels=n;writeInt(REMOTEPANELS,n?1:0);log("Remote control headers and knobs glass setting="+n);}
     private static final Path DEVICEEDGES=DIR.resolve("dreirox-liquid-glass-deviceEdges-v88.txt");
-    private static volatile boolean deviceEdges=readInt(DEVICEEDGES,0,0,1)==1;
+    private static volatile boolean deviceEdges=readInt(DEVICEEDGES,1,0,1)==1;
     public static boolean deviceEdges(){return deviceEdges;}
     public static void deviceEdges(boolean n){deviceEdges=n;writeInt(DEVICEEDGES,n?1:0);log("Device corners and idle MIDI squares glass setting="+n);}
     private static final Path EQBANDS=DIR.resolve("dreirox-liquid-glass-eqBands-v88.txt");
-    private static volatile boolean eqBands=readInt(EQBANDS,0,0,1)==1;
+    private static volatile boolean eqBands=readInt(EQBANDS,1,0,1)==1;
     public static boolean eqBands(){return eqBands;}
     public static void eqBands(boolean n){eqBands=n;writeInt(EQBANDS,n?1:0);log("EQ band button backgrounds glass setting="+n);}
     private static final Path MIXERROWS=DIR.resolve("dreirox-liquid-glass-mixerRows-v88.txt");
-    private static volatile boolean mixerRows=readInt(MIXERROWS,0,0,1)==1;
+    private static volatile boolean mixerRows=readInt(MIXERROWS,1,0,1)==1;
     public static boolean mixerRows(){return mixerRows;}
     public static void mixerRows(boolean n){mixerRows=n;writeInt(MIXERROWS,n?1:0);log("Mixer device chain rows glass setting="+n);}
     private static final Path STRIPFRAMES=DIR.resolve("dreirox-liquid-glass-stripFrames-v88.txt");
-    private static volatile boolean stripFrames=readInt(STRIPFRAMES,0,0,1)==1;
+    private static volatile boolean stripFrames=readInt(STRIPFRAMES,1,0,1)==1;
     public static boolean stripFrames(){return stripFrames;}
     public static void stripFrames(boolean n){stripFrames=n;writeInt(STRIPFRAMES,n?1:0);log("Mixer and Inspector volume frames and pan glass setting="+n);}
     private static final Path TIMEVALUES=DIR.resolve("dreirox-liquid-glass-timeValues-v88.txt");
-    private static volatile boolean timeValues=readInt(TIMEVALUES,0,0,1)==1;
+    private static volatile boolean timeValues=readInt(TIMEVALUES,1,0,1)==1;
     public static boolean timeValues(){return timeValues;}
     public static void timeValues(boolean n){timeValues=n;writeInt(TIMEVALUES,n?1:0);log("Inspector Time Range values glass setting="+n);}
     private static final Path GRIDUPPER=DIR.resolve("dreirox-liquid-glass-gridUpper-v87.txt");
-    private static volatile boolean gridUpper=readInt(GRIDUPPER,0,0,1)==1;
+    private static volatile boolean gridUpper=readInt(GRIDUPPER,1,0,1)==1;
     public static boolean gridUpper(){return gridUpper;}
     public static void gridUpper(boolean n){gridUpper=n;writeInt(GRIDUPPER,n?1:0);log("Expanded Grid upper panel glass setting="+n);}
     private static final Path DEVICEVALUES=DIR.resolve("dreirox-liquid-glass-deviceValues-v87.txt");
-    private static volatile boolean deviceValues=readInt(DEVICEVALUES,0,0,1)==1;
+    private static volatile boolean deviceValues=readInt(DEVICEVALUES,1,0,1)==1;
     public static boolean deviceValues(){return deviceValues;}
     public static void deviceValues(boolean n){deviceValues=n;writeInt(DEVICEVALUES,n?1:0);log("Device number field backgrounds glass setting="+n);}
     private static final Path DEVICESLOTS=DIR.resolve("dreirox-liquid-glass-deviceSlots-v87.txt");
-    private static volatile boolean deviceSlots=readInt(DEVICESLOTS,0,0,1)==1;
+    private static volatile boolean deviceSlots=readInt(DEVICESLOTS,1,0,1)==1;
     public static boolean deviceSlots(){return deviceSlots;}
     public static void deviceSlots(boolean n){deviceSlots=n;writeInt(DEVICESLOTS,n?1:0);log("Compact Polymer module slot backgrounds glass setting="+n);}
     private static final Path DEVICEINSPECTOR=DIR.resolve("dreirox-liquid-glass-deviceInspector-v87.txt");
-    private static volatile boolean deviceInspector=readInt(DEVICEINSPECTOR,0,0,1)==1;
+    private static volatile boolean deviceInspector=readInt(DEVICEINSPECTOR,1,0,1)==1;
     public static boolean deviceInspector(){return deviceInspector;}
     public static void deviceInspector(boolean n){deviceInspector=n;writeInt(DEVICEINSPECTOR,n?1:0);log("Device and module Inspector backing glass setting="+n);}
     private static final Path BROWSER_INFO=DIR.resolve("dreirox-liquid-glass-browser-info-v61.txt");
-    private static volatile boolean browserInfo=readInt(BROWSER_INFO,0,0,1)==1;
+    private static volatile boolean browserInfo=readInt(BROWSER_INFO,1,0,1)==1;
     public static boolean browserInfo(){return browserInfo;}
     public static void browserInfo(boolean n){browserInfo=n;writeInt(BROWSER_INFO,n?1:0);log("Browser information backing setting="+n);}
     public static boolean browserEnabled(){return browserEnabled;}
@@ -147,8 +147,8 @@ public final class GlassState {
     public static void inspectorOpacity(double n){if(Double.isFinite(n)){inspectorOpacity=percent(n);writeInt(INSPECTOR_OPACITY,inspectorOpacity);}}
     public static void deviceOpacity(double n){if(Double.isFinite(n)){deviceOpacity=percent(n);writeInt(DEVICE_OPACITY,deviceOpacity);}}
     private static final Path ARRANGER=DIR.resolve("dreirox-liquid-glass-arranger-enabled.txt"), ARRANGER_OPACITY=DIR.resolve("dreirox-liquid-glass-arranger-opacity.txt");
-    private static volatile boolean arrangerEnabled=readInt(ARRANGER,0,0,1)==1;
-    private static volatile int arrangerOpacity=readInt(ARRANGER_OPACITY,80,0,100);
+    private static volatile boolean arrangerEnabled=readInt(ARRANGER,1,0,1)==1;
+    private static volatile int arrangerOpacity=readInt(ARRANGER_OPACITY,28,0,100);
     public static boolean arrangerEnabled(){return arrangerEnabled;}
     public static void arrangerEnabled(boolean n){arrangerEnabled=n;writeInt(ARRANGER,n?1:0);}
     public static double customArrangerOpacity(){return arrangerOpacity;}
@@ -156,10 +156,10 @@ public final class GlassState {
     public static void arrangerOpacity(double n){if(Double.isFinite(n)){arrangerOpacity=percent(n);writeInt(ARRANGER_OPACITY,arrangerOpacity);}}
     // New independent settings deliberately do not inherit the old combined toggle.
     private static final Path ARRANGER_HEADER=DIR.resolve("dreirox-liquid-glass-arranger-header-only.txt"), ARRANGER_RULER=DIR.resolve("dreirox-liquid-glass-arranger-ruler-layer.txt");
-    private static volatile boolean arrangerHeader=readInt(ARRANGER_HEADER,0,0,1)==1;
-    private static volatile int arrangerRuler=readInt(ARRANGER_RULER,0,0,5)==0?0:5;
+    private static volatile boolean arrangerHeader=readInt(ARRANGER_HEADER,1,0,1)==1;
+    private static volatile int arrangerRuler=readInt(ARRANGER_RULER,5,0,5)==0?0:5;
     private static final Path ARRANGER_ROWS=DIR.resolve("dreirox-liquid-glass-arranger-rows-v47.txt"), ARRANGER_AUTOMATION_HEADERS=DIR.resolve("dreirox-liquid-glass-arranger-automation-headers-v47.txt");
-    private static volatile boolean arrangerRows=readInt(ARRANGER_ROWS,0,0,1)==1, arrangerAutomationHeaders=readInt(ARRANGER_AUTOMATION_HEADERS,0,0,1)==1;
+    private static volatile boolean arrangerRows=readInt(ARRANGER_ROWS,1,0,1)==1, arrangerAutomationHeaders=readInt(ARRANGER_AUTOMATION_HEADERS,1,0,1)==1;
     public static boolean arrangerRows(){return arrangerRows;}
     public static void arrangerRows(boolean n){arrangerRows=n;writeInt(ARRANGER_ROWS,n?1:0);log("Arranger track row glass setting="+n);}
     public static boolean arrangerAutomationHeaders(){return arrangerAutomationHeaders;}
@@ -169,7 +169,7 @@ public final class GlassState {
     public static int arrangerRuler(){return arrangerRuler;}
     public static void arrangerRuler(int n){arrangerRuler=Math.max(0,Math.min(5,n));writeInt(ARRANGER_RULER,arrangerRuler);}
     private static final Path ARRANGER_POLISH=DIR.resolve("dreirox-liquid-glass-arranger-polish-v58.txt");
-    private static volatile boolean arrangerPolish=readInt(ARRANGER_POLISH,0,0,1)==1;
+    private static volatile boolean arrangerPolish=readInt(ARRANGER_POLISH,1,0,1)==1;
     public static boolean arrangerPolish(){return arrangerPolish;}
     public static void arrangerPolish(boolean n){arrangerPolish=n;writeInt(ARRANGER_POLISH,n?1:0);log("Arranger polish setting="+n);}
     private static final Path ARRANGER_LANES=DIR.resolve("dreirox-liquid-glass-arranger-lanes.txt");
@@ -179,26 +179,26 @@ public final class GlassState {
     public static boolean rulerEnabled(){return arrangerRuler!=0;}
     public static void rulerEnabled(boolean enabled){arrangerRuler(enabled?5:0);}
     private static final Path MIXER=DIR.resolve("dreirox-liquid-glass-mixer-enabled.txt"), MIXER_OPACITY=DIR.resolve("dreirox-liquid-glass-mixer-opacity.txt");
-    private static volatile boolean mixerEnabled=readInt(MIXER,0,0,1)==1;
-    private static volatile int mixerOpacity=readInt(MIXER_OPACITY,35,0,100);
+    private static volatile boolean mixerEnabled=readInt(MIXER,1,0,1)==1;
+    private static volatile int mixerOpacity=readInt(MIXER_OPACITY,30,0,100);
     public static boolean mixerEnabled(){return mixerEnabled;}
     public static void mixerEnabled(boolean n){mixerEnabled=n;writeInt(MIXER,n?1:0);}
     public static double customMixerOpacity(){return mixerOpacity;}
     public static double mixerOpacity(){return profileOpacity(5,mixerOpacity);}
     public static void mixerOpacity(double n){if(Double.isFinite(n)){mixerOpacity=percent(n);writeInt(MIXER_OPACITY,mixerOpacity);}}
     private static final Path MIXER_LAUNCHER=DIR.resolve("dreirox-liquid-glass-mixer-launcher-v62.txt");
-    private static volatile boolean mixerLauncher=readInt(MIXER_LAUNCHER,0,0,1)==1;
+    private static volatile boolean mixerLauncher=readInt(MIXER_LAUNCHER,1,0,1)==1;
     public static boolean mixerLauncher(){return mixerLauncher;}
     public static void mixerLauncher(boolean n){mixerLauncher=n;writeInt(MIXER_LAUNCHER,n?1:0);log("Mixer launcher setting="+n);}
     private static final Path MIXER_SCENES=DIR.resolve("dreirox-liquid-glass-mixer-scenes-v63.txt"), MIXER_STOP=DIR.resolve("dreirox-liquid-glass-mixer-stop-v63.txt");
-    private static volatile boolean mixerLauncherScenes=readInt(MIXER_SCENES,0,0,1)==1, mixerLauncherStop=readInt(MIXER_STOP,0,0,1)==1;
+    private static volatile boolean mixerLauncherScenes=readInt(MIXER_SCENES,1,0,1)==1, mixerLauncherStop=readInt(MIXER_STOP,1,0,1)==1;
     public static boolean mixerLauncherScenes(){return mixerLauncherScenes;}
     public static void mixerLauncherScenes(boolean n){mixerLauncherScenes=n;writeInt(MIXER_SCENES,n?1:0);log("Mixer launcher scenes setting="+n);}
     public static boolean mixerLauncherStop(){return mixerLauncherStop;}
     public static void mixerLauncherStop(boolean n){mixerLauncherStop=n;writeInt(MIXER_STOP,n?1:0);log("Mixer launcher stop setting="+n);}
     // Use a new opt-in key so the old experimental state cannot carry over.
     private static final Path MIXER_FADERS=DIR.resolve("dreirox-liquid-glass-mixer-faders-v35.txt");
-    private static volatile boolean mixerFaders=readInt(MIXER_FADERS,0,0,1)==1;
+    private static volatile boolean mixerFaders=readInt(MIXER_FADERS,1,0,1)==1;
     public static boolean mixerFaders(){return mixerFaders;}
     public static void mixerFaders(boolean n){mixerFaders=n;writeInt(MIXER_FADERS,n?1:0);log("Mixer fader backing setting="+n);}
     private static final Path ADAPTIVE_MIXER_FADERS=DIR.resolve("dreirox-liquid-glass-adaptive-mixer-faders-v95.txt");
@@ -206,20 +206,20 @@ public final class GlassState {
     public static boolean adaptiveMixerFaders(){return adaptiveMixerFaders;}
     public static void adaptiveMixerFaders(boolean n){adaptiveMixerFaders=n;writeInt(ADAPTIVE_MIXER_FADERS,n?1:0);log("Adaptive mixer fader width="+n);}
     private static final Path MIXER_METERS=DIR.resolve("dreirox-liquid-glass-mixer-large-meters-v36.txt");
-    private static volatile boolean mixerMeters=readInt(MIXER_METERS,0,0,1)==1;
+    private static volatile boolean mixerMeters=readInt(MIXER_METERS,1,0,1)==1;
     public static boolean mixerMeters(){return mixerMeters;}
     public static void mixerMeters(boolean n){mixerMeters=n;writeInt(MIXER_METERS,n?1:0);log("Mixer large meter setting="+n);}
     private static final Path EDITOR=DIR.resolve("dreirox-liquid-glass-editor-v42.txt"), EDITOR_LANES=DIR.resolve("dreirox-liquid-glass-editor-lanes-v42.txt"), EDITOR_OPACITY=DIR.resolve("dreirox-liquid-glass-editor-opacity-v42.txt");
-    private static volatile boolean editorEnabled=readInt(EDITOR,0,0,1)==1, editorLanes=readInt(EDITOR_LANES,0,0,1)==1;
-    private static volatile int editorOpacity=readInt(EDITOR_OPACITY,65,0,100);
+    private static volatile boolean editorEnabled=readInt(EDITOR,1,0,1)==1, editorLanes=readInt(EDITOR_LANES,1,0,1)==1;
+    private static volatile int editorOpacity=readInt(EDITOR_OPACITY,25,0,100);
     private static final Path EDITOR_CACHE=DIR.resolve("dreirox-liquid-glass-editor-cache-bypass-v43.txt");
     private static volatile boolean editorCacheBypass=readInt(EDITOR_CACHE,1,0,1)==1;
     public static boolean editorCacheBypass(){return editorCacheBypass;}
     public static void editorCacheBypass(boolean n){editorCacheBypass=n;writeInt(EDITOR_CACHE,n?1:0);log("Detail Editor cache bypass setting="+n);}
     private static final Path EDITOR_RULER=DIR.resolve("dreirox-liquid-glass-editor-ruler-v44.txt");
-    private static volatile boolean editorRuler=readInt(EDITOR_RULER,0,0,1)==1;
+    private static volatile boolean editorRuler=readInt(EDITOR_RULER,1,0,1)==1;
     private static final Path EDITOR_TOOLS=DIR.resolve("dreirox-liquid-glass-editor-tools-v54.txt"), EDITOR_OVERVIEW=DIR.resolve("dreirox-liquid-glass-editor-overview-v54.txt");
-    private static volatile boolean editorTools=readInt(EDITOR_TOOLS,0,0,1)==1, editorOverview=readInt(EDITOR_OVERVIEW,0,0,1)==1;
+    private static volatile boolean editorTools=readInt(EDITOR_TOOLS,1,0,1)==1, editorOverview=readInt(EDITOR_OVERVIEW,1,0,1)==1;
     public static boolean editorTools(){return editorTools;}
     public static void editorTools(boolean n){editorTools=n;writeInt(EDITOR_TOOLS,n?1:0);log("Detail Editor polish tools setting="+n);}
     public static boolean editorOverview(){return editorOverview;}
@@ -234,11 +234,11 @@ public final class GlassState {
     public static void editorLanes(boolean n){editorLanes=n;writeInt(EDITOR_LANES,n?1:0);log("Detail Editor lane setting="+n);}
     public static void editorOpacity(double n){if(Double.isFinite(n)){editorOpacity=percent(n);writeInt(EDITOR_OPACITY,editorOpacity);}}
     private static final Path CHROME_TITLE=DIR.resolve("dreirox-liquid-glass-chrome-title-v49.txt"), CHROME_TRANSPORT=DIR.resolve("dreirox-liquid-glass-chrome-transport-v49.txt"), CHROME_STATUS=DIR.resolve("dreirox-liquid-glass-chrome-status-v49.txt"), CHROME_OPACITY=DIR.resolve("dreirox-liquid-glass-chrome-opacity-v49.txt");
-    private static volatile boolean chromeTitle=readInt(CHROME_TITLE,0,0,1)==1, chromeTransport=readInt(CHROME_TRANSPORT,0,0,1)==1, chromeStatus=readInt(CHROME_STATUS,0,0,1)==1;
-    private static volatile int chromeOpacity=readInt(CHROME_OPACITY,55,0,100);
+    private static volatile boolean chromeTitle=readInt(CHROME_TITLE,1,0,1)==1, chromeTransport=readInt(CHROME_TRANSPORT,1,0,1)==1, chromeStatus=readInt(CHROME_STATUS,1,0,1)==1;
+    private static volatile int chromeOpacity=readInt(CHROME_OPACITY,33,0,100);
     private static final Path CHROME_DISPLAY=DIR.resolve("dreirox-liquid-glass-chrome-display-v50.txt"), CHROME_DISPLAY_OPACITY=DIR.resolve("dreirox-liquid-glass-chrome-display-opacity-v50.txt");
-    private static volatile boolean chromeDisplay=readInt(CHROME_DISPLAY,0,0,1)==1;
-    private static volatile int chromeDisplayOpacity=readInt(CHROME_DISPLAY_OPACITY,80,0,100);
+    private static volatile boolean chromeDisplay=readInt(CHROME_DISPLAY,1,0,1)==1;
+    private static volatile int chromeDisplayOpacity=readInt(CHROME_DISPLAY_OPACITY,38,0,100);
     public static boolean chromeDisplay(){return chromeDisplay;}
     public static void chromeDisplay(boolean n){chromeDisplay=n;writeInt(CHROME_DISPLAY,n?1:0);log("Interface chrome transport display setting="+n);}
     public static double customChromeDisplayOpacity(){return chromeDisplayOpacity;}
@@ -278,6 +278,27 @@ public final class GlassState {
     public static int tint(){return tint;}
     public static void tint(int n){int value=Math.max(0,Math.min(2,n));if(value!=tint){tint=value;writeInt(TINT,tint);if(tintPalette==0)tintChanged();}}
     public static int backdrop(){return backdrop;}
+    // Reported once by the native component: bits 40-61 Windows build, bit 62 Transparency effects off.
+    // 0 means unknown (older DLL, or not loaded), which never shows a warning.
+    private static volatile int windowsBuild;
+    private static volatile boolean transparencyOff;
+    public static void windowsInfo(long snapshot){
+        windowsBuild=(int)(snapshot>>>40)&0x3fffff;transparencyOff=(snapshot>>>62&1)==1;
+        if(windowsBuild==0)return;
+        once("windows-info","Windows build="+windowsBuild+" transparencyEffects="+!transparencyOff+" backdrop="+backdrop);
+        if(!systemBackdrops())once("windows-old","Acrylic, Mica and Mica Alt need Windows 11 22H2 (build 22621) or newer. Hyperglass is used instead.");
+        if(transparencyOff)once("windows-transparency","Transparency effects are off in Windows (Settings > Personalization > Colors). Backdrops may look solid.");
+    }
+    /** False only when Windows is known to predate the system backdrop materials. */
+    public static boolean systemBackdrops(){return windowsBuild==0||windowsBuild>=22621;}
+    /** Order and count are the saved setting's values. */
+    public static String[] backdropOptions(){
+        return systemBackdrops()?new String[]{"Clear / no blur","Acrylic","Hyperglass","Mica","Mica Alt"}
+            :new String[]{"Clear / no blur","Acrylic (Windows 11 only, uses Hyperglass)","Hyperglass","Mica (Windows 11 only, uses Hyperglass)","Mica Alt (Windows 11 only, uses Hyperglass)"};
+    }
+    public static String backdropLabel(){
+        return transparencyOff?"Windows backdrop (restart required, Transparency effects are off in Windows)":"Windows backdrop (restart required)";
+    }
     public static void backdrop(int n){backdrop=Math.max(0,Math.min(4,n));writeInt(BACKDROP,backdrop);}
 
     private static int read(){return 9;} // Retire unusable cyan material; keep saved tint and other settings.
@@ -287,42 +308,42 @@ public final class GlassState {
     public static boolean discoveredPolish(){return discoveredPolish;}
     public static void discoveredPolish(boolean n){discoveredPolish=n;writeInt(DISCOVERED_POLISH,n?1:0);log("Discovery polish setting="+n);}
     private static final Path ARRANGER_LAUNCHER=DIR.resolve("dreirox-liquid-glass-arranger-launcher-v77.txt");
-    private static volatile boolean arrangerLauncher=readInt(ARRANGER_LAUNCHER,0,0,1)==1;
+    private static volatile boolean arrangerLauncher=readInt(ARRANGER_LAUNCHER,1,0,1)==1;
     public static boolean arrangerLauncher(){return arrangerLauncher;}
     public static void arrangerLauncher(boolean n){arrangerLauncher=n;writeInt(ARRANGER_LAUNCHER,n?1:0);log("Arranger launcher setting="+n);}
     private static final Path ARRANGER_LAUNCHER_BACKING=DIR.resolve("dreirox-liquid-glass-arranger-launcher-backing-v78.txt");
-    private static volatile boolean arrangerLauncherBacking=readInt(ARRANGER_LAUNCHER_BACKING,0,0,1)==1;
+    private static volatile boolean arrangerLauncherBacking=readInt(ARRANGER_LAUNCHER_BACKING,1,0,1)==1;
     public static boolean arrangerLauncherBacking(){return arrangerLauncherBacking;}
     public static void arrangerLauncherBacking(boolean n){arrangerLauncherBacking=n;writeInt(ARRANGER_LAUNCHER_BACKING,n?1:0);log("Arranger launcher backing setting="+n);}
     private static final Path MIXER_STOPPED_STATUS=DIR.resolve("dreirox-liquid-glass-mixer-stopped-status-v78.txt");
-    private static volatile boolean mixerStoppedStatus=readInt(MIXER_STOPPED_STATUS,0,0,1)==1;
+    private static volatile boolean mixerStoppedStatus=readInt(MIXER_STOPPED_STATUS,1,0,1)==1;
     public static boolean mixerStoppedStatus(){return mixerStoppedStatus;}
     public static void mixerStoppedStatus(boolean n){mixerStoppedStatus=n;writeInt(MIXER_STOPPED_STATUS,n?1:0);log("Mixer launcher status setting="+n);}
     private static final Path PANEL_DIVIDERS=DIR.resolve("dreirox-liquid-glass-panel-dividers-v80.txt");
-    private static volatile boolean panelDividers=readInt(PANEL_DIVIDERS,0,0,1)==1;
+    private static volatile boolean panelDividers=readInt(PANEL_DIVIDERS,1,0,1)==1;
     public static boolean panelDividers(){return panelDividers;}
     public static void panelDividers(boolean n){panelDividers=n;writeInt(PANEL_DIVIDERS,n?1:0);log("Panel divider setting="+n);}
     private static final Path ARRANGERMETERS=DIR.resolve("dreirox-liquid-glass-arranger-meters-v81.txt");
-    private static volatile boolean arrangerMeters=readInt(ARRANGERMETERS,0,0,1)==1;
+    private static volatile boolean arrangerMeters=readInt(ARRANGERMETERS,1,0,1)==1;
     public static boolean arrangerMeters(){return arrangerMeters;}
     public static void arrangerMeters(boolean n){arrangerMeters=n;writeInt(ARRANGERMETERS,n?1:0);log("Arranger compact meter glass setting="+n);}
     private static final Path TOOLBARMETERS=DIR.resolve("dreirox-liquid-glass-toolbar-meters-v81.txt");
-    private static volatile boolean toolbarMeters=readInt(TOOLBARMETERS,0,0,1)==1;
+    private static volatile boolean toolbarMeters=readInt(TOOLBARMETERS,1,0,1)==1;
     public static boolean toolbarMeters(){return toolbarMeters;}
     public static void toolbarMeters(boolean n){toolbarMeters=n;writeInt(TOOLBARMETERS,n?1:0);log("Transport meter glass setting="+n);}
     private static final Path TRACKVOLUME=DIR.resolve("dreirox-liquid-glass-track-volume-v81.txt");
-    private static volatile boolean trackVolume=readInt(TRACKVOLUME,0,0,1)==1;
+    private static volatile boolean trackVolume=readInt(TRACKVOLUME,1,0,1)==1;
     public static boolean trackVolume(){return trackVolume;}
     public static void trackVolume(boolean n){trackVolume=n;writeInt(TRACKVOLUME,n?1:0);log("Track header volume slider glass setting="+n);}
     private static final Path TRACKPAN=DIR.resolve("dreirox-liquid-glass-track-pan-v82.txt");
-    private static volatile boolean trackPan=readInt(TRACKPAN,0,0,1)==1;
+    private static volatile boolean trackPan=readInt(TRACKPAN,1,0,1)==1;
     public static boolean trackPan(){return trackPan;}
     public static void trackPan(boolean n){trackPan=n;writeInt(TRACKPAN,n?1:0);log("Track header pan slider glass setting="+n);}
     private static final Path TRANSPORT_BUTTONS=DIR.resolve("dreirox-liquid-glass-transport-buttons.txt"),
         PILL_CONTROLS=DIR.resolve("dreirox-liquid-glass-pill-controls.txt"),
         CONTROL_ROUNDNESS=DIR.resolve("dreirox-liquid-glass-control-roundness.txt");
-    private static volatile boolean transportButtons=readInt(TRANSPORT_BUTTONS,0,0,1)==1,
-        pillControls=readInt(PILL_CONTROLS,0,0,1)==1;
+    private static volatile boolean transportButtons=readInt(TRANSPORT_BUTTONS,1,0,1)==1,
+        pillControls=readInt(PILL_CONTROLS,1,0,1)==1;
     private static volatile int controlRoundness=readInt(CONTROL_ROUNDNESS,100,0,100);
     private static final Path WHITE_ACTIVE_ICONS=DIR.resolve("dreirox-liquid-glass-white-active-icons.txt");
     private static volatile boolean whiteActiveIcons=readInt(WHITE_ACTIVE_ICONS,1,0,1)==1;
@@ -366,7 +387,7 @@ public final class GlassState {
         INSPECTOR_ALT=DIR.resolve("dreirox-liquid-glass-inspector-alt-beta2.txt"),
         SAMPLER_GLASS=DIR.resolve("dreirox-liquid-glass-sampler-beta2.txt"),
         VOLUME_POLISH=DIR.resolve("dreirox-liquid-glass-volume-polish-beta2.txt");
-    public static final int MAX_ACCENT=11;
+    public static final int MAX_ACCENT=12, TINT_ACCENT=12, AERO_PALETTE=14;
     private static final Path INTEGRATED_THEME=DIR.resolve("dreirox-liquid-glass-integrated-theme-beta1-dev11.txt"),
         DIVIDER_BRIGHTNESS=DIR.resolve("dreirox-liquid-glass-divider-brightness-beta1-dev11.txt");
     private static volatile boolean integratedTheme=readInt(INTEGRATED_THEME,1,0,1)==1;
@@ -412,7 +433,7 @@ public final class GlassState {
         TINT_PALETTE=DIR.resolve("dreirox-liquid-glass-tint-palette-beta4.txt"),
         INSPECTOR_CHAIN_ROWS=DIR.resolve("dreirox-liquid-glass-inspector-chain-rows-beta4.txt");
     private static volatile int opacityProfile=readInt(OPACITY_PROFILE,0,0,3),
-        tintPalette=readInt(TINT_PALETTE,0,0,13);
+        tintPalette=readInt(TINT_PALETTE,0,0,AERO_PALETTE);
     private static volatile boolean inspectorChainRows=readInt(INSPECTOR_CHAIN_ROWS,1,0,1)==1;
     // Browser, Inspector, Device chain, Arranger, Mixer, Detail Editor,
     // Window/transport, central transport display, popup/dashboard.
@@ -427,14 +448,77 @@ public final class GlassState {
         int selected=opacityProfile;
         return selected==0||panel<1||panel>9?custom:PROFILE_OPACITY[selected-1][panel-1];
     }
-    private static final int[][] PALETTES={{24,38,56},{53,39,31},{48,34,61},{10,36,26},{15,43,43},{22,32,58},{41,31,53},{54,29,39},{52,38,27},{34,40,46},{17,20,25}};
+    private static final int[][] PALETTES={{24,38,56},{53,39,31},{48,34,61},{10,36,26},{15,43,43},{22,32,58},{41,31,53},{54,29,39},{52,38,27},{34,40,46},{17,20,25},{36,122,170}};
     public static int tintPalette(){return tintPalette;}
-    public static void tintPalette(int n){int value=n>13?5:Math.max(0,n);if(value!=tintPalette){tintPalette=value;writeInt(TINT_PALETTE,tintPalette);tintChanged();}}
+    public static void tintPalette(int n){int value=n>AERO_PALETTE?5:Math.max(0,n);if(value!=tintPalette){tintPalette=value;writeInt(TINT_PALETTE,tintPalette);tintChanged();}}
     public static int effectiveTint(){return tintPalette==0?tint:tintPalette==4?0:tintPalette==5?1:2;}
-    private static double paletteChannel(int channel,int custom){int p=tintPalette;return p>=6?PALETTES[p-3][channel]:p<1||p>3?custom:PALETTES[p-1][channel];}
+    private static final int OBSIDIAN=10;
+    private static final Path TINT_INTENSITY=DIR.resolve("dreirox-liquid-glass-tint-intensity-rc13.txt");
+    private static volatile int tintIntensity=readInt(TINT_INTENSITY,100,0,100);
+    private static volatile int[][] shown=shownPalettes(tintIntensity);
+    // Frutiger Aero is already bright and Obsidian is meant to stay near black.
+    private static int[][] shownPalettes(int intensity){
+        int[][] result=new int[PALETTES.length][];
+        for(int i=0;i<result.length;i++)result[i]=i==OBSIDIAN||i==AERO_PALETTE-3?PALETTES[i]:blend(PALETTES[i],fullColor(i),intensity/100d);
+        return result;
+    }
+    public static double tintIntensity(){return tintIntensity;}
+    // Hues that end up next to each other at full brightness get a color of their own: Cool slate, Warm smoke, Violet dusk, Velvet Orchid, Burnished Copper.
+    private static int[] fullColor(int i){
+        return switch(i){case 0->new int[]{72,114,150};case 1->new int[]{128,106,94};case 2->new int[]{116,96,176};case 6->new int[]{150,80,166};case 8->new int[]{172,92,48};default->GlassPalette.vividTint(PALETTES[i],1);};
+    }
+    private static int[] blend(int[] a,int[] b,double t){int[] c=new int[3];for(int k=0;k<3;k++)c[k]=(int)Math.round(a[k]+(b[k]-a[k])*t);return c;}
+    public static void tintIntensity(double n){if(Double.isFinite(n)){int v=percent(n);if(v!=tintIntensity){shown=shownPalettes(v);tintIntensity=v;writeInt(TINT_INTENSITY,v);tintChanged();}}}
+    private static int paletteIndex(){int p=tintPalette;return p>=6?p-3:p>=1&&p<=3?p-1:-1;}
+    /** The tint is bright enough that neutral surfaces would look like holes in it, so they take its color too. */
+    public static boolean vivid(){int i=paletteIndex();return i>=0&&i!=OBSIDIAN&&(aero()||tintIntensity>=25);}
+    private static double paletteChannel(int channel,int custom){int i=paletteIndex();return i<0?custom:shown[i][channel];}
     public static double effectiveRed(){return paletteChannel(0,red);}
     public static double effectiveGreen(){return paletteChannel(1,green);}
     public static double effectiveBlue(){return paletteChannel(2,blue);}
+    public static boolean aero(){return tintPalette==AERO_PALETTE;}
+    /** Accent matching the current tint, or -1 when no tint color is in use. */
+    public static int tintAccentRgb(){
+        return effectiveTint()!=2?-1:aero()?0x5FE0F2:GlassPalette.tintAccentRgb((int)effectiveRed(),(int)effectiveGreen(),(int)effectiveBlue());
+    }
+    // "Tints Default" resolves to a custom color taken from the tint, or to the theme's own accent without one.
+    public static int accentChoice(){return toolbarAccent!=TINT_ACCENT?toolbarAccent:tintAccentRgb()<0?0:3;}
+    private static int accentChannel(int shift,int custom){int rgb=toolbarAccent==TINT_ACCENT?tintAccentRgb():-1;return rgb<0?custom:(rgb>>>shift)&255;}
+    public static int accentRed(){return accentChannel(16,toolbarRed);}
+    public static int accentGreen(){return accentChannel(8,toolbarGreen);}
+    public static int accentBlue(){return accentChannel(0,toolbarBlue);}
+    private static final Path METER_COLORS=DIR.resolve("dreirox-liquid-glass-meter-colors-rc10.txt"),
+        DIALOG_TINT=DIR.resolve("dreirox-liquid-glass-dialog-tint-rc10.txt"),
+        TOOLBAR_GROUPS=DIR.resolve("dreirox-liquid-glass-toolbar-groups-rc10.txt");
+    private static volatile int meterColors=readInt(METER_COLORS,1,0,2);
+    private static volatile boolean dialogTint=readInt(DIALOG_TINT,1,0,1)==1,toolbarGroups=readInt(TOOLBAR_GROUPS,1,0,1)==1;
+    private static final Path LOOK_CONTRAST=DIR.resolve("dreirox-liquid-glass-look-contrast-rc12.txt"),
+        LOOK_BRIGHTNESS=DIR.resolve("dreirox-liquid-glass-look-brightness-rc12.txt"),
+        LOOK_INTENSITY=DIR.resolve("dreirox-liquid-glass-look-intensity-rc12.txt");
+    /** One immutable snapshot, so a color is never adjusted with half-updated settings. table==null means unchanged. */
+    private record Look(int contrast,int brightness,int intensity,int[] table){
+        static Look of(int c,int b,int i){return new Look(c,b,i,c==100&&b==100&&i==100?null:GlassPalette.lookTable(c,b));}
+    }
+    private static volatile Look look=Look.of(readInt(LOOK_CONTRAST,100,0,200),readInt(LOOK_BRIGHTNESS,100,0,200),readInt(LOOK_INTENSITY,100,0,200));
+    private static volatile Runnable lookChange;
+    public static void onLookChanged(Runnable callback){lookChange=callback;}
+    public static int look(int argb){Look now=look;return now.table()==null?argb:GlassPalette.look(argb,now.table(),now.intensity());}
+    public static double contrast(){return look.contrast();}
+    public static double brightness(){return look.brightness();}
+    public static double intensity(){return look.intensity();}
+    private static int lookValue(double n){return (int)Math.round(Math.max(0,Math.min(200,n)));}
+    public static void contrast(double n){if(Double.isFinite(n)){int v=lookValue(n);setLook(Look.of(v,look.brightness(),look.intensity()));writeInt(LOOK_CONTRAST,v);}}
+    public static void brightness(double n){if(Double.isFinite(n)){int v=lookValue(n);setLook(Look.of(look.contrast(),v,look.intensity()));writeInt(LOOK_BRIGHTNESS,v);}}
+    public static void intensity(double n){if(Double.isFinite(n)){int v=lookValue(n);setLook(Look.of(look.contrast(),look.brightness(),v));writeInt(LOOK_INTENSITY,v);}}
+    private static void setLook(Look next){look=next;Runnable callback=lookChange;if(callback!=null)callback.run();}
+    /** 0 Bitwig colors, 1 white to tint, 2 white to accent. */
+    public static int meterColors(){return meterColors;}
+    public static void meterColors(int n){meterColors=Math.max(0,Math.min(2,n));writeInt(METER_COLORS,meterColors);}
+    public static int meterTopRgb(){return GlassPalette.meterTopRgb(meterColors,tintAccentRgb(),GlassPalette.accentRgb(accentChoice(),accentRed(),accentGreen(),accentBlue()));}
+    public static boolean dialogTint(){return dialogTint;}
+    public static void dialogTint(boolean n){dialogTint=n;writeInt(DIALOG_TINT,n?1:0);}
+    public static boolean toolbarGroups(){return toolbarGroups;}
+    public static void toolbarGroups(boolean n){toolbarGroups=n;writeInt(TOOLBAR_GROUPS,n?1:0);}
     public static boolean inspectorChainRows(){return inspectorChainRows;}
     public static void inspectorChainRows(boolean n){inspectorChainRows=n;writeInt(INSPECTOR_CHAIN_ROWS,n?1:0);}
     private static final Path HIERARCHY_STRENGTH=DIR.resolve("dreirox-liquid-glass-hierarchy-strength-v96.txt");
@@ -446,7 +530,7 @@ public final class GlassState {
     public static boolean dialogGlass(){return dialogGlass;}
     public static void dialogGlass(boolean n){dialogGlass=n;writeInt(DIALOG_GLASS,n?1:0);}
     private static final Path DIALOG_OPACITY=DIR.resolve("dreirox-liquid-glass-dialogOpacity-v93.txt");
-    private static volatile int dialogOpacity=readInt(DIALOG_OPACITY,80,0,100);
+    private static volatile int dialogOpacity=readInt(DIALOG_OPACITY,45,0,100);
     public static double customDialogOpacity(){return dialogOpacity;}
     public static double dialogOpacity(){return profileOpacity(9,dialogOpacity);}
     private static final Path NOTIFICATION_TONE=DIR.resolve("dreirox-liquid-glass-notificationTone-beta8.txt");
@@ -454,6 +538,8 @@ public final class GlassState {
     private static volatile Runnable notificationChange,controlTintChange;
     public static void onControlTintChanged(Runnable callback){controlTintChange=callback;}
     private static void tintChanged(){
+        if(toolbarAccent==TINT_ACCENT)accentChanged();
+        Runnable repaint=lookChange;if(repaint!=null)repaint.run();
         if(notificationTone==1)notificationChanged();
         else {Runnable callback=controlTintChange;if(callback!=null)callback.run();}
     }
@@ -479,7 +565,7 @@ public final class GlassState {
     private static volatile boolean modulatorGlass=readInt(MOD_GLASS,1,0,1)==1;
     public static boolean modulatorGlass(){return modulatorGlass;}
     public static void modulatorGlass(boolean n){modulatorGlass=n;writeInt(MOD_GLASS,n?1:0);}
-    public static Path scanPath(){return DIR.resolve("dreirox-liquid-glass-opacity-scan-beta1-rc4.tsv");}
+    public static Path scanPath(){return DIR.resolve("dreirox-liquid-glass-opacity-scan-beta1.tsv");}
     public static void registerScanChange(Runnable change){scanChange=change;}
     public static void opacityScan(boolean value){
         synchronized(GlassState.class){
@@ -522,7 +608,7 @@ public final class GlassState {
         widgetInspector=n;
         refreshInspectorIndicator();
         log("Widget inspector enabled="+n+" epoch="+widgetInspectorEpoch);
-        if(n)widgetInspectorReport("Liqwig Glass RC4 | Widget Inspector\nTime: "+Instant.now()+"\nEpoch: "+widgetInspectorEpoch+"\nCapture enabled; waiting for a pointer event in the project window.\n");
+        if(n)widgetInspectorReport("Liqwig Glass Beta 1 | Widget Inspector\nTime: "+Instant.now()+"\nEpoch: "+widgetInspectorEpoch+"\nCapture enabled; waiting for a pointer event in the project window.\n");
     }
     // A held shortcut can produce action events every 30 ms. Re-arm only
     // after a quiet interval; direct preference changes remain immediate.
@@ -605,5 +691,22 @@ public final class GlassState {
     public static boolean claimLog(String key){return SEEN.size()<500 && SEEN.add(key);}
     public static boolean detailedPaintDiagnostics(){return opacityScan()||widgetInspector()||debugPanel()!=0;}
     public static void once(String key,String message){if(claimLog(key))log(message);}
-    public static synchronized void log(String message){String s="[dreirox-liquid-glass-beta1-rc4] "+Instant.now()+" "+message;System.err.println(s);try{Files.createDirectories(DIR);Files.writeString(LOG,s+System.lineSeparator(),StandardOpenOption.CREATE,StandardOpenOption.APPEND);}catch(Exception ignored){}}
+    private static final Path DETAILED_LOG=DIR.resolve("dreirox-liquid-glass-detailed-log.txt");
+    private static volatile boolean detailedLog=readInt(DETAILED_LOG,0,0,1)==1;
+    public static boolean detailedLog(){return detailedLog;}
+    /** Also read by the native component when Bitwig starts. */
+    public static void detailedLog(boolean n){detailedLog=n;writeInt(DETAILED_LOG,n?1:0);}
+    private static final java.util.regex.Pattern PROBLEM=java.util.regex.Pattern.compile("fail|error|fallback|unavailable|missing|exception",java.util.regex.Pattern.CASE_INSENSITIVE);
+    public static boolean isProblem(String message){return message!=null&&PROBLEM.matcher(message).find();}
+    /** Writes problems only, unless the detailed log is on. The file starts over at 2 MB. */
+    public static synchronized void log(String message){
+        if(!detailedLog&&!isProblem(message))return;
+        String s="[liqwig-glass Beta 1] "+Instant.now()+" "+message;
+        System.err.println(s);
+        try{
+            Files.createDirectories(DIR);
+            if(Files.exists(LOG)&&Files.size(LOG)>2_000_000)Files.delete(LOG);
+            Files.writeString(LOG,s+System.lineSeparator(),StandardOpenOption.CREATE,StandardOpenOption.APPEND);
+        }catch(Exception ignored){}
+    }
 }

@@ -4,7 +4,7 @@
     "id": "bitwig-liquid-glass",
     "name": "Liqwig Glass",
     "area": "Appearance",
-    "version": "0.5.1-beta.1.rc.4",
+    "version": "0.6.0-beta.1",
     "author": "dreirox",
     "description": "Translucent panels, rounded controls and Windows backdrops for Bitwig Studio. Includes the native bridge.",
     "tags": [
@@ -587,6 +587,42 @@
       "owner": "com.bitwig.win32_windowing_system.Win32TitledWindowHandle",
       "name": "v33",
       "descriptor": "(Lcom/bitwig/graphics/render_commands/XxJ;)J"
+    },
+    "meter-signal-colors": {
+      "kind": "method",
+      "owner": "aED",
+      "name": "v33",
+      "descriptor": "(LaEz;Lcom/bitwig/graphics/Zj3;DZZ)V"
+    },
+    "piano-row-paint": {
+      "kind": "method",
+      "owner": "bqE",
+      "name": "v33",
+      "descriptor": "(LtxO;DDZZLIeo;)V"
+    },
+    "piano-row-background": {
+      "kind": "method",
+      "owner": "duh",
+      "name": "Tlk",
+      "descriptor": "()LIeo;"
+    },
+    "renderer-write-color": {
+      "kind": "method",
+      "owner": "com.bitwig.graphics.render_commands.TwT",
+      "name": "v33",
+      "descriptor": "(LIeo;)V"
+    },
+    "widget-contents": {
+      "kind": "method",
+      "owner": "duh",
+      "name": "b_",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
+    },
+    "renderer-pack-color": {
+      "kind": "method",
+      "owner": "Ieo",
+      "name": "AxB",
+      "descriptor": "()I"
     }
   },
   "hooks": [
@@ -757,6 +793,21 @@
       }
     },
     {
+      "id": "meter-signal-colors",
+      "target": "large-meter-paint",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEINTERFACE",
+        "target": "meter-signal-colors",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "paintMeterSignal",
+        "descriptor": "(LaED;LaEz;Lcom/bitwig/graphics/Zj3;DZZ)V",
+        "args": []
+      }
+    },
+    {
       "id": "inspector-tag-section",
       "target": "inspector-section-factory",
       "transform": "REPLACE_INVOKE",
@@ -871,7 +922,8 @@
           "this",
           "arg1"
         ]
-      }
+      },
+      "returns": "all"
     },
     {
       "id": "device-face-color",
@@ -1077,6 +1129,21 @@
       },
       "bridge": {
         "method": "paintControlForeground",
+        "descriptor": "(Lduh;Lcom/bitwig/graphics/rxJ;)V",
+        "args": []
+      }
+    },
+    {
+      "id": "window-edge",
+      "target": "widget-paint",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "widget-contents",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "paintWidgetContents",
         "descriptor": "(Lduh;Lcom/bitwig/graphics/rxJ;)V",
         "args": []
       }
@@ -1418,6 +1485,21 @@
       "bridge": {
         "method": "pianoWhiteKeyColor",
         "descriptor": "(Lcom/bitwig/graphics/rxJ;LIeo;)V",
+        "args": []
+      }
+    },
+    {
+      "id": "piano-separator-color",
+      "target": "piano-row-paint",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "piano-row-background",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "pianoSeparatorColor",
+        "descriptor": "(Lduh;)LIeo;",
         "args": []
       }
     },
@@ -1835,6 +1917,21 @@
       "bridge": {
         "method": "beforeWindow",
         "descriptor": "()V",
+        "args": []
+      }
+    },
+    {
+      "id": "overall-look",
+      "target": "renderer-write-color",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "renderer-pack-color",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "lookColor",
+        "descriptor": "(LIeo;)I",
         "args": []
       }
     }

@@ -46,7 +46,7 @@ public final class Beta5Test {
  }
  public static void main(String[] args)throws Exception{
   RecordingPreferences p=new RecordingPreferences();new GlassPrefs().declare(p);
-  check(p.pages.size()==2);check(p.controls.size()==101);
+  check(p.pages.size()==2);check(p.controls.size()==109);
   int main=0,adv=0;
   for(var c:p.controls.values()){
    check(c.section!=null);
@@ -75,12 +75,12 @@ public final class Beta5Test {
   check(p.controls.get("glass_scan_v89").section.page().id().equals(ADV));
   check(!p.controls.containsKey("glass_control_theme_beta1_dev9"));check(p.controls.containsKey("glass_notification_tone_beta8"));check(p.controls.get("glass_notification_tone_beta8").options.length==3);
   for(String id:new String[]{"glass_toolbar_accent_beta2","glass_toolbar_red_beta2","glass_toolbar_green_beta2","glass_toolbar_blue_beta2","glass_integrated_theme_beta1_dev11","glass_divider_brightness_beta1_dev11"})check(p.controls.containsKey(id));
-  check(p.controls.get("glass_toolbar_accent_beta2").options.length==12);
+  check(p.controls.get("glass_toolbar_accent_beta2").options.length==13);
   check(p.controls.get("glass_inspector_chain_rows_beta4").section.page().id().equals(ADV));
   var profile=p.controls.get("glass_opacity_profile_beta4");var palette=p.controls.get("glass_tint_palette_beta4");
   if(args.length==0){
    check(profile.ig.getAsInt()==0&&palette.ig.getAsInt()==0&&GlassState.inspectorChainRows());
-   verifyOpacity(new double[]{65,65,65,80,35,65,55,80,80});
+   verifyOpacity(new double[]{30,25,20,28,30,25,33,38,45});
    // Simulate real preference setter callbacks from the main page.
    for(int i=0;i<opacityIds.length;i++)p.controls.get(opacityIds[i]).ds.accept(manual[i]);
    verifyOpacity(manual);
@@ -95,7 +95,8 @@ public final class Beta5Test {
    profile.is.accept(9);check(profile.ig.getAsInt()==3);verifyOpacity(profiles[2]);
    GlassState.tint(2);GlassState.red(101);GlassState.green(24);GlassState.blue(122);
    GlassState.toolbarAccent(1);GlassState.hierarchyStrength(57);
-   for(int i=1;i<=3;i++){
+   GlassState.tintIntensity(0); // original palette values
+  for(int i=1;i<=3;i++){
     palette.is.accept(i);check(GlassState.effectiveTint()==2);
     eq(GlassState.red(),101);eq(GlassState.green(),24);eq(GlassState.blue(),122);
     double[][] expected={{24,38,56},{53,39,31},{48,34,61}};

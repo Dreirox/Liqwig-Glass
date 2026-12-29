@@ -1,31 +1,50 @@
 # Liqwig Glass
 
-A glass appearance mod for Bitwig Studio on Windows, by **dreirox**.
+**Beta 1** by Dreirox
 
-**Beta 1 RC4 · Windows x64 · Bitwig Studio 6.1 · Patchbay**
+Glass look for Bitwig Studio 6.1.4 and Patchbay on Windows x64: see-through panels, rounded controls and a blurred desktop behind the window.
 
-Liqwig Glass brings translucent panels to the Arranger, Mixer, Detail Editor, Browser, Inspector and device chain. Tune the opacity of each panel, keep accents independent from the tint, and choose a Windows backdrop. Black Pine, Deep Lagoon and Midnight Fjord are among the available tints.
+## What you can change
 
-## Installation
+- **Backdrop:** Acrylic, Hyperglass, Mica, Mica Alt or Clear.
+- **Tint palettes**, including Frutiger Aero, with adjustable intensity.
+- **Accent color**, separate from the tint.
+- **Contrast, brightness and color intensity** of the whole interface.
+- Roundness, opacity and visual hierarchy, plus switches for single panels.
 
-1. Download the **windows-x64 ZIP** from [Releases](https://github.com/Dreirox/Liqwig-Glass/releases). It includes the Windows component. No compiler or code editor is needed.
-2. Close Bitwig. In Patchbay, enable the Preferences Composition Framework and Action Menu Composition Framework.
-3. Import the ZIP in Patchbay, enable Liqwig Glass and launch Bitwig. Open **Settings → Mods** to customize the appearance.
+## Requirements
 
-Designed for Bitwig Studio 6.1 on Windows 11 x64. Other versions and appearance mods are unverified. See the [installation guide](bitwig-liquid-glass/README.md) for framework versions and troubleshooting.
+- Windows 10 or 11, x64.
+- Bitwig Studio 6.1.4. Other versions are not supported by this package.
+- Patchbay with preferences-composition-framework 1.0.0 and action-menu-composition-framework 0.9.0-dev.4.
+- Windows Settings > Personalization > Colors > Transparency effects turned on.
 
-### Upgrading from development builds
+Acrylic, Mica and Mica Alt need Windows 11 22H2 or newer. On older versions the mod uses Hyperglass instead.
 
-Disable the separate Liquid Glass Native Bridge Probe before launching Bitwig. Your existing settings carry over.
+## Install
 
-## How it works
+1. Close Bitwig.
+2. Import the ZIP in Patchbay, replacing any older copy of Liqwig Glass.
+3. Enable Liqwig Glass and the two frameworks, then start Bitwig.
+4. Open Settings > Mods to adjust the look. Changing the backdrop needs a restart.
 
-The Java helper adjusts widget rendering. The Windows DLL runs in Bitwig, changes the graphics presentation path and uses Windows composition for backdrops. Test on a copy of a project before using the mod in a live session. Backdrops can vary by Windows build and GPU. To disable the changes, close Bitwig, disable the mod in Patchbay and relaunch.
+If you used the separate Liquid Glass Native Bridge Probe from a development build, disable it first. Your settings are kept.
 
-## Development
+## Known issues
 
-- [Build and verification](BUILD.md)
-- [RC4 release notes](RELEASE.md)
-- [Patchbay SDK](https://github.com/shaboogen-dev/Patchbay/blob/main/docs/sdk/README.md)
+- Some Grid module tiles, such as "Gate In", stay gray.
+- In fullscreen with Acrylic, one row of pixels at the bottom of the screen stays free. Without it Windows replaces Acrylic with a solid color.
+- The background can turn solid for a moment while the window changes size.
+- Battery saver, contrast themes and remote sessions can make the backdrop solid.
+- On some Windows 10 versions, moving or resizing the window with Hyperglass can feel slow. Clear avoids that.
 
-This is an independent community project. It is not affiliated with or endorsed by Bitwig.
+## If something goes wrong
+
+This is a beta, so save your work and try it with a test project first. If Bitwig does not start, disable Liqwig Glass in Patchbay.
+
+For a bug report, turn on "Detailed log for bug reports" in the advanced troubleshooting settings, restart Bitwig and repeat the problem. Then attach these files from %LOCALAPPDATA%\Bitwig Studio\Liquid Glass:
+
+- dreirox-liquid-glass.log
+- dreirox-liquid-glass-native.log
+
+If Bitwig showed a crash message, also attach the crash-report folder from %LOCALAPPDATA%\Bitwig Studio. Look through the files first, because they can contain your user name, project names and plugin list.

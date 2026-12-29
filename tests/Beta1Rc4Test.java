@@ -4,7 +4,7 @@ public class Beta1Rc4Test{
  static void check(boolean b){if(!b)throw new AssertionError(n);n++;}
  public static void main(String[] args)throws Exception{
   var p=new Beta5Test.RecordingPreferences();new GlassPrefs().declare(p);
-  check(!p.controls.containsKey("glass_theme_map_v39")&&p.controls.size()==101);
+  check(!p.controls.containsKey("glass_theme_map_v39")&&p.controls.size()==109);
   check(GlassProbe.menuSwatchPath("dmM","cGd","dVD","dKd","dmP","dXc","drP"));
   check(!GlassProbe.menuSwatchPath("dmM","cGd","aXN"));
   check(!GlassProbe.menuSwatchPath("dyz","dJS","dmP","dXc","drP"));

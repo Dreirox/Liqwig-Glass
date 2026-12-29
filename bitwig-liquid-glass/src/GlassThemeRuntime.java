@@ -42,11 +42,11 @@ final class GlassThemeRuntime {
     static boolean flat(){return ACTIVE&&PALETTE.flat();}
     private static Map<String,Ieo> build(){
         Map<String,Ieo> map=new HashMap<>();
-        Map<String,Integer> accent=PALETTE.resolve(GlassState.toolbarAccent(),(int)GlassState.toolbarRed(),(int)GlassState.toolbarGreen(),(int)GlassState.toolbarBlue());
+        Map<String,Integer> accent=PALETTE.resolve(GlassState.accentChoice(),GlassState.accentRed(),GlassState.accentGreen(),GlassState.accentBlue());
         Map<String,Integer> controls=PALETTE.resolveControls(accent,GlassState.effectiveTint(),
             (int)GlassState.effectiveRed(),(int)GlassState.effectiveGreen(),(int)GlassState.effectiveBlue());
         Map<String,Integer> progress=PALETTE.resolveProgress(controls,GlassState.effectiveTint(),(int)GlassState.effectiveRed(),(int)GlassState.effectiveGreen(),(int)GlassState.effectiveBlue());
-        Map<String,Integer> browser=PALETTE.resolveBrowserSelection(progress,GlassState.toolbarAccent(),(int)GlassState.toolbarRed(),(int)GlassState.toolbarGreen(),(int)GlassState.toolbarBlue());
+        Map<String,Integer> browser=PALETTE.resolveBrowserSelection(progress,GlassState.accentChoice(),GlassState.accentRed(),GlassState.accentGreen(),GlassState.accentBlue());
         PALETTE.resolveNotifications(browser,GlassState.notificationTone(),GlassState.effectiveTint(),
             (int)GlassState.effectiveRed(),(int)GlassState.effectiveGreen(),(int)GlassState.effectiveBlue()).forEach((name,rgba)->{
             map.put(name,new Ieo((rgba>>>24)/255f,((rgba>>>16)&255)/255f,((rgba>>>8)&255)/255f,(rgba&255)/255f));

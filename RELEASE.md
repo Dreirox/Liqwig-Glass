@@ -1,12 +1,37 @@
-## Liqwig Glass · Beta 1 RC4
+# Liqwig Glass Beta 1
 
-Liquid Glass has a new name. Your existing appearance settings carry over.
+Glass look for Bitwig Studio 6.1.4 and Patchbay on Windows x64: see-through panels, rounded controls and a blurred desktop behind the window.
 
-- Softens separators beside Playback from Scene, including grouped rows and Master.
-- Keeps the clip color picker separate from rounded menu controls.
-- Retires Background theme identification. The optional opacity scanner and widget inspector remain available.
-- Combines the native bridge and the Windows backdrop component in one Windows release ZIP.
+## What you can change
 
-**Upgrade** — Close Bitwig, back up your settings and disable the separate Native Bridge Probe. Install the windows-x64 ZIP through Patchbay with the preferences and action menu frameworks. Restart Bitwig after changing the Windows backdrop.
+- **Backdrop:** Acrylic, Hyperglass, Mica, Mica Alt or Clear.
+- **Tint palettes**, including Frutiger Aero, with adjustable intensity.
+- **Accent color**, separate from the tint.
+- **Contrast, brightness and color intensity** of the whole interface.
+- Roundness, opacity and visual hierarchy, plus switches for single panels.
 
-This release candidate targets Windows x64 and Bitwig Studio 6.1. The integrated Windows build still needs live testing. Graphics compatibility varies. If startup fails, disable Liqwig Glass in Patchbay.
+## Requirements
+
+- Windows 10 or 11, x64.
+- Bitwig Studio 6.1.4. Other versions are not supported by this package.
+- Patchbay with preferences-composition-framework 1.0.0 and action-menu-composition-framework 0.9.0-dev.4.
+- Windows Settings > Personalization > Colors > Transparency effects turned on.
+
+Acrylic, Mica and Mica Alt need Windows 11 22H2 or newer. On older versions the mod uses Hyperglass instead.
+
+## Install
+
+1. Close Bitwig.
+2. Import the ZIP in Patchbay, replacing any older copy of Liqwig Glass.
+3. Enable Liqwig Glass and the two frameworks, then start Bitwig.
+4. Open Settings > Mods to adjust the look. Changing the backdrop needs a restart.
+
+If you used the separate Liquid Glass Native Bridge Probe from a development build, disable it first. Your settings are kept.
+
+## Known issues
+
+- Some Grid module tiles, such as "Gate In", stay gray.
+- In fullscreen with Acrylic, one row of pixels at the bottom of the screen stays free. Without it Windows replaces Acrylic with a solid color.
+- The background can turn solid for a moment while the window changes size.
+- Battery saver, contrast themes and remote sessions can make the backdrop solid.
+- On some Windows 10 versions, moving or resizing the window with Hyperglass can feel slow. Clear avoids that.

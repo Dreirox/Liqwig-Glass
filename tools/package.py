@@ -1,4 +1,4 @@
-"""Package the RC4 helper and, for the Windows release, its native backdrop."""
+"""Package the Beta 1 helper and, for the Windows release, its native backdrop."""
 from pathlib import Path
 import argparse, hashlib, io, json, struct, zipfile
 
@@ -6,14 +6,19 @@ root=Path(__file__).resolve().parents[1]
 mod=root/'bitwig-liquid-glass'
 parser=argparse.ArgumentParser()
 parser.add_argument('--existing-native', action='store_true')
+parser.add_argument('--port614',action='store_true')
 args=parser.parse_args()
+if args.port614:mod=root/'port/bitwig-liquid-glass'
+version='6.1.4' if args.port614 else '6.1'
 name='existing-native' if args.existing_native else 'windows-x64'
-out=root/'dist'/('liqwig-glass-beta-1-rc-4-'+name+'.zip')
+out=root/'dist'/('liqwig-glass-beta-1-bitwig-'+version+'-'+name+'.zip')
 out.parent.mkdir(exist_ok=True)
 manifest=json.loads((mod/'mod.json').read_text(encoding='utf-8'))
-assert manifest['mod']['id']==mod.name and manifest['mod']['version']=='0.5.1-beta.1.rc.4'
+assert manifest['mod']['id']==mod.name and manifest['mod']['version']==('0.6.0-beta.1.614' if args.port614 else '0.6.0-beta.1')
+assert manifest['built_against']['bitwig_version']==version
 parts={k:(mod/k).read_bytes() for k in ('README.md','helper.jar','actions.properties','preferences.properties','theme/liquid-glass-theme.bte')}
 parts['LICENSE']=(root/'LICENSE').read_bytes()
+parts['README.md']=parts['README.md'].replace(b'Bitwig Studio 6.1 and Patchbay',('Bitwig Studio '+version+' and Patchbay').encode())
 with zipfile.ZipFile(io.BytesIO(parts['helper.jar'])) as jar:
     assert jar.testzip() is None
     assert {'LiquidGlassNativeProbe.class','GlassProbe.class','dev/dreirox/glass/GlassState.class'}<=set(jar.namelist())
