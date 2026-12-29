@@ -1,5 +1,11 @@
 # Changelog
 
+## Beta 2.0.2 (0.6.0-beta.2.0.2)
+
+- New tint palettes: Carmine Red and Deep Forest, a dark green. Both are at the end of the "Tint palette" list and follow "Tint palette intensity".
+- The frames around panels and inspector boxes are glass instead of solid grey lines. The panel with keyboard focus keeps a soft line in the palette's accent.
+- Fixed: small black dots outside the rounded corners of panels.
+
 ## Beta 2.0.1 (0.6.0-beta.2.0.1)
 
 - Fixed: lighter and darker stripes in the arranger when zooming or panning. Glass had a slightly different tone more than 2000 pixels into a scrolled area.

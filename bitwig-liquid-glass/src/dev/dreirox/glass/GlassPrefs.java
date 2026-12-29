@@ -8,7 +8,7 @@ public final class GlassPrefs implements PreferenceProvider {
   Section main=p.section(page,"bitwig_liquid_glass_probe","Liqwig Glass");
   p.checkbox("glass_exp_all_settings","Show all settings (restart Bitwig)").in(main).value(GlassState::allSettings,GlassState::allSettings);
   p.dropdown("glass_opacity_profile_beta4","Opacity profile","Manual (Advanced)","Clear glass","Balanced glass","Frosted glass").in(main).value(GlassState::opacityProfile,GlassState::opacityProfile);
-  p.dropdown("glass_tint_palette_beta4","Tint palette","Saved tint (legacy)","Cool slate","Warm smoke","Violet dusk","Theme background","Neutral dark","Black Pine","Deep Lagoon","Midnight Fjord","Velvet Orchid","Black Cherry","Burnished Copper","Storm Glass","Obsidian","Frutiger Aero","Classic").in(main).value(GlassState::tintPalette,GlassState::tintPalette);
+  p.dropdown("glass_tint_palette_beta4","Tint palette","Saved tint (legacy)","Cool slate","Warm smoke","Violet dusk","Theme background","Neutral dark","Black Pine","Deep Lagoon","Midnight Fjord","Velvet Orchid","Black Cherry","Burnished Copper","Storm Glass","Obsidian","Frutiger Aero","Classic","Carmine Red","Deep Forest").in(main).value(GlassState::tintPalette,GlassState::tintPalette);
   p.slider("glass_tint_intensity_rc13","Tint palette intensity (%)",0,100).wholeNumbers().in(main).value(GlassState::tintIntensity,GlassState::tintIntensity);
   p.dropdown("glass_backdrop",GlassState.backdropLabel(),GlassState.backdropOptions()).in(main).value(GlassState::backdrop,GlassState::backdrop);
   p.slider("glass_look_contrast_rc12","Contrast",0,200).wholeNumbers().in(main).value(GlassState::contrast,GlassState::contrast);
@@ -26,7 +26,7 @@ public final class GlassPrefs implements PreferenceProvider {
   Section appearance=p.section(page,"bitwig_liquid_glass_probe","Liqwig Glass - Appearance");
   p.checkbox("glass_exp_all_settings","Show all settings (restart Bitwig)").in(appearance).value(GlassState::allSettings,GlassState::allSettings);
   p.dropdown("glass_opacity_profile_beta4","Opacity profile","Manual (Advanced)","Clear glass","Balanced glass","Frosted glass").in(appearance).value(GlassState::opacityProfile,GlassState::opacityProfile);
-  p.dropdown("glass_tint_palette_beta4","Tint palette","Saved tint (legacy)","Cool slate","Warm smoke","Violet dusk","Theme background","Neutral dark","Black Pine","Deep Lagoon","Midnight Fjord","Velvet Orchid","Black Cherry","Burnished Copper","Storm Glass","Obsidian","Frutiger Aero","Classic").in(appearance).value(GlassState::tintPalette,GlassState::tintPalette);
+  p.dropdown("glass_tint_palette_beta4","Tint palette","Saved tint (legacy)","Cool slate","Warm smoke","Violet dusk","Theme background","Neutral dark","Black Pine","Deep Lagoon","Midnight Fjord","Velvet Orchid","Black Cherry","Burnished Copper","Storm Glass","Obsidian","Frutiger Aero","Classic","Carmine Red","Deep Forest").in(appearance).value(GlassState::tintPalette,GlassState::tintPalette);
   p.slider("glass_tint_intensity_rc13","Tint palette intensity (%)",0,100).wholeNumbers().in(appearance).value(GlassState::tintIntensity,GlassState::tintIntensity);
   p.dropdown("glass_backdrop",GlassState.backdropLabel(),GlassState.backdropOptions()).in(appearance).value(GlassState::backdrop,GlassState::backdrop);
   p.slider("glass_look_contrast_rc12","Contrast",0,200).wholeNumbers().in(appearance).value(GlassState::contrast,GlassState::contrast);

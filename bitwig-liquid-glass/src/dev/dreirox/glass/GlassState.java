@@ -392,7 +392,7 @@ public final class GlassState {
         INSPECTOR_ALT=DIR.resolve("dreirox-liquid-glass-inspector-alt-beta2.txt"),
         SAMPLER_GLASS=DIR.resolve("dreirox-liquid-glass-sampler-beta2.txt"),
         VOLUME_POLISH=DIR.resolve("dreirox-liquid-glass-volume-polish-beta2.txt");
-    public static final int MAX_ACCENT=12, TINT_ACCENT=12, AERO_PALETTE=14, CLASSIC_PALETTE=15;
+    public static final int MAX_ACCENT=12, TINT_ACCENT=12, AERO_PALETTE=14, CLASSIC_PALETTE=15, CARMINE_PALETTE=16, FOREST_PALETTE=17, MAX_PALETTE=FOREST_PALETTE;
     private static final Path INTEGRATED_THEME=DIR.resolve("dreirox-liquid-glass-integrated-theme-beta1-dev11.txt"),
         DIVIDER_BRIGHTNESS=DIR.resolve("dreirox-liquid-glass-divider-brightness-beta1-dev11.txt");
     private static volatile boolean integratedTheme=readInt(INTEGRATED_THEME,1,0,1)==1;
@@ -438,7 +438,7 @@ public final class GlassState {
         TINT_PALETTE=DIR.resolve("dreirox-liquid-glass-tint-palette-beta4.txt"),
         INSPECTOR_CHAIN_ROWS=DIR.resolve("dreirox-liquid-glass-inspector-chain-rows-beta4.txt");
     private static volatile int opacityProfile=readInt(OPACITY_PROFILE,0,0,3),
-        tintPalette=readInt(TINT_PALETTE,0,0,CLASSIC_PALETTE);
+        tintPalette=readInt(TINT_PALETTE,0,0,MAX_PALETTE);
     private static volatile boolean inspectorChainRows=readInt(INSPECTOR_CHAIN_ROWS,1,0,1)==1;
     // Browser, Inspector, Device chain, Arranger, Mixer, Detail Editor,
     // Window/transport, central transport display, popup/dashboard.
@@ -453,9 +453,9 @@ public final class GlassState {
         int selected=opacityProfile;
         return selected==0||panel<1||panel>9?custom:PROFILE_OPACITY[selected-1][panel-1];
     }
-    private static final int[][] PALETTES={{24,38,56},{53,39,31},{48,34,61},{10,36,26},{15,43,43},{22,32,58},{41,31,53},{54,29,39},{52,38,27},{34,40,46},{17,20,25},{36,122,170},{62,62,62}};
+    private static final int[][] PALETTES={{24,38,56},{53,39,31},{48,34,61},{10,36,26},{15,43,43},{22,32,58},{41,31,53},{54,29,39},{52,38,27},{34,40,46},{17,20,25},{36,122,170},{62,62,62},{54,12,20},{15,32,19}};
     public static int tintPalette(){return tintPalette;}
-    public static void tintPalette(int n){int value=n>CLASSIC_PALETTE?5:Math.max(0,n);if(value!=tintPalette){
+    public static void tintPalette(int n){int value=n>MAX_PALETTE?5:Math.max(0,n);if(value!=tintPalette){
         boolean before=classicAccent();tintPalette=value;writeInt(TINT_PALETTE,tintPalette);
         if(before!=classicAccent()&&toolbarAccent!=TINT_ACCENT)accentChanged();
         tintChanged();}}
@@ -467,13 +467,14 @@ public final class GlassState {
     // Frutiger Aero is already bright and Obsidian is meant to stay near black.
     private static int[][] shownPalettes(int intensity){
         int[][] result=new int[PALETTES.length][];
-        for(int i=0;i<result.length;i++)result[i]=i==OBSIDIAN||i>=AERO_PALETTE-3?PALETTES[i]:blend(PALETTES[i],fullColor(i),intensity/100d);
+        for(int i=0;i<result.length;i++)result[i]=i==OBSIDIAN||i==AERO_PALETTE-3||i==CLASSIC_PALETTE-3?PALETTES[i]:blend(PALETTES[i],fullColor(i),intensity/100d);
         return result;
     }
     public static double tintIntensity(){return tintIntensity;}
     // Hues that end up next to each other at full brightness get a color of their own: Cool slate, Warm smoke, Violet dusk, Velvet Orchid, Burnished Copper.
+    // Carmine Red is the pigment's own red; Deep Forest stays a dark green next to the brighter Black Pine.
     private static int[] fullColor(int i){
-        return switch(i){case 0->new int[]{72,114,150};case 1->new int[]{128,106,94};case 2->new int[]{116,96,176};case 6->new int[]{150,80,166};case 8->new int[]{172,92,48};default->GlassPalette.vividTint(PALETTES[i],1);};
+        return switch(i){case 0->new int[]{72,114,150};case 1->new int[]{128,106,94};case 2->new int[]{116,96,176};case 6->new int[]{150,80,166};case 8->new int[]{172,92,48};case CARMINE_PALETTE-3->new int[]{150,8,28};case FOREST_PALETTE-3->new int[]{26,74,38};default->GlassPalette.vividTint(PALETTES[i],1);};
     }
     private static int[] blend(int[] a,int[] b,double t){int[] c=new int[3];for(int k=0;k<3;k++)c[k]=(int)Math.round(a[k]+(b[k]-a[k])*t);return c;}
     public static void tintIntensity(double n){if(Double.isFinite(n)){int v=percent(n);if(v!=tintIntensity){shown=shownPalettes(v);tintIntensity=v;writeInt(TINT_INTENSITY,v);tintChanged();}}}
@@ -495,7 +496,7 @@ public final class GlassState {
     private static boolean classicAccent(){return classic()&&(toolbarAccent==0||toolbarAccent==TINT_ACCENT);}
     /** Accent matching the current tint, or -1 when no tint color is in use. */
     public static int tintAccentRgb(){
-        return effectiveTint()!=2?-1:classic()?CLASSIC_ORANGE:aero()?0x5FE0F2:GlassPalette.tintAccentRgb((int)effectiveRed(),(int)effectiveGreen(),(int)effectiveBlue());
+        return effectiveTint()!=2?-1:classic()?CLASSIC_ORANGE:aero()?0x5FE0F2:tintPalette==CARMINE_PALETTE?0xFF8791:tintPalette==FOREST_PALETTE?0x93D69B:GlassPalette.tintAccentRgb((int)effectiveRed(),(int)effectiveGreen(),(int)effectiveBlue());
     }
     // "Tints Default" resolves to a custom color taken from the tint, or to the theme's own accent without one.
     public static int accentChoice(){return classicAccent()?3:toolbarAccent!=TINT_ACCENT?toolbarAccent:tintAccentRgb()<0?0:3;}
@@ -628,7 +629,7 @@ public final class GlassState {
         widgetInspector=n;
         refreshInspectorIndicator();
         log("Widget inspector enabled="+n+" epoch="+widgetInspectorEpoch);
-        if(n)widgetInspectorReport("Liqwig Glass Beta 2.0.1 | Widget Inspector\nTime: "+Instant.now()+"\nEpoch: "+widgetInspectorEpoch+"\nCapture enabled; waiting for a pointer event in the project window.\n");
+        if(n)widgetInspectorReport("Liqwig Glass Beta 2.0.2 | Widget Inspector\nTime: "+Instant.now()+"\nEpoch: "+widgetInspectorEpoch+"\nCapture enabled; waiting for a pointer event in the project window.\n");
     }
     // A held shortcut can produce action events every 30 ms. Re-arm only
     // after a quiet interval; direct preference changes remain immediate.
@@ -737,7 +738,7 @@ public final class GlassState {
     /** Writes problems only, unless the detailed log is on. The file starts over at 2 MB. */
     public static synchronized void log(String message){
         if(!detailedLog&&!isProblem(message))return;
-        String s="[liqwig-glass Beta 2.0.1] "+Instant.now()+" "+message;
+        String s="[liqwig-glass Beta 2.0.2] "+Instant.now()+" "+message;
         System.err.println(s);
         try{
             Files.createDirectories(DIR);

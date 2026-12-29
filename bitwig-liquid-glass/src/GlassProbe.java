@@ -3893,6 +3893,13 @@ public final class GlassProbe {
                 Ieo stock=w.Tlk();
                 if(neutralLauncherColor(stock))color=detailTint(stock,panel);
             }
+            if(color==null&&panelFrame(shape,w)){
+                Ieo pane=framePane(w);
+                if(pane!=null){
+                    g.AxB();try{g.v33(KGE.valueOf("SOURCE"));g.TUp(pane);shape.v33(g,w,x,y,width,height,states);}finally{g.LHs();}
+                    return;
+                }
+            }
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("corner-lookup"))GlassState.log("Corner lookup fallback "+e);}}
         if(color==null){shape.v33(g,w,x,y,width,height,states);return;}
         g.AxB();
@@ -4537,8 +4544,55 @@ public final class GlassProbe {
         }
         g.v33(x,y,w,h,frameRadius(g,x,y,w,h,r,corners),a,b,corners);
     }
+    // The frame around the main panels and the boxes of the inspector. It used to stay solid grey, as did the tiny areas outside its corners.
+    private static final ThreadLocal<Ieo> frameLine=new Slot<>();
+    static final float FOCUS_LINE=.25f;
+    /** The glass a panel frame lies on, or null when it is not one of the panels in the main window. */
+    private static Ieo framePane(duh w){
+        if(!darkTest()||!GlassState.surfaces())return null;
+        String[] path=compactPath(w);
+        if(!containsPath(path,"aCK")||containsPath(path,DEV+"hPR"))return null;
+        Region r=region(w);
+        if(r!=null&&r.panel()==2){
+            if(!Surfaces.active(2))return null;
+            Ieo behind=w.Tlk();
+            return detailTint(neutralLauncherColor(behind)?behind:new Ieo(.1f,.1f,.1f,1f),2);
+        }
+        if(!GlassState.chromeEnabled()||GlassState.chromeOpacity()>=100)return null;
+        return glassTone(new Ieo(.055f,.055f,.06f,(float)(GlassState.chromeOpacity()/100.0))); // as the gaps between the panels
+    }
+    /** The panel with keyboard focus keeps a soft line in the palette's own accent. */
+    static Ieo focusLine(Ieo pane){
+        int rgb=GlassState.classic()?-1:GlassState.tintAccentRgb();
+        float r=rgb<0?.9f:((rgb>>>16)&255)/255f,g=rgb<0?.9f:((rgb>>>8)&255)/255f,b=rgb<0?.9f:(rgb&255)/255f;
+        float a=FOCUS_LINE+(1-FOCUS_LINE)*pane.FHv(),keep=(1-FOCUS_LINE)*pane.FHv();
+        return new Ieo((r*FOCUS_LINE+pane.jaQ()*keep)/a,(g*FOCUS_LINE+pane.EwU()*keep)/a,(b*FOCUS_LINE+pane.qKA()*keep)/a,a);
+    }
+    public static Ieo frameLineColor(eeC theme,duh w){
+        frameLine.remove();
+        Ieo stock=theme.v33(w);
+        try{
+            String role=String.valueOf(theme.IFc());boolean focused=role.equals("Panel Stroke (focused)");
+            if(!focused&&!role.equals("Grey 5")||!darkTest())return stock;
+            Ieo pane=framePane(w);
+            if(pane!=null){
+                Ieo line=focused?focusLine(pane):pane;frameLine.set(line);
+                detailApplied(w,focused?"Focused panel frame":"Panel frame",line);return line;
+            }
+            return GlassState.surfaces()&&GlassState.vivid()?shellTint(stock):stock; // dialogs stay solid
+        }catch(RuntimeException|AssertionError|LinkageError failure){frameLine.remove();GlassState.once("frame-line","Panel frame fallback: "+failure);return stock;}
+    }
+    private static boolean panelFrame(dxQ shape,duh w){
+        return shape instanceof dxZ round&&Math.abs(round.v33(w)-4*w.bI())<.01;
+    }
     @SuppressWarnings("rawtypes")
     public static void pillLineBorder(rxJ g,double x,double y,double w,double h,double r,java.util.EnumSet corners,double stroke){
+        Ieo line=frameLine.get();
+        if(line!=null){
+            frameLine.remove();
+            g.AxB();try{g.v33(KGE.valueOf("SOURCE"));g.TUp(line);g.v33(x,y,w,h,r,corners,stroke);}finally{g.LHs();}
+            return;
+        }
         if(corners!=null&&corners.isEmpty()){
             java.util.EnumSet alternate=squareNumericCorners(g,x,y,w,h);
             if(alternate!=null)corners=alternate;

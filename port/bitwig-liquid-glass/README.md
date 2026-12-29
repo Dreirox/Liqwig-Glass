@@ -1,13 +1,13 @@
 # Liqwig Glass
 
-**Beta 2.0.1** by Dreirox
+**Beta 2.0.2** by Dreirox
 
 Glass look for Bitwig Studio 6.1.4 and Patchbay on Windows x64: see-through panels, rounded controls and a blurred desktop behind the window.
 
 ## What you can change
 
 - **Backdrop:** Acrylic, Hyperglass, Mica, Mica Alt or Clear. It changes while Bitwig is running.
-- **Tint palettes** with adjustable intensity, including Frutiger Aero and Classic, a grey and orange look close to Bitwig 5.
+- **Tint palettes** with adjustable intensity, including Carmine Red, Deep Forest, Frutiger Aero and Classic, a grey and orange look close to Bitwig 5.
 - **Accent color**, separate from the tint, and matching volume meters.
 - **Contrast and brightness** of the whole interface.
 - Roundness, opacity and visual hierarchy.

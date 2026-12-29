@@ -1,6 +1,8 @@
 # Liqwig Glass Beta 2
 
-**Updated to 2.0.1:** fixes lighter and darker stripes in the arranger when zooming or panning, and gives the piano roll in Classic the same lighter grey as the arranger.
+**Updated to 2.0.2:** adds two tint palettes, Carmine Red and Deep Forest, and turns the last solid grey frames around panels and inspector boxes into glass.
+
+**2.0.1:** fixes lighter and darker stripes in the arranger when zooming or panning, and gives the piano roll in Classic the same lighter grey as the arranger.
 
 ## New in Beta 2
 
@@ -18,7 +20,7 @@ Glass look for Bitwig Studio 6.1.4 and Patchbay on Windows x64: see-through pane
 ## What you can change
 
 - **Backdrop:** Acrylic, Hyperglass, Mica, Mica Alt or Clear. It changes while Bitwig is running.
-- **Tint palettes** with adjustable intensity, including Frutiger Aero and Classic, a grey and orange look close to Bitwig 5.
+- **Tint palettes** with adjustable intensity, including Carmine Red, Deep Forest, Frutiger Aero and Classic, a grey and orange look close to Bitwig 5.
 - **Accent color**, separate from the tint, and matching volume meters.
 - **Contrast and brightness** of the whole interface.
 - Roundness, opacity and visual hierarchy.
