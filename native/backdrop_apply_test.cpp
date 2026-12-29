@@ -83,6 +83,15 @@ int main(){
         fake::last38=0;refreshBackdrop(h,r.mode,true,r.material);
         CHECK(fake::last38==expected[mode]); // repair still works where supported
     }
+    for(int from=0;from<5;++from)for(mode=0;mode<5;++mode){ // changed while running: nothing of the old backdrop is left
+        fake::reset(true,true,true);
+        applyBackdrop(h,from,true);const auto c=changeBackdrop(h,from,mode,true);
+        CHECK(c.mode==mode&&c.material);CHECK(fake::last38==expected[mode]);CHECK(fake::accentOn==(mode==2)&&fake::blurOn==(mode==2));
+        CHECK(fake::margin==(mode==0?0:-1));
+        fake::reset(false,false,true);
+        const int old=applyBackdrop(h,from,true).mode;const auto w=changeBackdrop(h,old,mode,true); // Windows 10
+        CHECK(!w.material&&w.mode==(mode==0?0:2));CHECK(fake::accentOn==(mode!=0));CHECK(fake::blurOn&&fake::blurEmpty==(mode==0));
+    }
     mode=2;fake::reset(true,true,false);
     auto r=applyBackdrop(h,mode,true);CHECK(r.mode==1);CHECK(fake::last38==3); // Windows 11, accent refused
     // Acrylic on a window covering the monitor: Hyperglass while covered, plain Acrylic afterwards.

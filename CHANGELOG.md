@@ -1,5 +1,103 @@
 # Changelog
 
+## Beta 2 (0.6.0-beta.2)
+
+- **Glass everywhere by default.** Arranger, mixer, browser, inspector, detail editor and device panel no longer depend on a list of known parts, so far fewer solid blocks are left.
+- **Faster.** The arranger and the detail editor keep a finished picture instead of redrawing every clip and note each time. The difference is largest in big projects.
+- **New tint palette "Classic":** grey and orange with squarer controls, close to Bitwig 5.
+- **The backdrop changes while Bitwig is running.** No restart needed.
+- **Short settings page.** "Show all settings" brings the full list back.
+- **Volume meters:** soft slots instead of black bars. "Volume meter colors" now also covers the level meters inside devices and works with every palette.
+- **Inactive tracks and switched-off devices** keep the color of the glass; only their contents turn grey, and their values stay readable.
+- Fixed many solid or grey parts, for example displays that draw their own background, the area under spectrum curves, empty group scenes, the channel selector of notes and square buttons on inactive tracks.
+
+The entries below are the history of the test versions. "Experimental" was the test name of this version.
+
+## Experimental 10
+
+- Panning the arranger clears each picture before drawing into it, so no ghosts of clips are left.
+- The detail editor keeps its notes and clips as a finished picture too.
+- Less work per element when drawing: notes are reused, the panel of an element is found once, and log texts are only built for the detailed log.
+
+## Experimental 9
+
+- Fast arranger drawing: no more ghosts of clips while panning.
+- Classic: the lines between the arranger lanes are visible on clear glass too.
+
+## Experimental 8
+
+- Fast arranger drawing: Bitwig keeps the tracks as a finished picture again instead of drawing every clip each time. It can be turned off to compare.
+- Elements without a dark background are skipped much earlier.
+- Classic: lighter arranger lanes and square volume sliders in the track headers.
+- Classic: the dashboard, menus and popups keep the saved roundness.
+
+## Experimental 7
+
+- Glass by default in all panels: arranger, browser and detail editor join the device panel, inspector and mixer.
+- New tint palette "Classic": plain grey glass, orange accent and squarer controls, close to Bitwig 5.
+- Level meters inside devices follow "Volume meter colors". Gain reduction keeps its own color.
+- "Volume meter colors" also works with palettes that have no color of their own, such as "Theme background".
+- Inactive tracks keep the glass color; only their contents turn grey.
+- Empty scenes of group tracks, the area under spectrum curves, small gain reduction meters and value bars are no longer solid.
+
+## Experimental 6
+
+- Mixer: parts no rule recognizes are glass by default, such as thin lines and small status boxes.
+- The volume meters beside the faders are a soft slot instead of a black bar, in the mixer and in the inspector.
+- Plain buttons and dropdowns no rule knows are glass, for example the channel selector of a note.
+
+## Experimental 5
+
+- Inspector: parts no rule recognizes are glass by default, for example with several tracks selected. Known parts keep their exact look.
+- Slate buttons in the inspector take the palette color.
+
+## Experimental 4
+
+- The Windows backdrop changes while Bitwig is running.
+- Record, solo and mute stay round on inactive tracks.
+- Automation rows: soft frame around the slider and soft lines between the rows.
+- Gain reduction display of Dynamics: Experimental 3 changed the Oscilloscope device instead; this one has its own painter.
+- Shorter names for Contrast, Brightness and Color intensity.
+
+## Experimental 3
+
+- Buttons and fields of switched-off devices take the palette color instead of slate grey.
+- Dim values in number fields are brighter, also when they are greyed twice.
+- The moving gain reduction display of Dynamics is glass.
+- Frames of muted drum pads are softened like the others.
+
+## Experimental 2
+
+- Based on Beta 2 Test 3, so all of its fixes are included.
+- Displays that paint their own background, such as the gain reduction in Dynamics, are glass too.
+- Idle MIDI squares are glass everywhere in the device panel.
+
+## Experimental 1
+
+- Separate mod, based on Beta 2 Test 2.
+- Device panel: glass by default with a short exceptions list, one color step, a few surface types, and each decision is remembered per element.
+- Rounded corners take the color of the surface that is really behind them.
+- Short settings page with an option to show all settings.
+
+## Beta 2 Test 3
+
+- Single elements that are disabled keep the color of their glass too, for example inactive EQ bands and the fields of switched-off devices. Labels on them stay readable.
+- Selected but disabled buttons (Pre/Post, Retrigger, Note Priority) have a readable label.
+- Drum Machine: pad frames, the pad overview and the device squares are no longer solid black. The curve display of Dynamics is see-through.
+
+## Beta 2 Test 2
+
+- Switched-off devices keep the color of their glass. Bitwig's own grey no longer turns some parts blue-grey; text, knobs and accents still turn grey.
+- The black ratio fields of FM-4 are glass like the fields below them.
+
+## Beta 2 Test 1
+
+- The thick black lines between device sections, black tiles in the small Grid preview and the black Seed field are see-through now.
+- New safety net: near-black parts of the device panel and inspector that the mod does not know become a light shade instead of staying solid. "Soften remaining solid black parts" in the troubleshooting settings turns it off.
+- Lines between mixer tracks are softer.
+- Values of inactive parameters are readable.
+- A high Contrast setting no longer crushes dark grays to pure black.
+
 ## Beta 1 (0.6.0-beta.1)
 
 The same as release candidate 18, with final names. The entries below are the history of the release candidates.

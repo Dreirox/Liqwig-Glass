@@ -1,4 +1,4 @@
-# Building Beta 1
+# Building Beta 2
 
 Use the 6.1 sources in bitwig-liquid-glass with a JDK 25 compiler targeting Java 21. Put your Bitwig 6.1 bitwig.jar, bml-api.jar, Preferences Composition Framework 1.0.0 and Action Menu Composition Framework 0.9.0-dev.4 helper JARs under deps with distinct filenames. Run python tools/rebuild.py to rebuild the base helper and run the Java checks.
 

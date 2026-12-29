@@ -1,16 +1,18 @@
 # Liqwig Glass
 
-**Beta 1** by Dreirox
+**Beta 2** by Dreirox
 
 Glass look for Bitwig Studio 6.1.4 and Patchbay on Windows x64: see-through panels, rounded controls and a blurred desktop behind the window.
 
 ## What you can change
 
-- **Backdrop:** Acrylic, Hyperglass, Mica, Mica Alt or Clear.
-- **Tint palettes**, including Frutiger Aero, with adjustable intensity.
-- **Accent color**, separate from the tint.
-- **Contrast, brightness and color intensity** of the whole interface.
-- Roundness, opacity and visual hierarchy, plus switches for single panels.
+- **Backdrop:** Acrylic, Hyperglass, Mica, Mica Alt or Clear. It changes while Bitwig is running.
+- **Tint palettes** with adjustable intensity, including Frutiger Aero and Classic, a grey and orange look close to Bitwig 5.
+- **Accent color**, separate from the tint, and matching volume meters.
+- **Contrast and brightness** of the whole interface.
+- Roundness, opacity and visual hierarchy.
+
+"Show all settings" adds color intensity, switches for single panels and the troubleshooting options after a restart.
 
 ## Requirements
 
@@ -26,9 +28,9 @@ Acrylic, Mica and Mica Alt need Windows 11 22H2 or newer. On older versions the 
 1. Close Bitwig.
 2. Import the ZIP in Patchbay, replacing any older copy of Liqwig Glass.
 3. Enable Liqwig Glass and the two frameworks, then start Bitwig.
-4. Open Settings > Mods to adjust the look. Changing the backdrop needs a restart.
+4. Open Settings > Mods to adjust the look.
 
-If you used the separate Liquid Glass Native Bridge Probe from a development build, disable it first. Your settings are kept.
+If you used a test version called "Liqwig Glass Experimental" or the separate Liquid Glass Native Bridge Probe, disable it first. Your settings are kept.
 
 ## Known issues
 
@@ -41,6 +43,9 @@ If you used the separate Liquid Glass Native Bridge Probe from a development bui
 ## If something goes wrong
 
 This is a beta, so save your work and try it with a test project first. If Bitwig does not start, disable Liqwig Glass in Patchbay.
+
+- **It feels slow:** try Mica Alt or Clear as the backdrop. Hyperglass and Acrylic cost the most.
+- **Clips or notes leave traces:** turn off "Fast arranger and editor drawing" in the troubleshooting settings and please report it.
 
 For a bug report, turn on "Detailed log for bug reports" in the advanced troubleshooting settings, restart Bitwig and repeat the problem. Then attach these files from %LOCALAPPDATA%\Bitwig Studio\Liquid Glass:
 

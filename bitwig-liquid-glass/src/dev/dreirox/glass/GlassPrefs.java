@@ -1,17 +1,37 @@
 package dev.dreirox.glass;
 import bml.preferences.*;
 public final class GlassPrefs implements PreferenceProvider {
- public void declare(Preferences p){
+ public void declare(Preferences p){if(GlassState.allSettings())full(p);else small(p);}
+ /** Everything else keeps the value that was saved for it. */
+ private static void small(Preferences p){
+  Page page=p.page("mods","Mods");
+  Section main=p.section(page,"bitwig_liquid_glass_probe","Liqwig Glass");
+  p.checkbox("glass_exp_all_settings","Show all settings (restart Bitwig)").in(main).value(GlassState::allSettings,GlassState::allSettings);
+  p.dropdown("glass_opacity_profile_beta4","Opacity profile","Manual (Advanced)","Clear glass","Balanced glass","Frosted glass").in(main).value(GlassState::opacityProfile,GlassState::opacityProfile);
+  p.dropdown("glass_tint_palette_beta4","Tint palette","Saved tint (legacy)","Cool slate","Warm smoke","Violet dusk","Theme background","Neutral dark","Black Pine","Deep Lagoon","Midnight Fjord","Velvet Orchid","Black Cherry","Burnished Copper","Storm Glass","Obsidian","Frutiger Aero","Classic").in(main).value(GlassState::tintPalette,GlassState::tintPalette);
+  p.slider("glass_tint_intensity_rc13","Tint palette intensity (%)",0,100).wholeNumbers().in(main).value(GlassState::tintIntensity,GlassState::tintIntensity);
+  p.dropdown("glass_backdrop",GlassState.backdropLabel(),GlassState.backdropOptions()).in(main).value(GlassState::backdrop,GlassState::backdrop);
+  p.slider("glass_look_contrast_rc12","Contrast",0,200).wholeNumbers().in(main).value(GlassState::contrast,GlassState::contrast);
+  p.slider("glass_look_brightness_rc12","Brightness",0,200).wholeNumbers().in(main).value(GlassState::brightness,GlassState::brightness);
+  p.slider("glass_hierarchy_strength_v96","Visual hierarchy strength (%)",0,100).wholeNumbers().in(main).value(GlassState::hierarchyStrength,GlassState::hierarchyStrength);
+  p.dropdown("glass_toolbar_accent_beta2","Accent color","Theme default","White","Soft white","Custom RGB","Orange","Rose","Violet","Blue","Cyan","Mint","Green","Gold","Tints Default").in(main).value(GlassState::toolbarAccent,GlassState::toolbarAccent);
+  p.dropdown("glass_meter_colors_rc10","Volume meter colors","Bitwig default","White to tint","White to accent").in(main).value(GlassState::meterColors,GlassState::meterColors);
+  p.checkbox("glass_pill_controls_v90","Rounded buttons, fields and sliders").in(main).value(GlassState::pillControls,GlassState::pillControls);
+  p.slider("glass_control_roundness_v90","Control roundness (%)",0,100).wholeNumbers().in(main).value(GlassState::customControlRoundness,GlassState::controlRoundness);
+  p.checkbox("glass_integrated_theme_beta1_dev11","Integrated Liqwig Glass theme (restart required)").in(main).value(GlassState::integratedTheme,GlassState::integratedTheme);
+ }
+ private static void full(Preferences p){
   Page page=p.page("mods","Mods");
   Page advanced=p.page("bitwig_liquid_glass_advanced","Liqwig Glass - Advanced");
   Section appearance=p.section(page,"bitwig_liquid_glass_probe","Liqwig Glass - Appearance");
+  p.checkbox("glass_exp_all_settings","Show all settings (restart Bitwig)").in(appearance).value(GlassState::allSettings,GlassState::allSettings);
   p.dropdown("glass_opacity_profile_beta4","Opacity profile","Manual (Advanced)","Clear glass","Balanced glass","Frosted glass").in(appearance).value(GlassState::opacityProfile,GlassState::opacityProfile);
-  p.dropdown("glass_tint_palette_beta4","Tint palette","Saved tint (legacy)","Cool slate","Warm smoke","Violet dusk","Theme background","Neutral dark","Black Pine","Deep Lagoon","Midnight Fjord","Velvet Orchid","Black Cherry","Burnished Copper","Storm Glass","Obsidian","Frutiger Aero").in(appearance).value(GlassState::tintPalette,GlassState::tintPalette);
+  p.dropdown("glass_tint_palette_beta4","Tint palette","Saved tint (legacy)","Cool slate","Warm smoke","Violet dusk","Theme background","Neutral dark","Black Pine","Deep Lagoon","Midnight Fjord","Velvet Orchid","Black Cherry","Burnished Copper","Storm Glass","Obsidian","Frutiger Aero","Classic").in(appearance).value(GlassState::tintPalette,GlassState::tintPalette);
   p.slider("glass_tint_intensity_rc13","Tint palette intensity (%)",0,100).wholeNumbers().in(appearance).value(GlassState::tintIntensity,GlassState::tintIntensity);
   p.dropdown("glass_backdrop",GlassState.backdropLabel(),GlassState.backdropOptions()).in(appearance).value(GlassState::backdrop,GlassState::backdrop);
-  p.slider("glass_look_contrast_rc12","Contrast (%, 100 = unchanged)",0,200).wholeNumbers().in(appearance).value(GlassState::contrast,GlassState::contrast);
-  p.slider("glass_look_brightness_rc12","Brightness (%, 100 = unchanged)",0,200).wholeNumbers().in(appearance).value(GlassState::brightness,GlassState::brightness);
-  p.slider("glass_look_intensity_rc12","Color intensity (%, 100 = unchanged)",0,200).wholeNumbers().in(appearance).value(GlassState::intensity,GlassState::intensity);
+  p.slider("glass_look_contrast_rc12","Contrast",0,200).wholeNumbers().in(appearance).value(GlassState::contrast,GlassState::contrast);
+  p.slider("glass_look_brightness_rc12","Brightness",0,200).wholeNumbers().in(appearance).value(GlassState::brightness,GlassState::brightness);
+  p.slider("glass_look_intensity_rc12","Color intensity",0,200).wholeNumbers().in(appearance).value(GlassState::intensity,GlassState::intensity);
   p.slider("glass_hierarchy_strength_v96","Visual hierarchy strength (%)",0,100).wholeNumbers().in(appearance).value(GlassState::hierarchyStrength,GlassState::hierarchyStrength);
   p.checkbox("glass_panel_dividers_v80","Panel divider glass").in(appearance).value(GlassState::panelDividers,GlassState::panelDividers);
   p.slider("glass_divider_brightness_beta1_dev11","Panel divider brightness (%)",0,100).wholeNumbers().in(appearance).value(GlassState::dividerBrightness,GlassState::dividerBrightness);
@@ -56,8 +76,8 @@ public final class GlassPrefs implements PreferenceProvider {
 
   Section style=p.section(page,"bitwig_liquid_glass_style","Liqwig Glass - Control styling");
   p.checkbox("glass_pill_controls_v90","Rounded buttons, fields and sliders").in(style).value(GlassState::pillControls,GlassState::pillControls);
-  p.slider("glass_control_roundness_v90","Control roundness (%)",0,100).wholeNumbers().in(style).value(GlassState::controlRoundness,GlassState::controlRoundness);
-  p.slider("glass_button_radius_v91","Button radius (logical px)",0,32).wholeNumbers().in(style).value(GlassState::buttonRadius,GlassState::buttonRadius);
+  p.slider("glass_control_roundness_v90","Control roundness (%)",0,100).wholeNumbers().in(style).value(GlassState::customControlRoundness,GlassState::controlRoundness);
+  p.slider("glass_button_radius_v91","Button radius (logical px)",0,32).wholeNumbers().in(style).value(GlassState::customButtonRadius,GlassState::buttonRadius);
   p.checkbox("glass_control_polish_v91","Soft control edges and backgrounds").in(style).value(GlassState::controlPolish,GlassState::controlPolish);
 
 
@@ -143,6 +163,9 @@ public final class GlassPrefs implements PreferenceProvider {
   p.slider("glass_dialog_opacity_v93","Custom dialog opacity (%)",0,100).wholeNumbers().in(dialogs).value(GlassState::customDialogOpacity,GlassState::dialogOpacity);
 
   Section debug=p.section(advanced,"bitwig_liquid_glass_diagnostic","Liqwig Glass · Troubleshooting (advanced)");
+  p.checkbox("glass_exp_fast_timeline","Fast arranger and editor drawing").in(debug).value(GlassState::fastTimeline,GlassState::fastTimeline);
+  p.checkbox("glass_exp_surfaces","Glass by default (off: only the parts known to Beta 1)").in(debug).value(GlassState::surfaces,GlassState::surfaces);
+  p.checkbox("glass_soften_leftovers","Soften remaining solid black parts").in(debug).value(GlassState::softenLeftovers,GlassState::softenLeftovers);
   p.checkbox("glass_detailed_log_rc18","Detailed log for bug reports (restart Bitwig after changing)").in(debug).value(GlassState::detailedLog,GlassState::detailedLog);
   p.checkbox("glass_chrome_caption_guard_v53","Caption compatibility guard (opaque fallback)").in(debug).value(GlassState::chromeCaptionGuard,GlassState::chromeCaptionGuard);
   p.checkbox("glass_editor_cache_v43","Detail Editor cache bypass").in(debug).value(GlassState::editorCacheBypass,GlassState::editorCacheBypass);

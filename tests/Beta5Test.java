@@ -46,7 +46,7 @@ public final class Beta5Test {
  }
  public static void main(String[] args)throws Exception{
   RecordingPreferences p=new RecordingPreferences();new GlassPrefs().declare(p);
-  check(p.pages.size()==2);check(p.controls.size()==109);
+  check(p.pages.size()==2);check(p.controls.size()==113);
   int main=0,adv=0;
   for(var c:p.controls.values()){
    check(c.section!=null);
@@ -55,13 +55,13 @@ public final class Beta5Test {
    else{check(c.dg!=null&&c.ds!=null);double v=c.dg.getAsDouble();check(v>=c.min&&v<=c.max);}
    if(c.section.page().id().equals(MAIN))main++;else if(c.section.page().id().equals(ADV))adv++;else throw new AssertionError(c.id);
   }
-  check(main<34&&main>=15);check(adv>70);
+  check(main<37&&main>=15);check(adv>70);
   for(String id:opacityIds)check(p.controls.get(id).section.page().id().equals(ADV));
   for(String id:new String[]{"glass_arranger_enabled","glass_browser_enabled","glass_device_enabled","glass_editor_enabled_v42","glass_inspector_enabled","glass_mixer_enabled","glass_dialog_v93"})check(p.controls.get(id).section.page().id().equals(MAIN));
   for(String id:new String[]{"glass_material_v2","glass_tint","glass_red","glass_green","glass_blue"})check(!p.controls.containsKey(id));
   check(p.controls.get("glass_arranger_outline_beta5").section.page().id().equals(ADV));
   check(java.util.Arrays.equals(p.controls.get("glass_backdrop").options,new String[]{"Clear / no blur","Acrylic","Hyperglass","Mica","Mica Alt"}));
-  check(p.controls.get("glass_backdrop").label.contains("restart required"));
+  check(p.controls.get("glass_backdrop").label.equals("Windows backdrop"));check(p.controls.get("glass_look_contrast_rc12").label.equals("Contrast"));
   for(String option:p.controls.get("glass_backdrop").options)check(!option.contains("restart"));
   check(p.controls.get("glass_backdrop").options[0].contains("no blur"));
   check(Math.abs(GlassProbe.selectedTrackAlpha(.35f)-.5775f)<.00001);

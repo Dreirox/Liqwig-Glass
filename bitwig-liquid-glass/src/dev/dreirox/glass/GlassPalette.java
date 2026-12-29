@@ -117,7 +117,11 @@ public record GlassPalette(Map<String,Integer> roles, boolean flat) {
     public static int[] lookTable(int contrast,int brightness){
         double gamma=Math.pow(2,(100-Math.max(0,Math.min(200,brightness)))/100d*.9),slope=.5+Math.max(0,Math.min(200,contrast))/200d;
         int[] table=new int[256];
-        for(int i=0;i<256;i++)table[i]=clamp((int)Math.round(255*(.4+(Math.pow(i/255d,gamma)-.4)*slope)));
+        // More contrast darkens dark grays, but never crushes them to pure black: shades keep at least 70 % of their value.
+        for(int i=0;i<256;i++){
+            double v=Math.pow(i/255d,gamma),out=.4+(v-.4)*slope;
+            table[i]=clamp((int)Math.round(255*(slope>1?Math.max(out,v*.7):out)));
+        }
         return table;
     }
     public static int look(int argb,int[] table,int intensity){

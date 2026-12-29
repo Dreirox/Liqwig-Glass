@@ -19,7 +19,7 @@ public class Rc7Test {
   }
   check(!GlassState.backdropLabel().contains("Transparency"));
   GlassState.windowsInfo(info(19045,true));
-  check(GlassState.backdropLabel().contains("Transparency")&&GlassState.backdropLabel().contains("restart required"));
+  check(GlassState.backdropLabel().contains("Transparency")&&!GlassState.backdropLabel().contains("restart"));
   check(GlassState.backdrop()==saved);
   System.out.println(n+" RC7 checks passed");
  }

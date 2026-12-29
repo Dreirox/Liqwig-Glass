@@ -46,7 +46,7 @@ bool detailedLog() noexcept {
 void log(const char* fmt, ...) noexcept {
     const bool detailed=detailedLog();
     char line[2048];
-    int n=std::snprintf(line,sizeof(line),"Beta1 pid=%lu ",static_cast<unsigned long>(GetCurrentProcessId()));
+    int n=std::snprintf(line,sizeof(line),"Beta2 pid=%lu ",static_cast<unsigned long>(GetCurrentProcessId()));
     if(n<0 || n>=static_cast<int>(sizeof(line)-3)) return;
     va_list args; va_start(args,fmt);
     int k=std::vsnprintf(line+n,sizeof(line)-n-2,fmt,args); va_end(args);
@@ -202,6 +202,7 @@ struct CompositionTree {
     int backdrop=1; // 0=clear, 1=Acrylic, 2=Hyperglass, 3=Mica, 4=Mica Alt
     bool captionPolicy=true;
     bool material=true; // DWM accepted DWMWA_SYSTEMBACKDROP_TYPE for this window
+    int requested=1; // saved setting; differs from backdrop where Windows refused it
     int shown=1; // backdrop currently applied; differs from backdrop only while covering the monitor
     ComPtr<IDCompositionDesktopDevice> device;
     ComPtr<IDCompositionTarget> target;
@@ -234,12 +235,12 @@ bool step(const char* label,HRESULT hr) noexcept {
     return SUCCEEDED(hr);
 }
 // Use the same DWM calls that worked in the external AlphaAcrylic probe.
-// Setting is read once per window creation; Java labels this as restart required.
-int configuredBackdrop() noexcept {
+// -1: not readable right now, for example while Java replaces the file.
+int savedBackdrop() noexcept {
     wchar_t path[32768];
     DWORD n=GetEnvironmentVariableW(L"LOCALAPPDATA",path,32768);
     const wchar_t suffix[]=L"\\Bitwig Studio\\Liquid Glass\\dreirox-liquid-glass-backdrop.txt";
-    if(!n||n+sizeof(suffix)/sizeof(wchar_t)>32768)return 1;
+    if(!n||n+sizeof(suffix)/sizeof(wchar_t)>32768)return -1;
     std::memcpy(path+n,suffix,sizeof(suffix));
     HANDLE f=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
     // First launch may precede the Java settings migration.
@@ -248,12 +249,13 @@ int configuredBackdrop() noexcept {
         std::memcpy(path+n,legacy,sizeof(legacy));
         f=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
     }
-    if(f==INVALID_HANDLE_VALUE)return 1;
+    if(f==INVALID_HANDLE_VALUE)return -1;
     char buf[16]{}; DWORD got=0;
     BOOL ok=ReadFile(f,buf,sizeof(buf)-1,&got,nullptr); CloseHandle(f);
-    if(!ok||!got)return 1;
+    if(!ok||!got)return -1;
     return glassBackdrop::fromSetting(buf[0]);
 }
+int configuredBackdrop() noexcept { const int saved=savedBackdrop();return saved<0?1:saved; }
 // Opt out on the next launch by writing 0 to the caption-policy file.
 // This affects only composition-managed Bitwig application HWNDs.
 bool captionPolicyEnabled() noexcept {
@@ -506,7 +508,10 @@ LRESULT CALLBACK glassProcedure(HWND hwnd,UINT message,WPARAM w,LPARAM l) {
     return result;
 }
 bool keepMaterialAlive(HWND hwnd,bool gap) noexcept {
-    if(GetPropW(hwnd,procedureKey))return true;
+    if(GetPropW(hwnd,procedureKey)){
+        if(gap)SetPropW(hwnd,gapKey,reinterpret_cast<HANDLE>(1));
+        return true;
+    }
     const LONG_PTR original=GetWindowLongPtrW(hwnd,GWLP_WNDPROC);
     if(!original||!SetPropW(hwnd,procedureKey,reinterpret_cast<HANDLE>(original))){log("material keeper unavailable error=%lu",GetLastError());return false;}
     if(gap)SetPropW(hwnd,gapKey,reinterpret_cast<HANDLE>(1));
@@ -529,6 +534,25 @@ bool fullscreenWithGap(HWND hwnd) noexcept {
     RECT r{};glassBackdrop::Bounds monitor{};
     return borderless(hwnd)&&GetPropW(hwnd,gapKey)&&GetWindowRect(hwnd,&r)&&monitorOf(r,monitor)
         &&r.left<=monitor.left&&r.right>=monitor.right&&glassBackdrop::hasGap(r.top,r.bottom,monitor);
+}
+// The user picked another backdrop. DWM ignores a request for the value it already has and keeps an
+// accent until it is removed, so the old one goes away completely before the new one is applied.
+AppliedBackdrop changeBackdrop(HWND hwnd,int from,int to,bool captionPolicy) noexcept {
+    log("backdrop change hwnd=%p %s -> %s",static_cast<void*>(hwnd),glassBackdrop::name(from),glassBackdrop::name(to));
+    removeHyperglass(hwnd);
+    int none=glassBackdrop::systemMaterial(2);
+    DwmSetWindowAttribute(hwnd,38,&none,sizeof(none));
+    return applyBackdrop(hwnd,to,captionPolicy);
+}
+// Only Acrylic needs the free row in fullscreen. Give it back for the others.
+void dropGap(HWND hwnd) noexcept {
+    if(!GetPropW(hwnd,gapKey))return;
+    const bool gap=wantsGap(hwnd);
+    RemovePropW(hwnd,gapKey);
+    RECT r{};glassBackdrop::Bounds monitor{};
+    if(gap&&GetWindowRect(hwnd,&r)&&monitorOf(r,monitor)&&glassBackdrop::hasGap(r.top,r.bottom,monitor))
+        SetWindowPos(hwnd,nullptr,r.left,r.top,r.right-r.left,r.bottom-r.top+1,
+            SWP_NOZORDER|SWP_NOACTIVATE|SWP_NOOWNERZORDER|SWP_FRAMECHANGED|SWP_ASYNCWINDOWPOS);
 }
 struct WindowState { LONG width,height; BOOL zoomed, iconic, visible; LONG_PTR style; };
 WindowState readState(HWND h) noexcept {
@@ -555,6 +579,7 @@ DWORD WINAPI watchBackdrop(void* ptr) {
     bool switchFailed=false;
     unsigned coveredTicks=0;
     bool marked=false;
+    int picked=-1;
     for(unsigned tick=0;;++tick){
         Sleep(70);
         WindowGuard guard;
@@ -566,6 +591,19 @@ DWORD WINAPI watchBackdrop(void* ptr) {
             untrackPresentation(tree->chain.Get());
             delete tree;
             break;
+        }
+        // About twice a second. Two equal readings in a row, so scrolling through the list does not apply every entry.
+        if(tick%7==3){
+            const int saved=savedBackdrop();
+            if(saved<0||saved==tree->requested)picked=-1;
+            else if(saved!=picked)picked=saved;
+            else{
+                const AppliedBackdrop now=changeBackdrop(tree->hwnd,tree->shown,saved,tree->captionPolicy);
+                tree->requested=saved;tree->backdrop=tree->shown=now.mode;tree->material=now.material;
+                if(now.mode!=1)dropGap(tree->hwnd);
+                if(now.material&&glassBackdrop::usesSystemMaterial(now.mode))keepMaterialAlive(tree->hwnd,now.mode==1);
+                picked=-1;coveredTicks=0;switchFailed=false;hasApplied=false;
+            }
         }
         // React to maximizing at once; the full refresh below still waits for a settled size.
         if(tree->material&&!switchFailed&&IsWindowVisible(tree->hwnd)&&!IsIconic(tree->hwnd)){
@@ -656,7 +694,7 @@ bool tryComposition(IDXGIFactory2* factory,IUnknown* queue,HWND hwnd,
         if(actual.AlphaMode!=d.AlphaMode||actual.Flags!=d.Flags)break;
         if(!existing){
             tree->hwnd=hwnd;tree->ownerThread=GetWindowThreadProcessId(hwnd,nullptr);
-            tree->backdrop=configuredBackdrop();
+            tree->backdrop=tree->requested=configuredBackdrop();
             tree->captionPolicy=captionPolicyEnabled();
             if(GetPropW(hwnd,windowKey)||!SetPropW(hwnd,windowKey,reinterpret_cast<HANDLE>(tree))){
                 log("DComp identity marker failed hwnd=%p error=%lu",static_cast<void*>(hwnd),GetLastError());break;
@@ -814,7 +852,7 @@ void install(HMODULE module) noexcept {
             }
         }
     }
-    log("Liqwig Glass Beta 1; build=%lu transparencyEffects=%d; backdrops fall back where Windows lacks them",
+    log("Liqwig Glass Beta 2; build=%lu transparencyEffects=%d; backdrops fall back where Windows lacks them",
         static_cast<unsigned long>(windowsBuild()),transparencyDisabled()?0:1);
     log("DXGI import observers installed=%u (expected 2)",changed);
     ReleaseSRWLockExclusive(&lock);

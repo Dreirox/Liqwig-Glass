@@ -4,7 +4,7 @@
     "id": "bitwig-liquid-glass",
     "name": "Liqwig Glass",
     "area": "Appearance",
-    "version": "0.6.0-beta.1.614",
+    "version": "0.6.0-beta.2.614",
     "author": "dreirox",
     "description": "Translucent panels, rounded controls and Windows backdrops for Bitwig Studio. Includes the native bridge.",
     "tags": [
@@ -623,6 +623,210 @@
       "owner": "iok",
       "name": "qoU",
       "descriptor": "()I"
+    },
+    "rule-line-paint": {
+      "kind": "method",
+      "owner": "dWh",
+      "name": "cfM",
+      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+    },
+    "seed-field-paint": {
+      "kind": "method",
+      "owner": "aHW",
+      "name": "cfM",
+      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+    },
+    "mini-grid-tiles": {
+      "kind": "method",
+      "owner": "com.bitwig.flt.widget.core.device.zbI",
+      "name": "hUR",
+      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+    },
+    "number-text-color": {
+      "kind": "method",
+      "owner": "dNN",
+      "name": "EUG",
+      "descriptor": "()Liok;"
+    },
+    "switched-off-filter": {
+      "kind": "method",
+      "owner": "aQl",
+      "name": "MRY",
+      "descriptor": "(Ldve;)LcNP;"
+    },
+    "disabled-paint": {
+      "kind": "method",
+      "owner": "dve",
+      "name": "c_",
+      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+    },
+    "disabled-contents": {
+      "kind": "method",
+      "owner": "dve",
+      "name": "Hnt",
+      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+    },
+    "disabled-display-paint": {
+      "kind": "method",
+      "owner": "aOY",
+      "name": "c_",
+      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+    },
+    "disabled-display-contents": {
+      "kind": "method",
+      "owner": "aOY",
+      "name": "Hnt",
+      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+    },
+    "drum-pad-frame": {
+      "kind": "method",
+      "owner": "aWz",
+      "name": "MRY",
+      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+    },
+    "drum-pad-map": {
+      "kind": "method",
+      "owner": "aWF",
+      "name": "cfM",
+      "descriptor": "(Lcom/bitwig/graphics/SYo;IZ)V"
+    },
+    "compressor-curve": {
+      "kind": "method",
+      "owner": "auR",
+      "name": "Hnt",
+      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+    },
+    "moving-display": {
+      "kind": "method",
+      "owner": "atn",
+      "name": "cfM",
+      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+    },
+    "digit-text": {
+      "kind": "method",
+      "owner": "dND",
+      "name": "cfM",
+      "descriptor": "(Ljava/lang/String;Lcom/bitwig/graphics/SYo;Lcom/bitwig/base/geom/FloatRectangle;)V"
+    },
+    "panel-display": {
+      "kind": "method",
+      "owner": "aSN",
+      "name": "cfM",
+      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+    },
+    "filter-group-factory": {
+      "kind": "method",
+      "owner": "doa",
+      "name": "cfM",
+      "descriptor": "(Ldve;LcNP;)Ldoa;"
+    },
+    "track-off-group": {
+      "kind": "method",
+      "owner": "buO",
+      "name": "cfM",
+      "descriptor": "(Ldve;Lcom/bitwig/flt/document/core/iface/RYd;)Ldve;"
+    },
+    "track-off-group-tinted": {
+      "kind": "method",
+      "owner": "buO",
+      "name": "MRY",
+      "descriptor": "(Ldve;Lcom/bitwig/flt/document/core/iface/RYd;)Ldve;"
+    },
+    "empty-scene-paint": {
+      "kind": "method",
+      "owner": "bds",
+      "name": "cfM",
+      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+    },
+    "hatched-rectangle": {
+      "kind": "method",
+      "owner": "com.bitwig.graphics.SYo",
+      "name": "cfM",
+      "descriptor": "(JJIILiok;Liok;JI)V"
+    },
+    "spectrum-curve": {
+      "kind": "method",
+      "owner": "aTs",
+      "name": "cfM",
+      "descriptor": "(Lcom/bitwig/graphics/SYo;[F[Liok;)V"
+    },
+    "number-value-bar": {
+      "kind": "method",
+      "owner": "dNN",
+      "name": "TMF",
+      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+    },
+    "device-meter-colors": {
+      "kind": "method",
+      "owner": "aTx",
+      "name": "cfM",
+      "descriptor": "(LaEJ;Lcom/bitwig/graphics/bev;DZZ)V"
+    },
+    "stock-meter-colors": {
+      "kind": "method",
+      "owner": "aEJ",
+      "name": "cfM",
+      "descriptor": "(LaEJ;Lcom/bitwig/graphics/bev;ZZ)V"
+    },
+    "timeline-build": {
+      "kind": "method",
+      "owner": "com.bitwig.flt.widget.core.timeline.j2e",
+      "name": "cfM",
+      "descriptor": "(Ldve;Lcom/bitwig/flt/widget/core/timeline/izA;Lopq;LQSF;ZZLpog;)V"
+    },
+    "timeline-picture-factory": {
+      "kind": "method",
+      "owner": "doR",
+      "name": "cfM",
+      "descriptor": "(Ldve;Z)LdoR;"
+    },
+    "damage-clear": {
+      "kind": "method",
+      "owner": "dts",
+      "name": "cfM",
+      "descriptor": "(Lcom/bitwig/graphics/pYi;)V"
+    },
+    "graphics-set-rgba": {
+      "kind": "method",
+      "owner": "com.bitwig.graphics.SYo",
+      "name": "cfM",
+      "descriptor": "(DDDD)V"
+    },
+    "graphics-blend": {
+      "kind": "method",
+      "owner": "com.bitwig.graphics.SYo",
+      "name": "cfM",
+      "descriptor": "(Lcom/bitwig/graphics/IOJ;)V"
+    },
+    "timeline-child-damage": {
+      "kind": "method",
+      "owner": "doR",
+      "name": "cfM",
+      "descriptor": "(Ldve;Lcom/bitwig/base/geom/DlD;)V"
+    },
+    "damage-add-child": {
+      "kind": "method",
+      "owner": "dts",
+      "name": "cfM",
+      "descriptor": "(Ldve;Lcom/bitwig/base/geom/DlD;)V"
+    },
+    "timeline-picture-update": {
+      "kind": "method",
+      "owner": "doR",
+      "name": "EUG",
+      "descriptor": "()V"
+    },
+    "picture-shift": {
+      "kind": "method",
+      "owner": "com.bitwig.graphics.qc1",
+      "name": "cfM",
+      "descriptor": "(IIII)V"
+    },
+    "editor-timeline-build": {
+      "kind": "method",
+      "owner": "aMh",
+      "name": "MRY",
+      "descriptor": "(LPUL;LbiQ;LaZv;)V"
     }
   },
   "hooks": [
@@ -1932,6 +2136,530 @@
       "bridge": {
         "method": "lookColor",
         "descriptor": "(Liok;)I",
+        "args": []
+      }
+    },
+    {
+      "id": "rule-line-color",
+      "target": "rule-line-paint",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEINTERFACE",
+        "target": "editor-piano-key-brush",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "ruleColor",
+        "descriptor": "(Lcom/bitwig/graphics/SYo;Liok;)V",
+        "args": []
+      }
+    },
+    {
+      "id": "seed-field-color",
+      "target": "seed-field-paint",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "resolve-color",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "quietDark",
+        "descriptor": "(LeeY;Ldve;)Liok;",
+        "args": []
+      }
+    },
+    {
+      "id": "mini-grid-comment",
+      "target": "mini-grid-tiles",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "resolve-color",
+        "occurrence": 2
+      },
+      "bridge": {
+        "method": "quietDark",
+        "descriptor": "(LeeY;Ldve;)Liok;",
+        "args": []
+      }
+    },
+    {
+      "id": "number-text-readable",
+      "target": "number-text-color",
+      "transform": "WRAP_OBJECT_RETURN",
+      "bridge": {
+        "method": "readableValue",
+        "descriptor": "(Liok;LdNN;)Liok;",
+        "args": [
+          "this"
+        ]
+      },
+      "returns": "all"
+    },
+    {
+      "id": "switched-off-device",
+      "target": "switched-off-filter",
+      "transform": "WRAP_OBJECT_RETURN",
+      "bridge": {
+        "method": "switchedOff",
+        "descriptor": "(LcNP;Ldve;)LcNP;",
+        "args": [
+          "arg0"
+        ]
+      },
+      "returns": "all"
+    },
+    {
+      "id": "disabled-enter",
+      "target": "disabled-paint",
+      "transform": "INSERT_AT_ENTRY",
+      "bridge": {
+        "method": "enterDisabled",
+        "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;)V",
+        "args": [
+          "this",
+          "arg1"
+        ]
+      }
+    },
+    {
+      "id": "disabled-contents",
+      "target": "disabled-paint",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "disabled-contents",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "paintDisabled",
+        "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;)V",
+        "args": []
+      }
+    },
+    {
+      "id": "disabled-display-enter",
+      "target": "disabled-display-paint",
+      "transform": "INSERT_AT_ENTRY",
+      "bridge": {
+        "method": "enterDisabled",
+        "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;)V",
+        "args": [
+          "this",
+          "arg1"
+        ]
+      }
+    },
+    {
+      "id": "disabled-display-contents",
+      "target": "disabled-display-paint",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "disabled-display-contents",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "paintDisabledDisplay",
+        "descriptor": "(LaOY;Lcom/bitwig/graphics/SYo;)V",
+        "args": []
+      }
+    },
+    {
+      "id": "drum-pad-frame-color",
+      "target": "drum-pad-frame",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "resolve-color",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "quietDark",
+        "descriptor": "(LeeY;Ldve;)Liok;",
+        "args": []
+      }
+    },
+    {
+      "id": "drum-pad-frame-muted",
+      "target": "drum-pad-frame",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "resolve-color",
+        "occurrence": 2
+      },
+      "bridge": {
+        "method": "quietDark",
+        "descriptor": "(LeeY;Ldve;)Liok;",
+        "args": []
+      }
+    },
+    {
+      "id": "drum-pad-map-color",
+      "target": "drum-pad-map",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "resolve-color",
+        "occurrence": 2
+      },
+      "bridge": {
+        "method": "quietDark",
+        "descriptor": "(LeeY;Ldve;)Liok;",
+        "args": []
+      }
+    },
+    {
+      "id": "compressor-curve-color",
+      "target": "compressor-curve",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "resolve-color",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "quietDark",
+        "descriptor": "(LeeY;Ldve;)Liok;",
+        "args": []
+      }
+    },
+    {
+      "id": "digit-text-1",
+      "target": "digit-text",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "resolve-color",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "digitColor",
+        "descriptor": "(LeeY;Ldve;)Liok;",
+        "args": []
+      }
+    },
+    {
+      "id": "digit-text-2",
+      "target": "digit-text",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "resolve-color",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "digitColor",
+        "descriptor": "(LeeY;Ldve;)Liok;",
+        "args": []
+      }
+    },
+    {
+      "id": "moving-display-enter",
+      "target": "moving-display",
+      "transform": "INSERT_AT_ENTRY",
+      "bridge": {
+        "method": "enterScope",
+        "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;)V",
+        "args": [
+          "this",
+          "arg1"
+        ]
+      }
+    },
+    {
+      "id": "moving-display-color",
+      "target": "moving-display",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEINTERFACE",
+        "target": "editor-piano-key-brush",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "scopeColor",
+        "descriptor": "(Lcom/bitwig/graphics/SYo;Liok;)V",
+        "args": []
+      }
+    },
+    {
+      "id": "moving-display-fill",
+      "target": "moving-display",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEINTERFACE",
+        "target": "mixer-scene-fill",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "scopeFill",
+        "descriptor": "(Lcom/bitwig/graphics/SYo;)V",
+        "args": []
+      }
+    },
+    {
+      "id": "panel-display-enter",
+      "target": "panel-display",
+      "transform": "INSERT_AT_ENTRY",
+      "bridge": {
+        "method": "enterScope",
+        "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;)V",
+        "args": [
+          "this",
+          "arg1"
+        ]
+      }
+    },
+    {
+      "id": "panel-display-color",
+      "target": "panel-display",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEINTERFACE",
+        "target": "editor-piano-key-brush",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "scopeColor",
+        "descriptor": "(Lcom/bitwig/graphics/SYo;Liok;)V",
+        "args": []
+      }
+    },
+    {
+      "id": "panel-display-fill",
+      "target": "panel-display",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEINTERFACE",
+        "target": "mixer-scene-fill",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "scopeFill",
+        "descriptor": "(Lcom/bitwig/graphics/SYo;)V",
+        "args": []
+      }
+    },
+    {
+      "id": "track-off-group",
+      "target": "track-off-group",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKESTATIC",
+        "target": "filter-group-factory",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "switchedOffGroup",
+        "descriptor": "(Ldve;LcNP;)Ldoa;",
+        "args": []
+      }
+    },
+    {
+      "id": "track-off-group-tinted",
+      "target": "track-off-group-tinted",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKESTATIC",
+        "target": "filter-group-factory",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "switchedOffGroup",
+        "descriptor": "(Ldve;LcNP;)Ldoa;",
+        "args": []
+      }
+    },
+    {
+      "id": "empty-scene-enter",
+      "target": "empty-scene-paint",
+      "transform": "INSERT_AT_ENTRY",
+      "bridge": {
+        "method": "enterEmptyScene",
+        "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;)V",
+        "args": [
+          "this",
+          "arg1"
+        ]
+      }
+    },
+    {
+      "id": "empty-scene-hatch",
+      "target": "empty-scene-paint",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEINTERFACE",
+        "target": "hatched-rectangle",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "paintEmptyScene",
+        "descriptor": "(Lcom/bitwig/graphics/SYo;JJIILiok;Liok;JI)V",
+        "args": []
+      }
+    },
+    {
+      "id": "spectrum-fill",
+      "target": "spectrum-curve",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "resolve-color",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "spectrumColor",
+        "descriptor": "(LeeY;Ldve;)Liok;",
+        "args": []
+      }
+    },
+    {
+      "id": "number-value-bar-slot",
+      "target": "number-value-bar",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "resolve-color",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "valueBarColor",
+        "descriptor": "(LeeY;Ldve;)Liok;",
+        "args": []
+      }
+    },
+    {
+      "id": "device-meter-level",
+      "target": "device-meter-colors",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKESTATIC",
+        "target": "stock-meter-colors",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "paintDeviceLevel",
+        "descriptor": "(LaEJ;Lcom/bitwig/graphics/bev;ZZ)V",
+        "args": []
+      }
+    },
+    {
+      "id": "timeline-picture-transparent",
+      "target": "timeline-build",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKESTATIC",
+        "target": "timeline-picture-factory",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "createTimelinePicture",
+        "descriptor": "(Ldve;Z)LdoR;",
+        "args": []
+      }
+    },
+    {
+      "id": "timeline-picture-enter",
+      "target": "timeline-cache-paint",
+      "transform": "INSERT_AT_ENTRY",
+      "bridge": {
+        "method": "enterTimelinePicture",
+        "descriptor": "(LdoR;Lcom/bitwig/graphics/SYo;)V",
+        "args": [
+          "this",
+          "arg1"
+        ]
+      }
+    },
+    {
+      "id": "timeline-picture-clear",
+      "target": "timeline-cache-paint",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "damage-clear",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "clearTimelinePicture",
+        "descriptor": "(Ldts;Lcom/bitwig/graphics/pYi;)V",
+        "args": []
+      }
+    },
+    {
+      "id": "timeline-picture-clear-color",
+      "target": "damage-clear",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEINTERFACE",
+        "target": "graphics-set-rgba",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "timelineClearColor",
+        "descriptor": "(Lcom/bitwig/graphics/SYo;DDDD)V",
+        "args": []
+      }
+    },
+    {
+      "id": "timeline-picture-blend",
+      "target": "timeline-cache-paint",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEINTERFACE",
+        "target": "graphics-blend",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "timelineBlend",
+        "descriptor": "(Lcom/bitwig/graphics/SYo;Lcom/bitwig/graphics/IOJ;)V",
+        "args": []
+      }
+    },
+    {
+      "id": "timeline-picture-damage",
+      "target": "timeline-child-damage",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "damage-add-child",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "damageTimelinePicture",
+        "descriptor": "(Ldts;Ldve;Lcom/bitwig/base/geom/DlD;)V",
+        "args": []
+      }
+    },
+    {
+      "id": "timeline-picture-shift",
+      "target": "timeline-picture-update",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEINTERFACE",
+        "target": "picture-shift",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "shiftTimelinePicture",
+        "descriptor": "(Lcom/bitwig/graphics/qc1;IIII)V",
+        "args": []
+      }
+    },
+    {
+      "id": "editor-picture-transparent",
+      "target": "editor-timeline-build",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKESTATIC",
+        "target": "timeline-picture-factory",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "createTimelinePicture",
+        "descriptor": "(Ldve;Z)LdoR;",
         "args": []
       }
     }

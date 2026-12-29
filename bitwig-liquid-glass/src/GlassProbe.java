@@ -4,7 +4,11 @@ import com.bitwig.graphics.dhk;
 import com.bitwig.base.geom.bgM;
 import com.bitwig.flt.widget.core.device.DXq;
 import com.bitwig.flt.widget.core.device.AWy;
+import com.bitwig.graphics.bf;
+import com.bitwig.graphics.oJn;
+import com.bitwig.graphics.Tl3;
 import com.bitwig.graphics.rxJ;
+import com.bitwig.graphics.nj2;
 import com.bitwig.graphics.Zj3;
 import com.bitwig.flt.widget.core.timeline.qFm;
 import java.util.Collections;
@@ -89,7 +93,7 @@ public final class GlassProbe {
     // its own accent, which then disappears on a white accent chosen here. Check the actual face.
     // Reading a face is itself a color lookup and comes back here. Some buttons use a text color as
     // their face, which looped until Bitwig crashed. While a face is being read, change nothing.
-    private static final ThreadLocal<Boolean> readingFace=new ThreadLocal<>();
+    private static final ThreadLocal<Boolean> readingFace=new Slot<>();
     private static Ieo buttonText(Ieo original,eeC color,duh widget){
         if(original==null||color==null||widget==null||original.cPL())return original;
         try{
@@ -100,12 +104,25 @@ public final class GlassProbe {
                 if(faceBesideLabel(button)||readingFace.get()!=null)return original;
                 eep style=button.BAT();
                 if(style!=null&&style.XOR()==color)return original; // this is the face, not its text
-                Ieo face=solidFace(button);if(face==null)return original;
+                Ieo face=solidFace(button);
+                if(dimFace(button,face)&&luminance(original.YEn(),original.d3J(),original.mQv())<.05)return new Ieo(.96f,.97f,.98f,original.FHv());
+                if(face==null)return original;
                 int fix=buttonTextFix(luminance(original.YEn(),original.d3J(),original.mQv()),luminance(face.YEn(),face.d3J(),face.mQv()));
                 return fix==0?original:fix==1?new Ieo(.06f,.07f,.09f,original.FHv()):new Ieo(.96f,.97f,.98f,original.FHv());
             }
         }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("rc9-button-text","Button text fallback: "+failure);}
         return original;
+    }
+    static boolean dimFace(int r,int g,int b,float a){return a>0&&Math.max(r,Math.max(g,b))*a<130;}
+    /** A face that is dark in its current state, also when it is see-through or grey. */
+    private static boolean dimFace(dyn button,Ieo solid){
+        Ieo face=solid;
+        if(face==null){
+            eep style=button.BAT();eeC role=style==null?null:style.XOR();if(role==null)return false;
+            Boolean outer=readingFace.get();readingFace.set(true);
+            try{face=role.v33(button);}finally{if(outer==null)readingFace.remove();}
+        }
+        return face!=null&&!face.cPL()&&dimFace(face.YEn(),face.d3J(),face.mQv(),face.FHv());
     }
     /** The button's solid colored or white face in its current state, or null. */
     private static Ieo solidFace(dyn button){
@@ -139,12 +156,14 @@ public final class GlassProbe {
     }
     public static Ieo themeGradient(Ieo original,Ieo base){return base!=null&&GlassThemeRuntime.flat()?base:original;}
 
+    /** Decided by Surfaces, not by the rules in this file. */
+    private static final int SURFACE=90;
     private record Pending(Ieo original,int panel,duh widget,int chrome) {}
-    private static final ThreadLocal<Pending> originalForGlass = new ThreadLocal<>();
+    private static final ThreadLocal<Pending> originalForGlass =new Slot<>();
     private record ScanLookup(duh widget,Ieo original,int epoch){}
-    private static final ThreadLocal<ScanLookup> scanLookup=new ThreadLocal<>();
+    private static final ThreadLocal<ScanLookup> scanLookup=new Slot<>();
     private record StockPending(duh widget,int panel,String theme,Ieo original,int epoch) {}
-    private static final ThreadLocal<StockPending> stockForPreview=new ThreadLocal<>();
+    private static final ThreadLocal<StockPending> stockForPreview=new Slot<>();
     static boolean safeStockRect(double x,double y,double w,double h,double ww,double wh){
         return safeArrangerRect(x,y,w,h)&&x>=-1&&y>=-1&&x+w<=ww+1&&y+h<=wh+1;
     }
@@ -196,6 +215,7 @@ public final class GlassProbe {
         Pending pending=originalForGlass.get();
         if(pending==null){g.v33(rect,color);return;}
         Ieo original=pending.original();
+        if(pending.chrome()==SURFACE){lastGlass.remove();if(!Surfaces.fill(g,rect,original,pending.widget()))g.v33(rect,original);else rememberPane(pending.widget());return;}
         int panel=pending.panel();
         boolean saved=false, success=false;
         try {
@@ -314,7 +334,7 @@ public final class GlassProbe {
                 if(end>opaqueStart){
                     Ieo backing=new Ieo(original.jaQ(),original.EwU(),original.qKA(),1f);
                     fillGlassPath(g,opaqueStart,y,end-opaqueStart,h,backing,false);
-                    {if(GlassState.claimLog("chrome-caption-guard:"+width+":"+guard))GlassState.log("Interface chrome caption guard PATH SOURCE: width="+guard+" fade="+fade+" split="+split+" titleWidth="+width+" opacity=100");}
+                    {if(GlassState.detailedLog()&&GlassState.claimLog("chrome-caption-guard:"+width+":"+guard))GlassState.log("Interface chrome caption guard PATH SOURCE: width="+guard+" fade="+fade+" split="+split+" titleWidth="+width+" opacity=100");}
                 }
             }else if(panel==7&&pending.chrome()==4&&paintTransportDisplayCapsule(pending.widget(),g,rect,test)){
                 // The exact display shell now owns its corners in the standard fill itself.
@@ -323,10 +343,11 @@ public final class GlassProbe {
                 // rounded field already submitted
             }else{
                 fillGlassPath(g,rect.cSc(),rect.cPL(),rect.FSQ(),rect.zeN(),test,panel==4);
+                rememberPane(pending.widget());
             }
             success=true;
             if(pending.chrome()==71){
-                if(GlassState.claimLog("dev18-preview:"+widgetType(pending.widget())))GlassState.log("Browser audition confirmed stock PATH SOURCE: "+widgetType(pending.widget())+" alpha="+test.FHv());
+                if(GlassState.detailedLog()&&GlassState.claimLog("dev18-preview:"+widgetType(pending.widget())))GlassState.log("Browser audition confirmed stock PATH SOURCE: "+widgetType(pending.widget())+" alpha="+test.FHv());
                 if(GlassState.opacityScan())OpacityScanner.focus(pending.widget(),"Browser audition stock PATH SOURCE alpha="+test.FHv());
             }
             if(GlassState.widgetInspector()||GlassState.opacityScan())WidgetInspector.applied(pending.widget(),pending.chrome()==71?"Browser audition stock PATH SOURCE":"standard PATH SOURCE",test);
@@ -334,27 +355,27 @@ public final class GlassProbe {
                 MaterialPreview.observed(pending.widget(),panel,pending.chrome(),original,baseline);
                 MaterialPreview.submitted(pending.widget(),panel,pending.chrome(),original,test);
             }
-            if(pending.chrome()>=45&&pending.chrome()<=70){if(GlassState.claimLog("dev88-extra-fill:"+pending.chrome()+":"+widgetType(pending.widget())))GlassState.log(extraBackingName(pending.chrome())+" PATH SOURCE: widget="+widgetType(pending.widget())+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+test.FHv()*100f);}
-            if(panel==4 && pending.chrome()==37){if(GlassState.claimLog("arranger-launcher-structural:"+widgetType(pending.widget())))GlassState.log("Arranger launcher structural PATH SOURCE: widget="+widgetType(pending.widget())+" opacity="+test.FHv()*100f);}
-            if(panel==4 && pending.chrome()==38){if(GlassState.claimLog("arranger-launcher-backing-fill:"+widgetType(pending.widget())+":"+widgetType(pending.widget().xxo())))GlassState.log("Arranger launcher backing PATH SOURCE: widget="+widgetType(pending.widget())+" parent="+widgetType(pending.widget().xxo())+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+test.FHv()*100f);}
-            if(panel==4 && pending.chrome()==39){if(GlassState.claimLog("arranger-launcher-filler-fill:"+widgetType(pending.widget())+":"+widgetType(pending.widget().xxo())))GlassState.log("Arranger launcher filler PATH SOURCE: widget="+widgetType(pending.widget())+" parent="+widgetType(pending.widget().xxo())+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+test.FHv()*100f);}
-            if(panel==4 && pending.chrome()==42){if(GlassState.claimLog("arranger-launcher-scene-area-fill:"+widgetType(pending.widget().xxo())))GlassState.log("Arranger launcher scene-area backing PATH SOURCE: widget="+widgetType(pending.widget())+" parent="+widgetType(pending.widget().xxo())+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+test.FHv()*100f);}
-            if(panel==3 && pending.chrome()==44){if(GlassState.claimLog("device-parameter-list-source"))GlassState.log("Device parameter-list backing PATH SOURCE: widget="+widgetType(pending.widget())+" opacity="+test.FHv()*100f);}
-            if(panel==4 && pending.chrome()==43){if(GlassState.claimLog("track-pan-wrapper-fill:"+widgetType(pending.widget().xxo())))GlassState.log("Track header pan slider wrapper PATH SOURCE: widget="+widgetType(pending.widget())+" opacity="+test.FHv()*100f);}
-            if(panel==4 && (pending.chrome()==40||pending.chrome()==41)){if(GlassState.claimLog("compact-backing-fill:"+pending.chrome()+":"+widgetType(pending.widget().xxo())))GlassState.log((pending.chrome()==40?"Arranger compact meter":"Track header volume slider")+" wrapper PATH SOURCE: widget="+widgetType(pending.widget())+" opacity="+test.FHv()*100f);}
-            if(pending.chrome()>=31&&pending.chrome()<=36){if(GlassState.claimLog("discovered-polish-fill:"+pending.chrome()))GlassState.log("Discovery polish PATH SOURCE: role="+discoveredPolishName(pending.chrome())+" widget="+widgetType(pending.widget())+" opacity="+test.FHv()*100f);}
-            if(panel==1 && pending.chrome()==21){if(GlassState.claimLog("browser-info-fill"))GlassState.log("Browser information backing PATH SOURCE: widget="+widgetType(pending.widget())+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(test.FHv()*100f));}
-            if(panel==7){if(GlassState.claimLog("chrome-fill:"+pending.chrome()))GlassState.log("Interface chrome "+windowChromeName(pending.chrome())+" PATH SOURCE: widget="+widgetType(pending.widget())+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(test.FHv()*100f));}
+            if(pending.chrome()>=45&&pending.chrome()<=70){if(GlassState.detailedLog()&&GlassState.claimLog("dev88-extra-fill:"+pending.chrome()+":"+widgetType(pending.widget())))GlassState.log(extraBackingName(pending.chrome())+" PATH SOURCE: widget="+widgetType(pending.widget())+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+test.FHv()*100f);}
+            if(panel==4 && pending.chrome()==37){if(GlassState.detailedLog()&&GlassState.claimLog("arranger-launcher-structural:"+widgetType(pending.widget())))GlassState.log("Arranger launcher structural PATH SOURCE: widget="+widgetType(pending.widget())+" opacity="+test.FHv()*100f);}
+            if(panel==4 && pending.chrome()==38){if(GlassState.detailedLog()&&GlassState.claimLog("arranger-launcher-backing-fill:"+widgetType(pending.widget())+":"+widgetType(pending.widget().xxo())))GlassState.log("Arranger launcher backing PATH SOURCE: widget="+widgetType(pending.widget())+" parent="+widgetType(pending.widget().xxo())+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+test.FHv()*100f);}
+            if(panel==4 && pending.chrome()==39){if(GlassState.detailedLog()&&GlassState.claimLog("arranger-launcher-filler-fill:"+widgetType(pending.widget())+":"+widgetType(pending.widget().xxo())))GlassState.log("Arranger launcher filler PATH SOURCE: widget="+widgetType(pending.widget())+" parent="+widgetType(pending.widget().xxo())+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+test.FHv()*100f);}
+            if(panel==4 && pending.chrome()==42){if(GlassState.detailedLog()&&GlassState.claimLog("arranger-launcher-scene-area-fill:"+widgetType(pending.widget().xxo())))GlassState.log("Arranger launcher scene-area backing PATH SOURCE: widget="+widgetType(pending.widget())+" parent="+widgetType(pending.widget().xxo())+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+test.FHv()*100f);}
+            if(panel==3 && pending.chrome()==44){if(GlassState.detailedLog()&&GlassState.claimLog("device-parameter-list-source"))GlassState.log("Device parameter-list backing PATH SOURCE: widget="+widgetType(pending.widget())+" opacity="+test.FHv()*100f);}
+            if(panel==4 && pending.chrome()==43){if(GlassState.detailedLog()&&GlassState.claimLog("track-pan-wrapper-fill:"+widgetType(pending.widget().xxo())))GlassState.log("Track header pan slider wrapper PATH SOURCE: widget="+widgetType(pending.widget())+" opacity="+test.FHv()*100f);}
+            if(panel==4 && (pending.chrome()==40||pending.chrome()==41)){if(GlassState.detailedLog()&&GlassState.claimLog("compact-backing-fill:"+pending.chrome()+":"+widgetType(pending.widget().xxo())))GlassState.log((pending.chrome()==40?"Arranger compact meter":"Track header volume slider")+" wrapper PATH SOURCE: widget="+widgetType(pending.widget())+" opacity="+test.FHv()*100f);}
+            if(pending.chrome()>=31&&pending.chrome()<=36){if(GlassState.detailedLog()&&GlassState.claimLog("discovered-polish-fill:"+pending.chrome()))GlassState.log("Discovery polish PATH SOURCE: role="+discoveredPolishName(pending.chrome())+" widget="+widgetType(pending.widget())+" opacity="+test.FHv()*100f);}
+            if(panel==1 && pending.chrome()==21){if(GlassState.detailedLog()&&GlassState.claimLog("browser-info-fill"))GlassState.log("Browser information backing PATH SOURCE: widget="+widgetType(pending.widget())+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(test.FHv()*100f));}
+            if(panel==7){if(GlassState.detailedLog()&&GlassState.claimLog("chrome-fill:"+pending.chrome()))GlassState.log("Interface chrome "+windowChromeName(pending.chrome())+" PATH SOURCE: widget="+widgetType(pending.widget())+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(test.FHv()*100f));}
             if(panel==4 && pending.chrome()>=10 && pending.chrome()<=15){
                 String role=arrangerPolishName(pending.chrome());
-                {if(GlassState.claimLog("arranger-polish-fill:"+role))GlassState.log("Arranger polish "+role+" PATH SOURCE: widget="+widgetType(pending.widget())+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(test.FHv()*100f));}
+                {if(GlassState.detailedLog()&&GlassState.claimLog("arranger-polish-fill:"+role))GlassState.log("Arranger polish "+role+" PATH SOURCE: widget="+widgetType(pending.widget())+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(test.FHv()*100f));}
             }
             if(panel==4 && pending.chrome()<=-2 && pending.chrome()>=-4){
                 duh widget=pending.widget();
                 String role=trackRowName(pending.chrome());
-                {if(GlassState.claimLog("arranger-row-fill:"+role+":"+widgetType(widget)))GlassState.log("Arranger "+role+" PATH SOURCE: widget="+widgetType(widget)+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(test.FHv()*100f));}
+                {if(GlassState.detailedLog()&&GlassState.claimLog("arranger-row-fill:"+role+":"+widgetType(widget)))GlassState.log("Arranger "+role+" PATH SOURCE: widget="+widgetType(widget)+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(test.FHv()*100f));}
             }
-            if(panel==2 && pending.chrome()==20){if(GlassState.claimLog("inspector-host-fill:"+widgetType(pending.widget())))GlassState.log("Inspector host PATH SOURCE: widget="+widgetType(pending.widget())+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(test.FHv()*100f));}
+            if(panel==2 && pending.chrome()==20){if(GlassState.detailedLog()&&GlassState.claimLog("inspector-host-fill:"+widgetType(pending.widget())))GlassState.log("Inspector host PATH SOURCE: widget="+widgetType(pending.widget())+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(test.FHv()*100f));}
             if(panel==2 && inspectorCommentBacking(pending.widget())){
                 {if(inspectorLogAllowed("comment-fill"))GlassState.log("Inspector comment PATH SOURCE: rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(mode==8?25:GlassState.panelOpacity(2)));}
             }
@@ -365,23 +386,23 @@ public final class GlassProbe {
                 duh widget=pending.widget();
                 String role=deviceGlassRole(widget,"Device Header");
                 if(role.isEmpty())role=deviceGlassRole(widget,"Grey 5");
-                if(!role.isEmpty()){if(GlassState.claimLog("device-fill:"+role+":"+widgetType(widget)+":"+widgetType(widget.xxo())))GlassState.log("Device "+role+" PATH SOURCE: widget="+widgetType(widget)+" parent="+widgetType(widget.xxo())+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(mode==8?25:GlassState.panelOpacity(3)));}
+                if(!role.isEmpty()){if(GlassState.detailedLog()&&GlassState.claimLog("device-fill:"+role+":"+widgetType(widget)+":"+widgetType(widget.xxo())))GlassState.log("Device "+role+" PATH SOURCE: widget="+widgetType(widget)+" parent="+widgetType(widget.xxo())+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(mode==8?25:GlassState.panelOpacity(3)));}
             }
             if(panel==6&&GlassState.detailedPaintDiagnostics()){
                 duh widget=pending.widget();
                 if(editorRulerBacking(widget,"Grey 3") || editorRulerBacking(widget,"Grey 4")){
-                    {if(GlassState.claimLog("editor-ruler-fill:"+widgetType(widget)+":"+editorLayout(widget)))GlassState.log("Detail Editor ruler PATH SOURCE: layout="+editorLayout(widget)+" widget="+widgetType(widget)+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(mode==8?25:GlassState.panelOpacity(6)));}
+                    {if(GlassState.detailedLog()&&GlassState.claimLog("editor-ruler-fill:"+widgetType(widget)+":"+editorLayout(widget)))GlassState.log("Detail Editor ruler PATH SOURCE: layout="+editorLayout(widget)+" widget="+widgetType(widget)+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(mode==8?25:GlassState.panelOpacity(6)));}
                 }
                 String chromeRole=editorChromeRole(widget,"Grey 3");
                 if(chromeRole.isEmpty())chromeRole=editorChromeRole(widget,"Grey 1");
                 if(chromeRole.isEmpty())chromeRole=editorChromeRole(widget,"Grey 2");
                 if(chromeRole.isEmpty())chromeRole=editorChromeRole(widget,"Grey 5");
-                if(!chromeRole.isEmpty()){if(GlassState.claimLog("editor-chrome-fill:"+chromeRole+":"+editorLayout(widget)))GlassState.log("Detail Editor polish "+chromeRole+" PATH SOURCE: layout="+editorLayout(widget)+" widget="+widgetType(widget)+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(test.FHv()*100f));}
-                {if(GlassState.claimLog("editor-backing:"+widgetType(widget)))GlassState.log("Detail Editor backing PATH SOURCE: widget="+widgetType(widget)+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(mode==8?25:GlassState.panelOpacity(6)));}
+                if(!chromeRole.isEmpty()){if(GlassState.detailedLog()&&GlassState.claimLog("editor-chrome-fill:"+chromeRole+":"+editorLayout(widget)))GlassState.log("Detail Editor polish "+chromeRole+" PATH SOURCE: layout="+editorLayout(widget)+" widget="+widgetType(widget)+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(test.FHv()*100f));}
+                {if(GlassState.detailedLog()&&GlassState.claimLog("editor-backing:"+widgetType(widget)))GlassState.log("Detail Editor backing PATH SOURCE: widget="+widgetType(widget)+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(mode==8?25:GlassState.panelOpacity(6)));}
             }
             if(panel==5){
                 String target=widgetType(pending.widget()), parent=widgetType(pending.widget().xxo());
-                {if(GlassState.claimLog("mixer-fill:"+target+":"+parent))GlassState.log("Mixer PATH SOURCE submitted: widget="+target+" parent="+parent+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(mode==8?25:GlassState.panelOpacity(5)));}
+                {if(GlassState.detailedLog()&&GlassState.claimLog("mixer-fill:"+target+":"+parent))GlassState.log("Mixer PATH SOURCE submitted: widget="+target+" parent="+parent+" rect="+rect.cSc()+","+rect.cPL()+","+rect.FSQ()+","+rect.zeN()+" opacity="+(mode==8?25:GlassState.panelOpacity(5)));}
             }
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("glass-error"))GlassState.log("Glass path fill failed: "+e);}}
         finally {if(saved)g.LHs();}
@@ -390,7 +411,7 @@ public final class GlassProbe {
     // lwq.v33 paints the base grid color explicitly, bypassing duh.a_.
     // Capture only the current invocation; its one rectangle call is replaced below.
     private record LaneContext(rxJ graphics,String type,int panel,boolean diagnostic) {}
-    private static final ThreadLocal<LaneContext> laneContext = new ThreadLocal<>();
+    private static final ThreadLocal<LaneContext> laneContext =new Slot<>();
     public static void enterLane(duh widget,rxJ graphics){
         laneContext.remove();
         if(!(GlassState.arrangerEnabled() && GlassState.arrangerLanes()) && !GlassState.editorLanes() && GlassState.debugPanel()!=6)return;
@@ -403,7 +424,7 @@ public final class GlassProbe {
             }else if(r!=null && r.panel()==6 && (GlassState.editorLanes() || GlassState.debugPanel()==6)){
                 String type=widgetType(widget);
                 laneContext.set(new LaneContext(graphics,type,6,GlassState.debugPanel()==6));
-                {if(GlassState.claimLog("editor-lane-entry:"+type))GlassState.log("Detail Editor lane reached: size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
+                {if(GlassState.detailedLog()&&GlassState.claimLog("editor-lane-entry:"+type))GlassState.log("Detail Editor lane reached: size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
             }
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("lane-entry-error"))GlassState.log("Arranger lane entry failed: "+e);}}
     }
@@ -414,7 +435,7 @@ public final class GlassProbe {
         if(ctx==null || ctx.graphics()!=g || original==null){g.v33(x,y,width,height,original);return;}
         if(ctx.panel()==6){
             if(ctx.diagnostic() && GlassState.debugPanel()==6){
-                {if(GlassState.claimLog("editor-lane-map:"+ctx.type()))GlassState.log("Detail Editor lane map: widget="+ctx.type()+" actualRGB="+original.YEn()+","+original.d3J()+","+original.mQv()+" alpha="+original.FHv()+" debug=#F58B38");}
+                {if(GlassState.detailedLog()&&GlassState.claimLog("editor-lane-map:"+ctx.type()))GlassState.log("Detail Editor lane map: widget="+ctx.type()+" actualRGB="+original.YEn()+","+original.d3J()+","+original.mQv()+" alpha="+original.FHv()+" debug=#F58B38");}
                 g.v33(x,y,width,height,new Ieo(245/255f,139/255f,56/255f,original.FHv()));return;
             }
             if(!GlassState.editorLanes() || GlassState.debugPanel()==6){g.v33(x,y,width,height,original);return;}
@@ -430,27 +451,135 @@ public final class GlassProbe {
             float opacity=(float)(GlassState.panelOpacity(ctx.panel())/100.0);
             int tint=GlassState.effectiveTint();
             Ieo color=GlassState.get()==8 ? new Ieo(0f,0.8f,1f,0.25f) :
+                GlassState.classic()&&ctx.panel()==4 ? new Ieo(CLASSIC_LANE,CLASSIC_LANE,CLASSIC_LANE,opacity) :
                 tint==2 ? new Ieo((float)(GlassState.effectiveRed()/255.0),(float)(GlassState.effectiveGreen()/255.0),(float)(GlassState.effectiveBlue()/255.0),opacity) :
                 tint==0 ? new Ieo(original.jaQ(),original.EwU(),original.qKA(),opacity) : new Ieo(0.08f,0.08f,0.09f,opacity);
 
             g.AxB(); saved=true;
             fillGlassPath(g,x,y,width,height,color,true);
             success=true;
-            if(ctx.panel()==6){if(GlassState.claimLog("editor-lane-fill:"+ctx.type()))GlassState.log("Detail Editor lane PATH SOURCE: widget="+ctx.type()+" rect="+x+","+y+","+width+","+height+" opacity="+(GlassState.get()==8?25:GlassState.panelOpacity(6)));}
+            if(ctx.panel()==6){if(GlassState.detailedLog()&&GlassState.claimLog("editor-lane-fill:"+ctx.type()))GlassState.log("Detail Editor lane PATH SOURCE: widget="+ctx.type()+" rect="+x+","+y+","+width+","+height+" opacity="+(GlassState.get()==8?25:GlassState.panelOpacity(6)));}
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("lane-paint-error"))GlassState.log("Arranger lane path fill failed: "+e);}}
         finally {if(saved)g.LHs();}
         if(!success)g.v33(x,y,width,height,original);
     }
-    private static void fillGlassPath(rxJ g,double x,double y,double w,double h,Ieo color,boolean arranger){
+    static final float CLASSIC_LANE=.52f;
+    /**
+     * The lines between the lanes are gaps with a light veil. Classic lanes are light themselves, and on clear glass
+     * veil and lane ended up equally bright. The clearer the glass, the less veil: the gap then reads as a dark line, as in Bitwig 5.
+     */
+    static float classicLaneLine(double opacity){return (float)Math.max(0,Math.min(1,(opacity-.35)/.35));}
+    // ---- The arranger's tracks as a finished picture.
+    // Bitwig draws them once and shows the picture until something changes. The stock picture has no transparency, so
+    // earlier versions switched it off and drew every clip again each time. Bitwig's picture can hold transparency;
+    // it starts with the glass that lies behind the tracks and replaces that part of the window, so both ways look the same.
+    private record TimelinePicture(dnV widget,rxJ graphics,Ieo behind){}
+    private static final ThreadLocal<TimelinePicture> timeline=new Slot<>();
+    private static final ThreadLocal<Ieo> clearing=new Slot<>(),lastGlass=new Slot<>();
+    private static final ThreadLocal<WeakHashMap<duh,Ieo>> panes=ThreadLocal.withInitial(WeakHashMap::new);
+    private record PictureState(int epoch,int behind){}
+    private static final ThreadLocal<WeakHashMap<duh,PictureState>> pictures=ThreadLocal.withInitial(WeakHashMap::new);
+    private static void rememberPane(duh widget){
+        Ieo color=lastGlass.get();lastGlass.remove();
+        if(color!=null&&widget!=null&&widget.SLz()>=200&&widget.skO()>=48)panes.get().put(widget,color);
+    }
+    /** What the window shows behind this element, or null when that is unknown. */
+    static Ieo paneBehind(duh widget){
+        WeakHashMap<duh,Ieo> known=panes.get();
+        duh q=widget.xxo();
+        for(int i=0;i<64&&q!=null;i++,q=q.xxo()){
+            eeC theme=q.SCN();if(theme==null)theme=q.HIc(); // the same order as Bitwig's own background
+            if(theme==null)continue;
+            Ieo stock=theme.v33(q);
+            if(stock==null||stock.cPL()||stock.FHv()<=0)continue;
+            Ieo glass=known.get(q);
+            return glass!=null?glass:stock.FHv()>=.98f?stock:null;
+        }
+        return null;
+    }
+    static boolean fastTimelineActive(int panel){
+        return !shiftFailed&&GlassState.fastTimeline()&&darkTest()&&(panel==4?GlassState.arrangerEnabled()&&GlassState.arrangerOpacity()<100
+            :panel==6&&GlassState.editorEnabled()&&GlassState.editorOpacity()<100);
+    }
+    public static dnV createTimelinePicture(duh contents,boolean transparent){return dnV.v33(contents,true);}
+    public static void enterTimelinePicture(dnV widget,rxJ g){
+        timeline.remove();
+        try{
+            Integer scope=bypassTimelineCacheScope.get();
+            if(scope==null||!fastTimelineActive(scope))return;
+            Ieo behind=paneBehind(widget);if(behind==null){GlassState.once("timeline-behind","Arranger drawing: no pane found, using direct drawing");return;}
+            PictureState now=new PictureState(GlassState.epoch(),behind.AxB());
+            if(!now.equals(pictures.get().put(widget,now)))widget.tQg(); // settings changed: draw a new picture
+            timeline.set(new TimelinePicture(widget,g,behind));
+        }catch(RuntimeException|AssertionError|LinkageError failure){timeline.remove();GlassState.once("timeline-picture","Arranger drawing fallback: "+failure);}
+    }
+    public static void clearTimelinePicture(dss damage,bf target){
+        TimelinePicture now=timeline.get();
+        if(now!=null)clearing.set(now.behind());
+        try{damage.v33(target);}finally{clearing.remove();}
+    }
+    public static void timelineClearColor(rxJ g,double r,double green,double b,double a){
+        Ieo behind=clearing.get();
+        if(behind!=null)g.TUp(behind);else g.v33(r,green,b,a);
+    }
+    public static void timelineBlend(rxJ g,KGE mode){
+        TimelinePicture now=timeline.get();timeline.remove();
+        if(now==null||now.graphics()!=g){g.v33(mode);return;}
+        // The picture holds the glass behind the tracks as well, so it has to replace this part of the window.
+        try{clear(g,now.widget().QS());}
+        catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("timeline-blend","Arranger drawing fallback: "+failure);g.v33(KGE.valueOf("SOURCE"));}
+    }
+    // One spare picture, only as large as the largest arranger so far.
+    private static final ThreadLocal<oJn> spare=new Slot<>();
+    private static void clear(rxJ g,ERB area){
+        g.v33(0d,0d,0d,0d);g.v33(KGE.valueOf("SOURCE"));g.NKN();g.v33(area);g.FSQ();g.v33(KGE.valueOf("OVER"));
+    }
+    private static void copyPicture(oJn from,oJn to,double x,double y){
+        rxJ g=to.v33();
+        try{clear(g,new ERB(0L,0L,to.qKA(),to.EwU()));from.v33(g,x,y,null);}finally{g.ix_();}
+    }
+    /**
+     * Panning moves the finished picture and draws only the new strip. Bitwig copies the picture onto itself, which blends:
+     * with transparency every step stays visible as a ghost. Going through a spare picture replaces the pixels instead.
+     */
+    public static void shiftTimelinePicture(oJn picture,int dx,int dy,int width,int height){
+        TimelinePicture now=timeline.get();
+        if(now==null){picture.v33(dx,dy,width,height);return;}
+        try{
+            int w=picture.qKA(),h=picture.EwU();oJn other=spare.get();
+            if(other==null||other.qKA()<w||other.EwU()<h){
+                if(other!=null){w=Math.max(w,other.qKA());h=Math.max(h,other.EwU());spare.remove();other.ix_();}
+                other=now.widget().kH_().FHv().v33(w,h,Tl3.valueOf("ARGB32"));spare.set(other);
+            }
+            copyPicture(picture,other,0,0);
+            copyPicture(other,picture,dx,dy);
+        }catch(RuntimeException|AssertionError|LinkageError failure){
+            // Better a slower arranger than a wrong one.
+            spare.remove();GlassState.once("timeline-shift","Arranger panning fallback, using direct drawing: "+failure);
+            shiftFailed=true;picture.v33(dx,dy,width,height);
+            duh w=now.widget();w.TUp(0L,0L,w.SLz(),w.skO());
+        }
+    }
+    private static volatile boolean shiftFailed;
+    /** Glass has to start from a cleared area. Redrawing a single element over its old picture would add up. */
+    public static void damageTimelinePicture(dss damage,duh child,ERB area){
+        boolean whole=false;
+        try{
+            if(GlassState.fastTimeline()){Region r=region(child);whole=r!=null&&fastTimelineActive(r.panel());}
+        }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("timeline-damage","Arranger damage fallback: "+failure);}
+        if(whole)damage.v33(area);else damage.v33(child,area);
+    }
+    static void fillGlassPath(rxJ g,double x,double y,double w,double h,Ieo color,boolean arranger){
         g.v33(KGE.valueOf("SOURCE"));
-        g.TUp(glassTone(color));g.NKN();g.TUp(x,y,w,h);g.FSQ();
+        color=glassTone(color);lastGlass.set(color);
+        g.TUp(color);g.NKN();g.TUp(x,y,w,h);g.FSQ();
     }
     static boolean toneable(int r,int g,int b){return Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b))<=9||coolBacking(r,g,b);}
     private static int tintRed(){return (int)GlassState.effectiveRed();}
     private static int tintGreen(){return (int)GlassState.effectiveGreen();}
     private static int tintBlue(){return (int)GlassState.effectiveBlue();}
     /** Neutral glass lets the wallpaper show through as a dull hole. Under a vivid palette it takes the palette's color. */
-    private static Ieo glassTone(Ieo color){
+    static Ieo glassTone(Ieo color){
         if(color==null||!GlassState.vivid()||color.cPL())return color;
         int r=color.YEn(),g=color.d3J(),b=color.mQv();
         if(!toneable(r,g,b)||r==tintRed()&&g==tintGreen()&&b==tintBlue())return color;
@@ -462,9 +591,118 @@ public final class GlassProbe {
     }
     /** Dark opaque surfaces the mod leaves solid, such as the expanded Grid's title bar, stay solid but take the tone. */
     private static Ieo stockTone(Ieo color){return GlassState.vivid()&&darkTest()&&neutralLauncherColor(color)?glassTone(color):color;}
+    // Safety net. Every rule above recognizes one known part of the interface; what none of them knows used to stay
+    // solid and showed up as a black block on glass. Near-black parts of the device panel and inspector become a light shade instead.
+    /** Bitwig greys out a switched-off device by mixing one cool grey of the stock theme into every color. */
+    public static cNp switchedOff(cNp stock,duh device){return stock==null?null:new SwitchedOff(stock,true);}
+    // Next to that, Bitwig greys every single element that has no function right now, halfway into the stock background.
+    private record Unfiltered(duh widget,rxJ graphics){}
+    private static final ThreadLocal<Unfiltered> unfiltered=new Slot<>();
+    public static void enterDisabled(duh widget,rxJ g){unfiltered.set(new Unfiltered(widget,g));}
+    public static void paintDisabled(duh widget,rxJ filtered){
+        Unfiltered raw=unfiltered.get();unfiltered.remove();
+        rxJ g=filtered;
+        if(raw!=null&&raw.widget()==widget&&darkTest())try{
+            Ieo behind=widget.Tlk();
+            cNp stock=widget instanceof aOH?new dBQ(behind,.75):new cNq(new cNp[]{new cNs(.25),new dBQ(behind,.5)});
+            g=new nj2(raw.graphics(),new SwitchedOff(stock,false));
+        }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("disabled-paint","Disabled element fallback: "+failure);}
+        widget.YLV(g);
+    }
+    /** The same for a whole inactive track, muted chains and similar: contents turn grey, the glass behind them does not. */
+    public static dng switchedOffGroup(duh contents,cNp stock){
+        return dng.v33(contents,stock==null||stock instanceof SwitchedOff||!GlassState.surfaces()?stock:new SwitchedOff(stock,false));
+    }
+    // Empty scenes of a group track: Bitwig hatches them in two solid dark greys.
+    private static final ThreadLocal<duh> emptyScene=new Slot<>();
+    public static void enterEmptyScene(duh widget,rxJ g){emptyScene.set(widget);}
+    public static void paintEmptyScene(rxJ g,long x,long y,int w,int h,Ieo a,Ieo b,long phase,int size){
+        duh widget=emptyScene.get();emptyScene.remove();
+        boolean saved=false,done=false;
+        try{
+            Region r=widget==null?null:region(widget);
+            if(r!=null&&(r.panel()==4||r.panel()==5)&&Surfaces.active(r.panel())&&w>0&&h>0){
+                g.AxB();saved=true;
+                fillGlassPath(g,x,y,w,h,Surfaces.color(a,Surfaces.Kind.FIELD,widget,r.panel()),false);
+                done=true;
+            }
+        }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("empty-scene","Empty scene fallback: "+failure);}
+        finally{if(saved)g.LHs();}
+        if(done)g.v33(x,y,w,h,HATCH_DARK,HATCH_LIGHT,phase,size);else g.v33(x,y,w,h,a,b,phase,size);
+    }
+    private static final Ieo HATCH_DARK=new Ieo(0f,0f,0f,.12f),HATCH_LIGHT=new Ieo(1f,1f,1f,.045f);
+    /** The area under a spectrum curve, solid in the stock theme. The curve itself is bright and stays. */
+    public static Ieo spectrumColor(eeC theme,duh widget){
+        Ieo c=theme.v33(widget);
+        try{
+            if(darkTest()&&GlassState.surfaces()&&GlassState.deviceEnabled()&&GlassState.deviceOpacity()<100&&neutralLauncherColor(c))
+                return glassTone(new Ieo(c.jaQ(),c.EwU(),c.qKA(),SPECTRUM_FILL));
+        }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("spectrum","Spectrum fill fallback: "+failure);}
+        return c;
+    }
+    static final float SPECTRUM_FILL=.45f;
+    /** The empty part of the thin value bar in a number field. */
+    public static Ieo valueBarColor(eeC theme,duh widget){
+        Ieo c=theme.v33(widget);
+        try{
+            Region r;
+            if(darkTest()&&neutralLauncherColor(c)&&(r=region(widget))!=null&&Surfaces.active(r.panel()))return new Ieo(0f,0f,0f,METER_SHADE);
+        }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("value-bar","Value bar fallback: "+failure);}
+        return c;
+    }
+    /** Digits of the ratio fields. */
+    public static Ieo digitColor(eeC theme,duh widget){Ieo c=theme.v33(widget);return Surfaces.isField(widget)?Surfaces.label(c):c;}
+    // The moving gain reduction display gets its background from the device, not from the theme.
+    private static final ThreadLocal<Ieo> scope=new Slot<>();
+    private static final ThreadLocal<duh> scopeWidget=new Slot<>();
+    public static void enterScope(duh widget,rxJ g){scope.remove();scopeWidget.set(widget);}
+    public static void scopeColor(rxJ g,Ieo color){
+        duh widget=scopeWidget.get();scopeWidget.remove();
+        try{if(widget!=null&&neutralLauncherColor(color)&&Surfaces.owns(widget))scope.set(glassTone(Surfaces.color(color,Surfaces.Kind.DISPLAY,widget)));}
+        catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("scope","Moving display fallback: "+failure);}
+        g.YLV(color);
+    }
+    public static void scopeFill(rxJ g){
+        Ieo glass=scope.get();scope.remove();
+        if(glass==null){g.FSQ();return;}
+        g.AxB();
+        try{g.v33(KGE.valueOf("SOURCE"));g.TUp(glass);g.FSQ();}finally{g.LHs();g.NKN();}
+    }
+    public static void paintDisabledDisplay(aOH widget,rxJ filtered){paintDisabled(widget,filtered);}
+    static final float QUIET=.36f;
+    static boolean nearBlack(int r,int g,int b,float a){return a>=.98f&&Math.max(r,Math.max(g,b))<=60&&(Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b))<=8||coolBacking(r,g,b));}
+    static boolean leftoverRole(String theme){return switch(theme){case "Grey 0","Grey 1","Grey 2","Grey 3","Display Background"->true;default->false;};}
+    private static Ieo quiet(Ieo c){return new Ieo(c.jaQ(),c.EwU(),c.qKA(),QUIET);}
+    private static boolean quietable(Ieo c){return darkTest()&&GlassState.softenLeftovers()&&c!=null&&!c.cPL()&&nearBlack(c.YEn(),c.d3J(),c.mQv(),c.FHv());}
+    private static Ieo leftover(Ieo color,eeC theme,duh widget){
+        try{
+            if(quietable(color)&&theme!=null&&leftoverRole(String.valueOf(theme.IFc()))){
+                Region r=region(widget);
+                if(r!=null&&(r.panel()==3&&GlassState.deviceEnabled()||r.panel()==2&&GlassState.inspectorEnabled())&&GlassState.panelOpacity(r.panel())<100)return quiet(color);
+            }
+        }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("leftover","Leftover backing fallback: "+failure);}
+        return stockTone(color);
+    }
+    /** Line widgets keep one fixed color from the moment they are created, so no theme lookup ever sees them. */
+    public static void ruleColor(rxJ g,Ieo color){g.YLV(quietable(color)?quiet(color):color);}
+    /** Comment tiles in the small Grid preview, and the empty Seed field. */
+    public static Ieo quietDark(eeC theme,duh widget){Ieo color=theme.v33(widget);return quietable(color)?quiet(color):color;}
+    /** Values of inactive parameters: still dimmer than active ones, but readable on dark glass. */
+    static int readableRgb(int r,int g,int b,float a){
+        int max=Math.max(r,Math.max(g,b)),min=Math.min(r,Math.min(g,b));
+        if(max<40||max*a>=150||max-min<12)return -1; // neutral dark text sits on white fields
+        double k=185d/max;
+        return (int)Math.round(r*k)<<16|(int)Math.round(g*k)<<8|(int)Math.round(b*k);
+    }
+    public static Ieo readableValue(Ieo color,dMY field){
+        if(Surfaces.isField(field))return Surfaces.label(color);
+        if(color==null||!darkTest()||!GlassState.softenLeftovers())return color;
+        int fixed=readableRgb(color.YEn(),color.d3J(),color.mQv(),color.FHv());
+        return fixed<0?color:rgb(fixed,Math.max(.9f,color.FHv()));
+    }
     // Use the stock direct-paint branch in dnV, with panel-local scope only.
     // aLO.TUp constructs the editor's scroll cache around its aMO content.
-    private static final ThreadLocal<Integer> bypassTimelineCacheScope=new ThreadLocal<>();
+    private static final ThreadLocal<Integer> bypassTimelineCacheScope=new Slot<>();
     private static boolean editorCacheActive(){
         return GlassState.editorCacheBypass() && (GlassState.editorEnabled() || GlassState.editorLanes()) && GlassState.debugPanel()!=6;
     }
@@ -472,10 +710,10 @@ public final class GlassProbe {
         boolean stock=preference.getBoolValue();
         Integer scope=bypassTimelineCacheScope.get();
         if(!stock || scope==null)return stock;
-        if(scope==4 && GlassState.arrangerEnabled())return false;
+        if(scope==4 && GlassState.arrangerEnabled())return timeline.get()!=null;
         if(scope==6 && editorCacheActive()){
-            {if(GlassState.claimLog("editor-cache-bypass"))GlassState.log("Detail Editor cache bypass: dnV stock direct-paint branch selected");}
-            return false;
+            {if(GlassState.detailedLog()&&GlassState.claimLog("editor-cache-bypass"))GlassState.log("Detail Editor cache bypass: dnV stock direct-paint branch selected");}
+            return timeline.get()!=null;
         }
         return stock;
     }
@@ -492,7 +730,7 @@ public final class GlassProbe {
                 for(duh w=child.xxo();w!=null;w=w.xxo()){
                     if(w instanceof aLO){
                         enter=6;
-                        {if(GlassState.claimLog("editor-cache-scope:"+widgetType(w)))GlassState.log("Detail Editor cache scope: "+chain(child,r.root()));}
+                        {if(GlassState.detailedLog()&&GlassState.claimLog("editor-cache-scope:"+widgetType(w)))GlassState.log("Detail Editor cache scope: "+chain(child,r.root()));}
                         break;
                     }
                     if(w==r.root())break;
@@ -505,7 +743,7 @@ public final class GlassProbe {
         }
     }
     public static void startup(){GlassState.get();} // Initialize saved preferences without startup logging.
-    private record Region(int panel,duh root) {}
+    record Region(int panel,duh root) {}
     // Diagnostic-only description. Does not change the actual region/rule selection.
     static String inspectRegion(duh w){
         Region r=region(w);
@@ -571,7 +809,13 @@ public final class GlassProbe {
     public static void inspectPointer(dtF root,double x,double y){
         if(GlassState.widgetInspector())WidgetInspector.inspect(root,x,y);
     }
-    private static Region region(duh w){
+    static Region region(duh w){
+        PathMemo memo=pathMemo.get();
+        if(w==null||memo.widget!=w)return findRegion(w);
+        if(!memo.placed){memo.region=findRegion(w);memo.placed=true;}
+        return memo.region;
+    }
+    private static Region findRegion(duh w){
         duh inspector=null,device=null,arranger=null,mixer=null,editor=null;
         boolean observeEditor=GlassState.editorEnabled() || GlassState.editorLanes() || GlassState.debugPanel()==6;
         for(int i=0;i<64 && w!=null;i++,w=w.xxo()){
@@ -867,7 +1111,7 @@ public final class GlassProbe {
             g.v33(0.0,0.0,(double)width,(double)height,(double)g.v33(4L),bqu.v33(false,(fza)null));
             g.YLV(color);g.FSQ();
             if(GlassState.widgetInspector()||GlassState.opacityScan())WidgetInspector.applied(slot,diagnostic?"empty slot diagnostic fill":"empty slot PATH SOURCE",color);
-            if(!diagnostic&&(GlassState.opacityScan()||GlassState.widgetInspector())){if(GlassState.claimLog((arranger?"arranger":"mixer")+"-launcher-empty-fill"))GlassState.log((arranger?"Arranger":"Mixer")+" launcher empty slot PATH SOURCE: widget="+widgetType(slot)+" theme="+name+" size="+width+"x"+height+" opacity="+(color.FHv()*100f));}
+            if(!diagnostic&&(GlassState.opacityScan()||GlassState.widgetInspector())){if(GlassState.detailedLog()&&GlassState.claimLog((arranger?"arranger":"mixer")+"-launcher-empty-fill"))GlassState.log((arranger?"Arranger":"Mixer")+" launcher empty slot PATH SOURCE: widget="+widgetType(slot)+" theme="+name+" size="+width+"x"+height+" opacity="+(color.FHv()*100f));}
             return true;
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("mixer-launcher-error"))GlassState.log("Mixer launcher empty slot failed: "+e);}return false;}
         finally{if(saved)g.LHs();}
@@ -875,7 +1119,7 @@ public final class GlassProbe {
     // The scene painters call FSQ on a stock path. Scope replacement to the
     // exact concrete scene widgets while the ordinary widget background runs.
     private record ScenePaint(bdD widget,rxJ graphics,Ieo original,boolean diagnostic,boolean arranger) {}
-    private static final ThreadLocal<ScenePaint> scenePaint=new ThreadLocal<>();
+    private static final ThreadLocal<ScenePaint> scenePaint=new Slot<>();
     // Observed Bitwig 6.1 cool greys. Keep the existing neutral thresholds
     // for other palettes, especially saturated state and signal colors.
     // Dark blue-grey surfaces: red <= green <= blue with green near the middle and a
@@ -1098,7 +1342,7 @@ public final class GlassProbe {
         }
         if(!path.contains("aEP"))return false;
         boolean eligible=neutralLauncherColor(original)&&arrangerLauncherFillerPath(r.panel(),theme,w.SLz(),w.skO(),path.toArray(String[]::new));
-        {if(GlassState.claimLog("arranger-launcher-filler-candidate:"+type+":"+widgetType(w.xxo())+":"+theme+":"+eligible))GlassState.log("Arranger launcher filler candidate: widget="+type+" theme="+theme+" selected="+eligible+" size="+w.SLz()+"x"+w.skO()+" chain="+String.join(" <- ",path));}
+        {if(GlassState.detailedLog()&&GlassState.claimLog("arranger-launcher-filler-candidate:"+type+":"+widgetType(w.xxo())+":"+theme+":"+eligible))GlassState.log("Arranger launcher filler candidate: widget="+type+" theme="+theme+" selected="+eligible+" size="+w.SLz()+"x"+w.skO()+" chain="+String.join(" <- ",path));}
         return eligible;
     }
     private static Ieo launcherTint(Ieo original,boolean arranger){
@@ -1183,7 +1427,7 @@ public final class GlassProbe {
     // uses SOURCE. Every nonempty draw sets its brush before the first fill.
     private record SceneBrush(double strength,Ieo ink){}
     private static volatile SceneBrush dividerCache;
-    private static final ThreadLocal<Boolean> useSceneSource=new ThreadLocal<>();
+    private static final ThreadLocal<Boolean> useSceneSource=new Slot<>();
     static Ieo sceneBrush(double strength){
         SceneBrush brush=dividerCache;
         if(brush==null||brush.strength()!=strength)
@@ -1257,7 +1501,7 @@ public final class GlassProbe {
             if(!ctx.diagnostic())g.v33(KGE.valueOf("SOURCE"));
             g.YLV(color);g.FSQ();filled=true;
             if(GlassState.widgetInspector()||GlassState.opacityScan())WidgetInspector.applied(ctx.widget(),ctx.diagnostic()?"scene diagnostic fill":"scene PATH SOURCE",color);
-            if(!ctx.diagnostic()&&(GlassState.opacityScan()||GlassState.widgetInspector())){if(GlassState.claimLog((ctx.arranger()?"arranger":"mixer")+"-scene-fill:"+widgetType(ctx.widget())))GlassState.log((ctx.arranger()?"Arranger":"Mixer")+" launcher scene PATH SOURCE: widget="+widgetType(ctx.widget())+" opacity="+(color.FHv()*100f));}
+            if(!ctx.diagnostic()&&(GlassState.opacityScan()||GlassState.widgetInspector())){if(GlassState.detailedLog()&&GlassState.claimLog((ctx.arranger()?"arranger":"mixer")+"-scene-fill:"+widgetType(ctx.widget())))GlassState.log((ctx.arranger()?"Arranger":"Mixer")+" launcher scene PATH SOURCE: widget="+widgetType(ctx.widget())+" opacity="+(color.FHv()*100f));}
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("mixer-scene-fill-error"))GlassState.log("Mixer launcher scene fill failed: "+e);}}
         finally{if(saved)g.LHs();}
         if(!filled){g.YLV(ctx.original());g.FSQ();}
@@ -1298,7 +1542,7 @@ public final class GlassProbe {
                 if(!diagnostic && !(GlassState.mixerEnabled() && GlassState.mixerLauncherStop()) && !mixerStatusEnabled)return false;
                 if(!launcherSceneScope(button,r) || !(mixerAncestor(button,r,"bxJ") || mixerAncestor(button,r,"bDl"))){
                     if(mixerStatusEnabled&&r!=null&&r.panel()==5&&button.getClass()==bbP.class)
-                        {if(GlassState.claimLog("mixer-status-scope:"+widgetType(button.xxo())))GlassState.log("Mixer launcher status skipped: scope mismatch chain="+chain(button,r.root()));}
+                        {if(GlassState.detailedLog()&&GlassState.claimLog("mixer-status-scope:"+widgetType(button.xxo())))GlassState.log("Mixer launcher status skipped: scope mismatch chain="+chain(button,r.root()));}
                     return false;
                 }
             }
@@ -1318,7 +1562,7 @@ public final class GlassProbe {
             boolean oldRuleAllowed=arranger||diagnostic||GlassState.mixerLauncherStop();
             String panel=arranger?"Arranger":"Mixer";
             if(statusEnabled)
-                {if(GlassState.claimLog(panel+"-status-candidate:"+widgetType(button)+":"+kind+":"+active+":"+state+":"+stoppedStatus))GlassState.log(panel+" launcher status candidate: widget="+widgetType(button)+" kind="+kind+" active="+active+" state="+state+" selected="+stoppedStatus+" size="+button.SLz()+"x"+button.skO()+" chain="+chain(button,r.root()));}
+                {if(GlassState.detailedLog()&&GlassState.claimLog(panel+"-status-candidate:"+widgetType(button)+":"+kind+":"+active+":"+state+":"+stoppedStatus))GlassState.log(panel+" launcher status candidate: widget="+widgetType(button)+" kind="+kind+" active="+active+" state="+state+" selected="+stoppedStatus+" size="+button.SLz()+"x"+button.skO()+" chain="+chain(button,r.root()));}
             if(diagnostic && mixerMapLogAllowed((arranger?"arranger:":"mixer:")+"stop:"+widgetType(button)+":"+kind+":"+idle+":"+state))
                 GlassState.log((arranger?"Arranger":"Mixer")+" launcher stop map: epoch="+GlassState.mixerMapEpoch()+" widget="+widgetType(button)+" kind="+kind+" idle="+idle+" state="+state+" size="+button.SLz()+"x"+button.skO()+" chain="+chain(button,r.root()));
             if(GlassState.widgetInspector()||GlassState.opacityScan())WidgetInspector.observe(button,null,null,"custom stop painter; kind="+kind+" idle="+idle+" active="+active+" state="+state+" eligible="+eligible+" stoppedStatus="+stoppedStatus);
@@ -1334,7 +1578,7 @@ public final class GlassProbe {
             Ieo original=stopTheme.v33(button);
             if(GlassState.widgetInspector()||GlassState.opacityScan())WidgetInspector.observe(button,stopTheme,original,"custom stop painter; kind="+kind+" idle="+idle+" active="+active+" state="+state);
             if(!neutralLauncherColor(original)){
-                if(stoppedStatus){if(GlassState.claimLog(panel+"-status-color:"+kind))GlassState.log(panel+" launcher status skipped: non-neutral or non-opaque stock theme kind="+kind);}
+                if(stoppedStatus){if(GlassState.detailedLog()&&GlassState.claimLog(panel+"-status-color:"+kind))GlassState.log(panel+" launcher status skipped: non-neutral or non-opaque stock theme kind="+kind);}
                 return false;
             }
             Ieo color=diagnostic?new Ieo(0.26f,0.70f,0.95f,1f):launcherTint(original,arranger);
@@ -1342,8 +1586,8 @@ public final class GlassProbe {
             if(!diagnostic)g.v33(KGE.valueOf("SOURCE"));
             g.NKN();g.v33(0L,0L,button.SLz(),button.skO());g.YLV(color);g.FSQ();
             if(GlassState.widgetInspector()||GlassState.opacityScan())WidgetInspector.applied(button,diagnostic?"stop diagnostic fill":"stop PATH SOURCE",color);
-            if(!diagnostic && stoppedStatus){if(GlassState.claimLog(panel+"-status-fill:"+widgetType(button)+":"+kind+":"+active+":"+state))GlassState.log(panel+" launcher status PATH SOURCE: widget="+widgetType(button)+" kind="+kind+" active="+active+" state="+state+" opacity="+(color.FHv()*100f));}
-            else if(!diagnostic){if(GlassState.claimLog((arranger?"arranger":"mixer")+"-stop-fill:"+widgetType(button)+":"+kind))GlassState.log((arranger?"Arranger":"Mixer")+" launcher stop PATH SOURCE: widget="+widgetType(button)+" kind="+kind+" opacity="+(color.FHv()*100f));}
+            if(!diagnostic && stoppedStatus){if(GlassState.detailedLog()&&GlassState.claimLog(panel+"-status-fill:"+widgetType(button)+":"+kind+":"+active+":"+state))GlassState.log(panel+" launcher status PATH SOURCE: widget="+widgetType(button)+" kind="+kind+" active="+active+" state="+state+" opacity="+(color.FHv()*100f));}
+            else if(!diagnostic){if(GlassState.detailedLog()&&GlassState.claimLog((arranger?"arranger":"mixer")+"-stop-fill:"+widgetType(button)+":"+kind))GlassState.log((arranger?"Arranger":"Mixer")+" launcher stop PATH SOURCE: widget="+widgetType(button)+" kind="+kind+" opacity="+(color.FHv()*100f));}
             return true;
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("mixer-stop-fill-error"))GlassState.log("Mixer launcher stop backing failed: "+e);}return false;}
         finally{if(saved)g.LHs();}
@@ -1422,7 +1666,7 @@ public final class GlassProbe {
             if(role==2 && gap==null)gap=dividerGap(false,w.SLz(),w.skO(),ra,rb);
             String name=role==1?"toolbar-content":vertical?"outer vertical split":"outer horizontal split";
             String key=name+":"+widgetType(a)+":"+widgetType(b);
-            {if(GlassState.claimLog("panel-divider-candidate:"+key+":"+(gap!=null)))GlassState.log("Panel divider candidate: role="+name+" children="+widgetType(a)+"/"+widgetType(b)+" a="+java.util.Arrays.toString(ra)+" b="+java.util.Arrays.toString(rb)+" gap="+java.util.Arrays.toString(gap)+" chain="+String.join(" <- ",path));}
+            {if(GlassState.detailedLog()&&GlassState.claimLog("panel-divider-candidate:"+key+":"+(gap!=null)))GlassState.log("Panel divider candidate: role="+name+" children="+widgetType(a)+"/"+widgetType(b)+" a="+java.util.Arrays.toString(ra)+" b="+java.util.Arrays.toString(rb)+" gap="+java.util.Arrays.toString(gap)+" chain="+String.join(" <- ",path));}
             if(gap==null)return;
             // Do not fill over any third visible child; blank spacers are OK.
             for(int i=0;i<w.dez();i++){
@@ -1441,7 +1685,7 @@ public final class GlassProbe {
                     g.NKN();g.TUp(edge.cSc(),edge.cPL(),edge.FSQ(),edge.zeN());g.FSQ();
                 }
             }
-            {if(GlassState.claimLog("panel-divider-fill:"+key))GlassState.log("Panel divider PATH SOURCE: role="+name+" children="+widgetType(a)+"/"+widgetType(b)+" rect="+clip.cSc()+","+clip.cPL()+","+clip.FSQ()+","+clip.zeN()+" opacity="+color.FHv()*100f);}
+            {if(GlassState.detailedLog()&&GlassState.claimLog("panel-divider-fill:"+key))GlassState.log("Panel divider PATH SOURCE: role="+name+" children="+widgetType(a)+"/"+widgetType(b)+" rect="+clip.cSc()+","+clip.cPL()+","+clip.FSQ()+","+clip.zeN()+" opacity="+color.FHv()*100f);}
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("panel-divider-error"))GlassState.log("Panel divider paint failed: "+e);}}
         finally{if(saved)g.LHs();}
     }
@@ -1449,10 +1693,10 @@ public final class GlassProbe {
     // the declared fallback theme. Gradient and outline branches stay stock.
     private record DeviceFace(duh widget,rxJ graphics,String theme,Ieo original,boolean flat,boolean permanent,boolean display,boolean slot,boolean modulator,int panel) {}
     private record DeviceScope(duh widget,rxJ graphics) {}
-    private static final ThreadLocal<DeviceScope> deviceScope=new ThreadLocal<>();
-    private static final ThreadLocal<DeviceFace> deviceFace=new ThreadLocal<>();
-    private static final ThreadLocal<DeviceScope> nativeFaceScope=new ThreadLocal<>();
-    private static final ThreadLocal<duh> targetedFaceSubmitted=new ThreadLocal<>();
+    private static final ThreadLocal<DeviceScope> deviceScope=new Slot<>();
+    private static final ThreadLocal<DeviceFace> deviceFace=new Slot<>();
+    private static final ThreadLocal<DeviceScope> nativeFaceScope=new Slot<>();
+    private static final ThreadLocal<duh> targetedFaceSubmitted=new Slot<>();
     public static void enterDeviceFace(aNT w,rxJ g){
         deviceFace.remove();targetedFaceSubmitted.remove();
         if(darkTest()&&(deviceFacesEnabled()||deviceDisplaysEnabled()||deviceSlotsEnabled()||extraBackingEnabled(62)||extraBackingEnabled(68)||MaterialPreview.active()))
@@ -1466,6 +1710,7 @@ public final class GlassProbe {
                 // Gradient fills used an independent paint pattern in Dev96.
                 // Re-submit the exact neutral backing after that native fill,
                 // before any of the device's child controls are painted.
+                if(Surfaces.endFace(w))return;
                 if(w.GaO()!=null&&(w.GaO().zeN()||w.GaO().Iz2())&&(w instanceof aOZ||w instanceof aOH||w instanceof aNY))
                     targetedFaceSubmitted.remove();
                 repairTargetedDeviceBacking(w,scope.graphics());
@@ -1519,8 +1764,11 @@ public final class GlassProbe {
     }
     public static Ieo deviceFaceColor(eeC theme,duh widget){
         deviceFace.remove();
+        if(Surfaces.beginFace(theme,widget,nativeFaceScope.get()!=null?nativeFaceScope.get().graphics():deviceScope.get()!=null?deviceScope.get().graphics():null))return theme.v33(widget);
         Ieo color=deviceFaceColorNow(theme,widget);
-        return deviceFace.get()!=null?color:stockTone(color);
+        if(deviceFace.get()!=null)return color;
+        if(nativeFaceScope.get()!=null&&Surfaces.gapFace(theme,widget,nativeFaceScope.get().graphics()))return color;
+        return leftover(color,theme,widget);
     }
     private static Ieo deviceFaceColorNow(eeC theme,duh widget){
         Ieo original=theme.v33(widget);
@@ -1558,12 +1806,13 @@ public final class GlassProbe {
             boolean permanent=modulator||inspector||(deviceFacesEnabled()&&permanentDeviceFacePath(r.panel(),name,widget.SLz(),widget.skO(),path))||display||slot;
             if((flat||slot||((inspector||expanded||knob||compressor)&&model.FHv()==feZ.TUp))&&(permanent||(device&&MaterialPreview.active()))&&(inspector?neutralLauncherColor(original):MaterialPreview.customDeviceEligible(name,original))&&(expanded?safeExpandedFaceBounds(widget,scope.graphics()):safeLauncherBounds(widget,scope.graphics()))){
                 deviceFace.set(new DeviceFace(widget,scope.graphics(),name,original,true,permanent,display,slot,modulator,r.panel()));
-                if(permanent){if(GlassState.claimLog("device-face-candidate:"+widgetType(widget)+":"+name))GlassState.log((slot?"Compact module slot candidate: widget=":display?"Device display face candidate: widget=":"Device control face candidate: widget=")+widgetType(widget)+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
+                if(permanent){if(GlassState.detailedLog()&&GlassState.claimLog("device-face-candidate:"+widgetType(widget)+":"+name))GlassState.log((slot?"Compact module slot candidate: widget=":display?"Device display face candidate: widget=":"Device control face candidate: widget=")+widgetType(widget)+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
             }
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("device-face-resolve-error"))GlassState.log("Device face lookup diagnostic failed: "+e);}}
         return original;
     }
     public static void compactDeviceGradient(rxJ g,dhk brush){
+        if(Surfaces.flattenGradient(g))return;
         DeviceFace face=deviceFace.get();
         try{if(face!=null&&face.graphics()==g&&face.panel()==3&&face.permanent()&&deviceDisplaysEnabled()
             &&GlassState.deviceOpacity()<100&&directGradientDisplayPath(3,face.theme(),face.widget().SLz(),face.widget().skO(),compactPath(face.widget()))){
@@ -1574,6 +1823,7 @@ public final class GlassProbe {
         g.v33(brush);
     }
     public static void paintDeviceFaceFill(rxJ g){
+        if(Surfaces.fillFace(g))return;
         DeviceFace face=deviceFace.get();
         if(face==null||face.graphics()!=g||!face.flat()||(!MaterialPreview.active()&&!deviceFacesEnabled()&&!deviceDisplaysEnabled()&&!deviceSlotsEnabled()&&!extraBackingEnabled(62)&&!extraBackingEnabled(68))){g.FSQ();return;}
         boolean saved=false,filled=false;
@@ -1599,7 +1849,7 @@ public final class GlassProbe {
                 if(targeted&&deviceScope.get()!=null&&deviceScope.get().widget()==face.widget())targetedFaceSubmitted.set(face.widget());
                 WidgetInspector.applied(face.widget(),pin!=null?"custom device face preview PATH SOURCE":face.slot()?"compact module slot PATH SOURCE":face.display()?"device display face PATH SOURCE":"device control face PATH SOURCE",applied);
                 if(pin!=null)MaterialPreview.submitted(face.widget(),3,MaterialPreview.DEVICE_FACE_ROLE,color,applied);
-                else if(permanent){if(GlassState.claimLog("device-face-source:"+widgetType(face.widget())+":"+face.theme()))GlassState.log((face.panel()==2?"Device Inspector band PATH SOURCE: widget=":face.slot()?"Compact module slot PATH SOURCE: widget=":face.display()?"Device display face PATH SOURCE: widget=":"Device control face PATH SOURCE: widget=")+widgetType(face.widget())+" theme="+face.theme()+" opacity="+applied.FHv()*100f);}
+                else if(permanent){if(GlassState.detailedLog()&&GlassState.claimLog("device-face-source:"+widgetType(face.widget())+":"+face.theme()))GlassState.log((face.panel()==2?"Device Inspector band PATH SOURCE: widget=":face.slot()?"Compact module slot PATH SOURCE: widget=":face.display()?"Device display face PATH SOURCE: widget=":"Device control face PATH SOURCE: widget=")+widgetType(face.widget())+" theme="+face.theme()+" opacity="+applied.FHv()*100f);}
             }
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("device-face-fill-error"))GlassState.log("Device face preview fallback: "+e);}}
         finally{if(saved)g.LHs();}
@@ -1656,7 +1906,7 @@ public final class GlassProbe {
             targetedFaceSubmitted.set(w);
             detailApplied(w,analyzer?"Spectrum Analyzer exact backing":"Compact device exact backing",c);
             if(face&&GlassState.opacityScan())OpacityScanner.focus(w,"Native targeted backing "+name+" alpha="+alpha);
-            if(face){if(GlassState.claimLog("dev98-device-backing:"+widgetType(w)+":"+name+":"+w.SLz()+"x"+w.skO()))GlassState.log("Dev97 native device backing: "+widgetType(w)+" "+name+" "+w.SLz()+"x"+w.skO()+" gradient="+(model.zeN()||model.Iz2())+" chain="+chain(w,r.root()));}
+            if(face){if(GlassState.detailedLog()&&GlassState.claimLog("dev98-device-backing:"+widgetType(w)+":"+name+":"+w.SLz()+"x"+w.skO()))GlassState.log("Dev97 native device backing: "+widgetType(w)+" "+name+" "+w.SLz()+"x"+w.skO()+" gradient="+(model.zeN()||model.Iz2())+" chain="+chain(w,r.root()));}
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("dev98-targeted-face-fallback"))GlassState.log("Targeted device backing fallback: "+e);}}
     }
     static boolean directGradientDisplayPath(int panel,String theme,long w,long h,String... p){
@@ -1694,7 +1944,7 @@ public final class GlassProbe {
             }
             detailApplied(w,"Direct gradient device backing",color);
             if(pin!=null)MaterialPreview.submitted(w,3,MaterialPreview.DEVICE_FACE_ROLE,original,color);
-            {if(GlassState.claimLog("dev98-direct-face:"+name+":"+w.SLz()+"x"+w.skO()))GlassState.log("Dev98 direct gradient backing: "+widgetType(w)+" "+name+" "+w.SLz()+"x"+w.skO()+" clip="+g.ns_()+" chain="+chain(w,r==null?null:r.root()));}
+            {if(GlassState.detailedLog()&&GlassState.claimLog("dev98-direct-face:"+name+":"+w.SLz()+"x"+w.skO()))GlassState.log("Dev98 direct gradient backing: "+widgetType(w)+" "+name+" "+w.SLz()+"x"+w.skO()+" clip="+g.ns_()+" chain="+chain(w,r==null?null:r.root()));}
             return true;
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("dev98-direct-face-error"))GlassState.log("Direct gradient backing stock fallback: "+e);}return false;}
     }
@@ -1950,7 +2200,7 @@ public final class GlassProbe {
                 ||theme==null||!floatingShellTheme(name)||!safeExpandedFaceBounds(w,g))return false;
             Ieo stock=theme.v33(w);
             if(!shellColor(stock)){
-                if(GlassState.claimLog("rc8-shell-skip:"+name))GlassState.log("Floating shell kept stock: "+name+" rgb="+(stock==null?"-":stock.YEn()+","+stock.d3J()+","+stock.mQv()));
+                if(GlassState.detailedLog()&&GlassState.claimLog("rc8-shell-skip:"+name))GlassState.log("Floating shell kept stock: "+name+" rgb="+(stock==null?"-":stock.YEn()+","+stock.d3J()+","+stock.mQv()));
                 return false;
             }
             if(GlassState.opacityScan())OpacityScanner.observe(w,theme,stock,"native floating shell");
@@ -1963,7 +2213,7 @@ public final class GlassProbe {
                 g.v33(KGE.valueOf("OVER"));g.YLV(new Ieo(.84f,.86f,.89f,.24f));g.v33(.5,.5,width-1,height-1,Math.max(0,radius-.5),java.util.EnumSet.allOf(bgM.class),1);
             }finally{g.LHs();g.NKN();}
             detailApplied(w,kind==1?"Rounded anchored menu shell":"Rounded modal shell",face);
-            if(GlassState.claimLog("dev18-floating:"+kind+":"+widgetType(w)))GlassState.log("Floating shell painted: "+name+" "+width+"x"+height+" "+chain(w,null));
+            if(GlassState.detailedLog()&&GlassState.claimLog("dev18-floating:"+kind+":"+widgetType(w)))GlassState.log("Floating shell painted: "+name+" "+width+"x"+height+" "+chain(w,null));
             return true;
         }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("dev18-floating-shell","Floating shell fallback: "+failure);return false;}
     }
@@ -1979,9 +2229,10 @@ public final class GlassProbe {
     }
     public static void paintWidgetBacking(duh widget,rxJ g){
         if(widget.xxo()==null)rememberRoot(widget);
-        PathMemo memo=pathMemo.get();duh priorWidget=memo.widget;String[] priorPath=memo.path;
-        memo.widget=widget;memo.path=null;
-        try{paintWidgetBackingNow(widget,g);}finally{memo.widget=priorWidget;memo.path=priorPath;}
+        PathMemo memo=pathMemo.get(),prior=memo.save();
+        memo.start(widget);
+        boolean classic=GlassState.classic(),dialog=classic&&GlassState.dialogScope(dialogWidget(widget));
+        try{paintWidgetBackingNow(widget,g);}finally{memo.keep();memo.restore(prior);if(classic)GlassState.dialogScope(dialog);}
     }
     private static void paintWidgetBackingNow(duh widget,rxJ g){
         if(paintNotificationBacking(widget,g)||paintSettingsSliderRail(widget,g)||paintFloatingShellBacking(widget,g)||paintCompactRoutingOrIndex(widget,g))return;
@@ -2031,7 +2282,7 @@ public final class GlassProbe {
             }else if(r.panel()!=5 || !GlassState.mixerEnabled() || !GlassState.mixerFaders())return;
             String panel=inspector?"Inspector":"Mixer";
             long width=widget.SLz(),height=widget.skO();
-            {if(GlassState.claimLog(panel+":fader-entry:"+widgetType(widget.xxo())))GlassState.log(panel+" fader control reached: size="+width+"x"+height+" chain="+chain(widget,r.root()));}
+            {if(GlassState.detailedLog()&&GlassState.claimLog(panel+":fader-entry:"+widgetType(widget.xxo())))GlassState.log(panel+" fader control reached: size="+width+"x"+height+" chain="+chain(widget,r.root()));}
             if(width<12 || height<24 || width>2048 || height>8192)return;
             ERB clip=g.ns_().jaQ(0,0,width,height);
             double x=clip.cSc(),y=clip.cPL(),w=clip.FSQ(),h=clip.zeN();
@@ -2040,7 +2291,7 @@ public final class GlassProbe {
             if(original==null)return;
             g.AxB();saved=true;
             fillGlassPath(g,x,y,w,h,inspector?inspectorTint(original):mixerTint(original),false);
-            {if(GlassState.claimLog(panel+":fader-backing:"+widgetType(widget.xxo())))GlassState.log(panel+" fader control PATH SOURCE: rect="+x+","+y+","+w+","+h+" opacity="+(GlassState.get()==8?25:GlassState.panelOpacity(r.panel()))+" backend="+g.getClass().getName());}
+            {if(GlassState.detailedLog()&&GlassState.claimLog(panel+":fader-backing:"+widgetType(widget.xxo())))GlassState.log(panel+" fader control PATH SOURCE: rect="+x+","+y+","+w+","+h+" opacity="+(GlassState.get()==8?25:GlassState.panelOpacity(r.panel()))+" backend="+g.getClass().getName());}
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("fader-backing-error"))GlassState.log("Fader control backing failed: "+e);}}
         finally{if(saved)g.LHs();}
     }
@@ -2062,10 +2313,18 @@ public final class GlassProbe {
         }
         return false;
     }
-    private static final class PathMemo{duh widget;String[] path;}
+    private static final class PathMemo{duh widget;String[] path;Region region;boolean placed;
+        PathMemo save(){if(widget==null)return null;PathMemo m=new PathMemo();m.restore(this);return m;}
+        void start(duh w){widget=w;path=null;region=null;placed=false;}
+        void restore(PathMemo m){if(m==null)start(null);else{widget=m.widget;path=m.path;region=m.region;placed=m.placed;}}
+        // Bitwig draws the background and right after it the foreground of the same element.
+        private duh lastWidget;private String[] lastPath;private Region lastRegion;private boolean lastPlaced;
+        void keep(){lastWidget=widget;lastPath=path;lastRegion=region;lastPlaced=placed;}
+        void resume(duh w){start(w);if(lastWidget==w){path=lastPath;region=lastRegion;placed=lastPlaced;}lastWidget=null;lastPath=null;lastRegion=null;}
+    }
     private static final ThreadLocal<PathMemo> pathMemo=ThreadLocal.withInitial(PathMemo::new);
     // Valid only inside the two paint entry points, where a widget's parents cannot change.
-    private static String[] compactPath(duh widget){
+    static String[] compactPath(duh widget){
         PathMemo memo=pathMemo.get();
         if(widget==null||memo.widget!=widget)return walkPath(widget);
         if(memo.path==null)memo.path=walkPath(widget);
@@ -2153,12 +2412,12 @@ public final class GlassProbe {
                 g.FSQ();
             }else fillGlassPath(g,clip.cSc(),clip.cPL(),clip.FSQ(),clip.zeN(),color,false);
             if(GlassState.widgetInspector()||GlassState.opacityScan())WidgetInspector.applied(w,"track "+control+" backing PATH SOURCE",color);
-            {if(GlassState.claimLog("track-"+control+"-fill"))GlassState.log("Track header "+control+" slider PATH SOURCE: widget=dMn size="+w.SLz()+"x"+w.skO()+" opacity="+color.FHv()*100f+" chain="+chain(w,r.root()));}
+            {if(GlassState.detailedLog()&&GlassState.claimLog("track-"+control+"-fill"))GlassState.log("Track header "+control+" slider PATH SOURCE: widget=dMn size="+w.SLz()+"x"+w.skO()+" opacity="+color.FHv()*100f+" chain="+chain(w,r.root()));}
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("track-"+control+"-error"))GlassState.log("Track header "+control+" backing failed: "+e);}}
         finally{if(saved)g.LHs();}
     }
     private record MeterContext(aEz widget,rxJ graphics,int role) {}
-    private static final ThreadLocal<MeterContext> meterContext=new ThreadLocal<>();
+    private static final ThreadLocal<MeterContext> meterContext=new Slot<>();
     private static boolean meterEnabled(int role){
         return switch(role){
             case 1->GlassState.mixerEnabled()&&GlassState.mixerMeters();
@@ -2171,9 +2430,38 @@ public final class GlassProbe {
     private static String meterName(int role){
         return role==1?"Mixer large meter":role==2?"Arranger compact meter":role==3?"Transport meter":"Device meter";
     }
+    /** The meters beside the volume faders, in the mixer and in the inspector. */
+    static boolean faderMeterPath(int panel,long w,long h,String... p){
+        // the small gain reduction meter in a device row
+        if((panel==5||panel==2)&&w>=2&&w<=12&&h>=6&&h<=48&&startsPath(p,"aEz","dmM","dVD")&&(containsPath(p,DEV+"DXq")||containsPath(p,DEV+"AWy")))return true;
+        return (panel==5||panel==2)&&w>=2&&w<=128&&h>=24&&h<=8192&&startsPath(p,"aEz")&&containsPath(p,"ave")
+            &&(containsPath(p,"bDF")||containsPath(p,"bxm"));
+    }
+    // The panel's own glass with a light shade on top: the empty part stays visible as a slot, without a black bar.
+    static final float METER_SHADE=.30f;
+    private static boolean paintFaderMeterSlot(aEz widget,rxJ g,Ieo original){
+        if(original==null||original.cPL()||original.FHv()<.98f)return false;
+        int max=Math.max(original.YEn(),Math.max(original.d3J(),original.mQv())),min=Math.min(original.YEn(),Math.min(original.d3J(),original.mQv()));
+        // A clipped channel gets a dark red background here. That warning has to stay.
+        if(max>110||max-min>24)return false;
+        boolean saved=false,done=false;
+        try{
+            Region r=region(widget);if(r==null)return false;
+            ERB clip=g.ns_().jaQ(0,0,widget.SLz(),widget.skO());
+            double x=clip.cSc(),y=clip.cPL(),w=clip.FSQ(),h=clip.zeN();
+            if(!safeStockRect(x,y,w,h,widget.SLz(),widget.skO()))return false;
+            g.AxB();saved=true;
+            fillGlassPath(g,x,y,w,h,r.panel()==5?mixerTint(original):inspectorTint(original),false);
+            g.v33(KGE.valueOf("OVER"));g.TUp(new Ieo(0f,0f,0f,METER_SHADE));g.NKN();g.TUp(x,y,w,h);g.FSQ();
+            done=true;
+            detailApplied(widget,"Fader meter slot",original);
+        }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("fader-meter","Fader meter fallback: "+failure);}
+        finally{if(saved)g.LHs();}
+        return done;
+    }
     public static void enterLargeMeter(aEz widget,rxJ g){
         meterContext.remove();
-        if(!meterEnabled(1)&&!meterEnabled(2)&&!meterEnabled(3)&&!meterEnabled(4))return;
+        if(!meterEnabled(1)&&!meterEnabled(2)&&!meterEnabled(3)&&!meterEnabled(4)&&!GlassState.surfaces())return;
         try{
             Region r=region(widget);
             int role=0;
@@ -2181,14 +2469,16 @@ public final class GlassProbe {
             else if(r!=null && r.panel()==4 && meterEnabled(2) && mixerAncestor(widget,r,"ave") && mixerAncestor(widget,r,"btx"))role=2;
             else if(r!=null&&r.panel()==3&&meterEnabled(4)&&(orderedPath(compactPath(widget),"ave",DEV+"Ozp","aYi")||orderedPath(compactPath(widget),"aTe",DEV+"S1I",DEV+"Ozp","aYi")||nestedFxMeterPainterPath(compactPath(widget))||layerControlPath(compactPath(widget))&&containsPath(compactPath(widget),"ave")))role=4;
             else if(r==null && meterEnabled(3) && transportPath(compactPath(widget)))role=3;
+            if(role==0&&r!=null&&Surfaces.active(r.panel())&&faderMeterPath(r.panel(),widget.SLz(),widget.skO(),compactPath(widget)))role=5;
             if(role==0)return;
             meterContext.set(new MeterContext(widget,g,role));
-            {if(GlassState.claimLog("meter-entry:"+role))GlassState.log(meterName(role)+" reached: size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r==null?null:r.root()));}
+            {if(GlassState.detailedLog()&&GlassState.claimLog("meter-entry:"+role))GlassState.log(meterName(role)+" reached: size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r==null?null:r.root()));}
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("large-meter-entry-error"))GlassState.log("Meter entry failed: "+e);}}
     }
     public static Ieo replaceLargeMeterBackground(aED style,aEz widget,boolean hover,boolean state){
         MeterContext ctx=meterContext.get();meterContext.remove();
         Ieo original=style.v33(widget,hover,state);
+        if(ctx!=null&&ctx.widget()==widget&&ctx.role()==5)return paintFaderMeterSlot(widget,ctx.graphics(),original)?null:original;
         if(ctx==null || ctx.widget()!=widget || original==null || !meterEnabled(ctx.role()))return original;
         int role=ctx.role();
         if(role==1){
@@ -2219,7 +2509,7 @@ public final class GlassProbe {
             fillGlassPath(g,x,y,w,h,color,false);
             success=true;
             if(role!=1&&(GlassState.widgetInspector()||GlassState.opacityScan()))WidgetInspector.applied(widget,"compact meter backing PATH SOURCE",color);
-            {if(GlassState.claimLog("meter-fill:"+role+":"+style.getClass().getName()))GlassState.log(meterName(role)+" SOURCE submitted; stock background skipped: style="+style.getClass().getName()+" size="+width+"x"+height+" opacity="+color.FHv()*100f);}
+            {if(GlassState.detailedLog()&&GlassState.claimLog("meter-fill:"+role+":"+style.getClass().getName()))GlassState.log(meterName(role)+" SOURCE submitted; stock background skipped: style="+style.getClass().getName()+" size="+width+"x"+height+" opacity="+color.FHv()*100f);}
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("meter-fill-error:"+role))GlassState.log(meterName(role)+" backing failed: "+e);}}
         finally{if(saved)g.LHs();}
         // Stock aEz skips only the background on null; gradient and peaks remain stock.
@@ -2232,7 +2522,15 @@ public final class GlassProbe {
         catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("rc10-meter","Meter color fallback: "+failure);}
         if(top<0){style.v33(widget,brush,level,muted,clipped);return;}
         for(double[] stop:meterStops(top))brush.v33(stop[0],new Ieo((float)stop[1],(float)stop[2],(float)stop[3],1f));
-        if(GlassState.claimLog("rc10-meter-colors"))GlassState.log("Volume meter gradient: white to #"+String.format("%06X",top));
+        if(GlassState.detailedLog()&&GlassState.claimLog("rc10-meter-colors"))GlassState.log("Volume meter gradient: white to #"+String.format("%06X",top));
+    }
+    /** Level meters inside devices, such as Tool and Compressor+. Gain reduction keeps its own color and never comes here. */
+    public static void paintDeviceLevel(aEz widget,Zj3 brush,boolean muted,boolean clipped){
+        int top=-1;
+        try{if(darkTest()&&!muted&&!clipped)top=GlassState.meterTopRgb();}
+        catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("device-meter","Device meter color fallback: "+failure);}
+        if(top<0){aEz.v33(widget,brush,muted,clipped);return;}
+        for(double[] stop:meterStops(top))brush.v33(stop[0],new Ieo((float)stop[1],(float)stop[2],(float)stop[3],1f));
     }
     static boolean volumeMeterStyle(Object style){return style!=null&&(style.getClass()==aEA.class||style.getClass()==aEF.class||style.getClass()==aEE.class);}
     // Position 0 is the loud end in both orientations.
@@ -2265,7 +2563,7 @@ public final class GlassProbe {
             &&(startsPath(p,"dmM","dVD","dmM",DEV+"VqW",DEV+"Ozp")
                 ||startsPath(p,"dVD","dVD","dmM","dmM","dmM",DEV+"oRo"));
     }
-    private static boolean selectedDeviceHeader(duh w){
+    static boolean selectedDeviceHeader(duh w){
         eeC t=w.SCN();return t!=null&&selectedDeviceHeaderPath(String.valueOf(t.IFc()),w.SLz(),w.skO(),compactPath(w));
     }
     static float selectedHeaderAlpha(float base){return base+(1-base)*.22f;}
@@ -2280,10 +2578,10 @@ public final class GlassProbe {
                 g.v33(KGE.valueOf("OVER"));g.YLV(new Ieo(.73f,.84f,.96f,.55f));
                 g.NKN();g.TUp(w.SLz()-px,lg,px,w.skO()-2*lg);g.FSQ();
             }finally{g.LHs();}
-            {if(GlassState.claimLog("dev99-header-accent"))GlassState.log("Selected device header subtle edge highlight active");}
+            {if(GlassState.detailedLog()&&GlassState.claimLog("dev99-header-accent"))GlassState.log("Selected device header subtle edge highlight active");}
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("dev99-header-accent-error"))GlassState.log("Selected header highlight fallback: "+e);}}
     }
-    private static String deviceGlassRole(duh w,String theme){
+    static String deviceGlassRole(duh w,String theme){
         if(w.SLz()<12 || w.skO()<48)return "";
         if(selectedDeviceHeaderPath(theme,w.SLz(),w.skO(),compactPath(w)))return "header";
         if(theme.equals("Device Header") && (devicePath(w,"dmM","dVD","dmM",DEV+"VqW")
@@ -2387,7 +2685,7 @@ public final class GlassProbe {
         double floor=.68;
         return (float)(floor+(1-floor)*Math.max(0,Math.min(100,opacity))/100);
     }
-    private static final ThreadLocal<duh> pianoKeyScope=new ThreadLocal<>();
+    private static final ThreadLocal<duh> pianoKeyScope=new Slot<>();
     public static void pianoWhiteKeyColor(rxJ g,Ieo c){pianoKeyColor(g,c,true);}
     public static void pianoBlackKeyColor(rxJ g,Ieo c){pianoKeyColor(g,c,false);}
     private static void pianoKeyColor(rxJ g,Ieo c,boolean light){
@@ -2918,6 +3216,10 @@ public final class GlassProbe {
         return width>=8&&width<=256&&height>=8&&height<=48&&startsPath(path,"dMY")
             &&("Display Background".equals(theme)||"Grey 0".equals(theme)||"Grey 3".equals(theme))&&deviceFacePath(panel,width,height,path);
     }
+    /** Numbers whose digits are dragged one by one, such as the FM-4 ratios, are their own widget with their own painter. */
+    static boolean digitFieldPath(String theme,long width,long height,String... path){
+        return deviceValuesEnabled()&&width>=8&&width<=256&&height>=8&&height<=64&&startsPath(path,"dMN")&&detailColor(theme)&&!containsPath(path,DEV+"hPR");
+    }
     static boolean deviceSlotsEnabled(){return darkTest()&&GlassState.deviceEnabled()&&GlassState.deviceSlots()&&GlassState.deviceOpacity()<100d;}
     static boolean deviceValuesEnabled(){return darkTest()&&GlassState.deviceEnabled()&&GlassState.deviceValues()&&GlassState.deviceOpacity()<100d;}
     static boolean volumeValuePath(int panel,String theme,long width,long height,String... path){
@@ -2963,16 +3265,23 @@ public final class GlassProbe {
         return null;
     }
     private record NumberBacking(duh widget,Ieo original,int panel) {}
-    private static final ThreadLocal<NumberBacking> numberBacking=new ThreadLocal<>();
-    private static final ThreadLocal<duh> arrangerNumericOutline=new ThreadLocal<>();
+    private static final ThreadLocal<NumberBacking> numberBacking=new Slot<>();
+    private static final ThreadLocal<duh> arrangerNumericOutline=new Slot<>();
     // dMY.v33: resolve the original background color, then replace only
     // the immediately following dxQ shape fill. Modulation, text, outline
     // and editing remain in the original painter with its original state.
     public static Ieo numberFieldColor(eeC theme,duh widget){
+        Ieo color=numberFieldColorByRule(theme,widget);
+        if(numberBacking.get()==null&&!Surfaces.shapeReady())Surfaces.gapShape(theme,color,widget);
+        return color;
+    }
+    private static Ieo numberFieldColorByRule(eeC theme,duh widget){
         numberBacking.remove();
         arrangerNumericOutline.remove();
         Ieo original=theme.v33(widget);
         if(GlassState.opacityScan())WidgetInspector.observe(widget,theme,original,"numeric field");
+        if(Surfaces.beginShape(theme,original,widget))return original;
+        original=Surfaces.warm(original,widget);
         if(darkTest()&&extraBackingEnabled(72)&&neutralLauncherColor(original)&&widget.SLz()>=48&&widget.skO()<=32&&region(widget)==null){
             String[] path=compactPath(widget);
             if(containsPath(path,"cGS")&&dashboardSurface(String.valueOf(theme.IFc()),widget.SLz(),widget.skO(),path)==72){
@@ -3001,6 +3310,7 @@ public final class GlassProbe {
     @SuppressWarnings("rawtypes")
     public static void paintNumberBacking(dxQ shape,rxJ g,double x,double y,double w,double h,java.util.EnumSet states){
         NumberBacking p=numberBacking.get();numberBacking.remove();
+        if(Surfaces.fillShape(g,x,y,w,h,()->shape.TUp(g,x,y,w,h,states)))return;
         if(p==null||!(p.panel()==1?extraBackingEnabled(72):p.panel()==4?arrangerVolumePolishEnabled():p.panel()==3?deviceValuesEnabled():extraBackingEnabled(p.panel()==2?59:60)||(p.panel()==2&&extraBackingEnabled(64)))){shape.TUp(g,x,y,w,h,states);return;}
         boolean saved=false,filled=false;
         try{
@@ -3175,7 +3485,7 @@ public final class GlassProbe {
             Region r=region(w);
             if(r!=null&&r.panel()==5&&adaptiveFaderPath(r.panel(),w.SLz(),w.skO(),compactPath(w))){
                 long result=adaptiveFaderWidth(w.SLz(),stock);
-                if(result!=stock){if(GlassState.claimLog("adaptive-mixer-fader"))GlassState.log("Adaptive mixer fader layout active");}
+                if(result!=stock){if(GlassState.detailedLog()&&GlassState.claimLog("adaptive-mixer-fader"))GlassState.log("Adaptive mixer fader layout active");}
                 return result;
             }
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("adaptive-fader-fallback"))GlassState.log("Adaptive mixer fader fallback: "+e);}}
@@ -3285,7 +3595,7 @@ public final class GlassProbe {
     private static void detailApplied(duh w,String name,Ieo c){
         if(GlassState.widgetInspector()||GlassState.opacityScan())WidgetInspector.applied(w,name+" PATH SOURCE",c);
         String key="dev88:"+name+":"+widgetType(w);
-        if(detailSeen.add(key)){if(GlassState.claimLog(key))GlassState.log(name+" PATH SOURCE: size="+w.SLz()+"x"+w.skO()+" opacity="+c.FHv()*100f+" chain="+chain(w,null));}
+        if(detailSeen.add(key)){if(GlassState.detailedLog()&&GlassState.claimLog(key))GlassState.log(name+" PATH SOURCE: size="+w.SLz()+"x"+w.skO()+" opacity="+c.FHv()*100f+" chain="+chain(w,null));}
     }
     private static final Set<String> detailSeen=ConcurrentHashMap.newKeySet();
     private static boolean detailFill(duh w,rxJ g,Ieo c,int panel,String name){
@@ -3316,7 +3626,7 @@ public final class GlassProbe {
                 }
             }
             if(w instanceof aXN&&extraBackingEnabled(54)&&containsSelectedDeviceInspector(w,6)&&detailSeen.add("selection-host")){
-                {if(GlassState.claimLog("selection-host"))GlassState.log("Selected device Inspector content size="+w.SLz()+"x"+w.skO()+" chain="+chain(w,null));}
+                {if(GlassState.detailedLog()&&GlassState.claimLog("selection-host"))GlassState.log("Selected device Inspector content size="+w.SLz()+"x"+w.skO()+" chain="+chain(w,null));}
             }
             if(alternateInspectorEnabled()&&(w instanceof aYt||w instanceof dRZ||w.getClass()==doz.class||w.getClass()==dVG.class)){
                 eeC t=w.SCN();if(t==null)t=w.HIc();
@@ -3332,7 +3642,7 @@ public final class GlassProbe {
                 &&extraBackingEnabled(54)&&inspectorOuterHost(w)&&viewportPath(w.SLz(),w.skO(),compactPath(w))){
                 boolean selected=containsSelectedDeviceInspector(w,12);
                 String key="viewport:"+widgetType(w)+":"+selected;
-                if(detailSeen.add(key)){if(GlassState.claimLog(key))GlassState.log("Inspector viewport "+widgetType(w)+" selected="+selected+" size="+w.SLz()+"x"+w.skO()+" chain="+chain(w,null));}
+                if(detailSeen.add(key)){if(GlassState.detailedLog()&&GlassState.claimLog(key))GlassState.log("Inspector viewport "+widgetType(w)+" selected="+selected+" size="+w.SLz()+"x"+w.skO()+" chain="+chain(w,null));}
                 if(selected)detailFill(w,g,w.puN().NC3().v33(w),2,"Device Inspector viewport");
                 return;
             }
@@ -3377,8 +3687,18 @@ public final class GlassProbe {
     // dmM uses a separate shape branch for some frames. dMN (including
     // Time Range bfg) uses the same four-coordinate shape, without states.
     private record DetailShape(duh widget,Ieo color,int role){}
-    private static final ThreadLocal<DetailShape> detailShape=new ThreadLocal<>();
+    private static final ThreadLocal<DetailShape> detailShape=new Slot<>();
     public static Ieo detailShapeColor(eeC t,duh w){
+        Ieo c=detailShapeColorByRule(t,w);
+        DetailShape known=detailShape.get();
+        // Role 70 also paints the surround of its rounded corners.
+        if((known==null||known.role()!=70)&&(w.getClass()==dmM.class||w instanceof dMN||w instanceof drg)&&Surfaces.beginShape(t,c,w))detailShape.remove();
+        else if(known!=null||!(w.getClass()==dmM.class||w instanceof dMN||w instanceof drg)||!Surfaces.gapShape(t,c,w)){
+            Surfaces.cancelShape();if(known==null)c=Surfaces.warm(c,w);
+        }
+        return c;
+    }
+    private static Ieo detailShapeColorByRule(eeC t,duh w){
         detailShape.remove();
         Ieo c=t.v33(w);
         if(GlassState.opacityScan())WidgetInspector.observe(w,t,c,"shape background");
@@ -3393,6 +3713,7 @@ public final class GlassProbe {
             }
             if(r==null)return c;
             int role=w instanceof bfg?(extraBackingEnabled(58)&&timePath(r.panel(),name,w.SLz(),w.skO(),compactPath(w))?58:0)
+                :w instanceof dMN&&r.panel()==3&&digitFieldPath(name,w.SLz(),w.skO(),compactPath(w))?76
                 :w instanceof dMN&&extraBackingEnabled(64)&&detailColor(name)&&inspectorCompactPath(r.panel(),w.SLz(),w.skO(),compactPath(w))?64
                 :detailRole(w,r.panel(),widgetType(w),name,w.SLz(),w.skO());
             if(role!=0){
@@ -3404,6 +3725,7 @@ public final class GlassProbe {
     }
     public static void paintDetailShape(dxQ shape,rxJ g,double x,double y,double width,double height){
         DetailShape d=detailShape.get();detailShape.remove();
+        if(Surfaces.fillShape(g,x,y,width,height,()->shape.TUp(g,x,y,width,height)))return;
         if(d==null||!extraBackingEnabled(d.role())||!safeStockRect(x,y,width,height,d.widget().SLz(),d.widget().skO())){
             shape.TUp(g,x,y,width,height);return;
         }
@@ -3445,6 +3767,7 @@ public final class GlassProbe {
             &&extraBackingEnabled(r.panel()==2?59:60)?r.panel():0;
     }
     private static Ieo deviceControlSurround(duh w,Ieo fallback){
+        Ieo behind=Surfaces.behind(w);if(behind!=null)return behind;
         Ieo c=w.Tlk();if(!neutralLauncherColor(c))c=fallback;
         float alpha=(float)(GlassState.deviceOpacity()/100);
         if(GlassState.effectiveTint()==2)return new Ieo((float)(GlassState.effectiveRed()/255),(float)(GlassState.effectiveGreen()/255),(float)(GlassState.effectiveBlue()/255),alpha);
@@ -3573,6 +3896,7 @@ public final class GlassProbe {
         try{if((notificationBacking(w)||settingsSliderHost(w))&&safeLauncherBounds(w,g)||toolbarMenuSkin(w,g)||compactRoutingOrIndexSkin(w,g))return;}catch(RuntimeException|AssertionError|LinkageError ignored){}
 
         try{
+            if(automationSliderFrame(w)){paintArrangerControlOutline(w,g,3*Math.max(1,g.YLV()));return;}
             if(safeStockRect(x,y,width,height,w.SLz(),w.skO())){
                 if(panWrapperPanel(w)!=0)return;
                 if(shortcutChip(w)||chainButtonFrame(w)||compactMeterFramePanel(w)!=0||roundedTransportSurround(w)!=null)return;
@@ -3580,7 +3904,7 @@ public final class GlassProbe {
             if(GlassState.stripFrames()&&safeStockRect(x,y,width,height,w.SLz(),w.skO())){
                 int panel=framePanel(w);
                 if((panel==2||panel==5)&&neutralLauncherColor(w.SCN().v33(w))){
-                    {if(GlassState.claimLog("strip-outline:"+panel))GlassState.log("Strip frame outline omitted in panel "+panel);}
+                    {if(GlassState.detailedLog()&&GlassState.claimLog("strip-outline:"+panel))GlassState.log("Strip frame outline omitted in panel "+panel);}
                     return;
                 }
             }
@@ -3628,8 +3952,8 @@ public final class GlassProbe {
     // A paint-local context prevents the frame hooks from changing large panels,
     // Grid modules, previews, menus or plugin windows. Hit testing is untouched.
     private record ControlPaint(duh widget,rxJ graphics,boolean toolbar,boolean numeric,boolean pill,boolean dialog){}
-    private static final ThreadLocal<ControlPaint> controlPaint=new ThreadLocal<>();
-    private static final ThreadLocal<Boolean> transportGlassPaint=new ThreadLocal<>();
+    private static final ThreadLocal<ControlPaint> controlPaint=new Slot<>();
+    private static final ThreadLocal<Boolean> transportGlassPaint=new Slot<>();
     static boolean roundedControlBounds(long w,long h,boolean toolbar,boolean numeric){
         return w>=8&&w<=1024&&h>=8&&h<=(toolbar?64:48)&&(numeric||toolbar||w<=320);
     }
@@ -3727,6 +4051,7 @@ public final class GlassProbe {
         return r!=null&&r.panel()==4&&horizontalVolumePath(w.SLz(),w.skO(),true,compactPath(w));
     }
     static double arrangerVolumeRadius(double width,double height){
+        if(GlassState.squarer())return Math.max(0,Math.min(2,Math.min(width,height)/2));
         return Math.max(0,Math.min(width,height)/2);
     }
     private static boolean horizontalPill(duh w){
@@ -3740,9 +4065,9 @@ public final class GlassProbe {
             return r!=null&&s.yWt() instanceof Yep&&stripPanPath(r.panel(),w.SLz(),w.skO(),true,path);
         }catch(RuntimeException|LinkageError|AssertionError e){return false;}
     }
-    private static final ThreadLocal<rxJ> panOutlineScope=new ThreadLocal<>();
+    private static final ThreadLocal<rxJ> panOutlineScope=new Slot<>();
     private record ArrangerVolumePaint(duh widget,rxJ graphics){}
-    private static final ThreadLocal<ArrangerVolumePaint> arrangerVolumeScope=new ThreadLocal<>();
+    private static final ThreadLocal<ArrangerVolumePaint> arrangerVolumeScope=new Slot<>();
     static boolean polishedTrackSlider(int panel,boolean volume,boolean pan,long width,long height,String... path){
         return panel==4&&(volume||pan)&&horizontalVolumePath(width,height,true,path);
     }
@@ -3790,7 +4115,7 @@ public final class GlassProbe {
     // uses it for native loop-region gradient endpoints independently of FSQ.
     public static Ieo samplerGradientBackground(eeC theme,duh widget){
         Ieo c=theme.v33(widget);
-        try{if("Display Background".equals(String.valueOf(theme.IFc()))&&neutralLauncherColor(c)&&samplerWidget(widget))
+        try{if("Display Background".equals(String.valueOf(theme.IFc()))&&neutralLauncherColor(c)&&(samplerWidget(widget)||Surfaces.claim(theme,c,widget)!=null))
             return new Ieo(c.jaQ(),c.EwU(),c.qKA(),0f);
         }catch(RuntimeException|AssertionError|LinkageError ignored){}
         return c;
@@ -3815,14 +4140,14 @@ public final class GlassProbe {
         }finally{g.LHs();g.NKN();}
         if(GlassState.opacityScan())OpacityScanner.focus(widget,"Sampler wave draw OVER");
     }
-    private static final ThreadLocal<NumberBacking> samplerBacking=new ThreadLocal<>();
+    private static final ThreadLocal<NumberBacking> samplerBacking=new Slot<>();
     public static Ieo samplerBackgroundColor(eeC theme,duh widget){
-        samplerBacking.remove();
+        samplerBacking.remove();Surfaces.cancelShape();
         Ieo original=theme.v33(widget);
         if(GlassState.opacityScan())WidgetInspector.observe(widget,theme,original,"Sampler waveform background lookup");
         if(!GlassState.samplerGlass()||!deviceDisplaysEnabled()||GlassState.deviceOpacity()>=100||!neutralLauncherColor(original))return original;
         try{
-            if(widget.getClass()!=atV.class&&widget.getClass()!=auf.class)return original;
+            if(widget.getClass()!=atV.class&&widget.getClass()!=auf.class){Surfaces.beginShape(theme,original,widget);return original;}
             Region r=region(widget);
             String[] p=compactPath(widget);
             String name=String.valueOf(theme.IFc());
@@ -3834,6 +4159,7 @@ public final class GlassProbe {
     }
     public static void samplerBackgroundFill(rxJ g){
         NumberBacking p=samplerBacking.get();samplerBacking.remove();
+        if(Surfaces.fillShape(g,0,0,0,0,()->{g.FSQ();g.NKN();}))return;
         if(p==null||!GlassState.samplerGlass()||!deviceDisplaysEnabled()||GlassState.deviceOpacity()>=100){g.FSQ();return;}
         boolean saved=false,filled=false;
         try{
@@ -3871,7 +4197,7 @@ public final class GlassProbe {
     static boolean nativePlusClass(Class<?> type){return type==bsu.class;}
     private enum IconInk { STOCK, RED_HOVER, WHITE_ACTIVE, DARK_GLYPH, BRIGHT_FACE }
     private record IconScope(rxJ graphics,IconInk ink){}
-    private static final ThreadLocal<IconScope> recordHoverScope=new ThreadLocal<>();
+    private static final ThreadLocal<IconScope> recordHoverScope=new Slot<>();
     static boolean recordHoverPath(String icon,boolean hover,boolean active,long width,long height,String... path){
         return hover&&!active&&"transport_record.svg".equals(icon)
             &&startsPath(path,"dpV")&&containsPath(path,"dzk")&&transportButtonPath(width,height,path);
@@ -3958,9 +4284,14 @@ public final class GlassProbe {
         }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("rc11-separator","Piano separator fallback: "+failure);return stock;}
     }
     public static void paintControlForeground(duh w,rxJ g){
-        PathMemo memo=pathMemo.get();duh priorWidget=memo.widget;String[] priorPath=memo.path;
-        memo.widget=w;memo.path=null;
-        try{paintControlForegroundNow(w,g);}finally{memo.widget=priorWidget;memo.path=priorPath;}
+        PathMemo memo=pathMemo.get(),prior=memo.save();
+        memo.resume(w);
+        boolean classic=GlassState.classic(),dialog=classic&&GlassState.dialogScope(dialogWidget(w));
+        try{paintControlForegroundNow(w,g);}finally{memo.restore(prior);if(classic)GlassState.dialogScope(dialog);}
+    }
+    private static boolean dialogWidget(duh w){
+        try{return dialogControlPath(compactPath(w));}
+        catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("dialog-scope","Dialog scope fallback: "+failure);return false;}
     }
     private static void paintControlForegroundNow(duh w,rxJ g){
         if(nativePlusClass(w.getClass())){w.v33(g);return;}
@@ -4260,15 +4591,20 @@ public final class GlassProbe {
             (int)GlassState.effectiveRed(),(int)GlassState.effectiveGreen(),(int)GlassState.effectiveBlue());
         return new Ieo((rgb>>>16)/255f,((rgb>>>8)&255)/255f,(rgb&255)/255f,original.FHv());
     }
+    /** Mute or solo that is switched on, on an inactive track: greyed, but still clearly lighter than its neighbours. */
+    static boolean greyedActive(int panel,int r,int g,int b,float a){return panel==4&&a>=.55f&&Math.min(r,Math.min(g,b))>=106;}
     private static boolean paintPolishedButton(rxJ g,duh w,double x,double y,double width,double height,java.util.EnumSet states,Ieo c,int panel){
         Ieo outside=surfaceTint(w,panel);
+        // An inactive track has a row color of its own. Without this its buttons fell back to Bitwig's square ones.
+        if(outside==null&&panel==4)outside=launcherTint(new Ieo(.15f,.15f,.15f,1f),true);
         if(outside==null)return false;
         java.util.EnumSet corners=java.util.EnumSet.allOf(bgM.class);
         if(states!=null)corners.removeAll(states);
         double radius=GlassState.pillControls()?(w instanceof dBc?pillRadius(width,height,0,GlassState.controlRoundness(),false):buttonRadiusFor(width,height,GlassState.buttonRadius(),Math.max(1,g.YLV()))):Math.min(Math.min(width,height)/2,3*Math.max(1,g.YLV()));
-        Ieo tint=neutralTransport(c.YEn(),c.d3J(),c.mQv(),c.FHv())?plainDetailTint(c,panel):c;
+        boolean greyedOn=greyedActive(panel,c.YEn(),c.d3J(),c.mQv(),c.FHv());
+        Ieo tint=!greyedOn&&neutralTransport(c.YEn(),c.d3J(),c.mQv(),c.FHv())?plainDetailTint(c,panel):c;
         if(tint.FHv()>c.FHv())tint=c;
-        Ieo plain=tint;tint=controlTint(tint);
+        Ieo plain=tint;if(!greyedOn)tint=controlTint(tint);
         // Record, solo, mute and similar buttons stand out from a colored panel instead of sinking into it.
         if(tint!=plain&&GlassState.vivid()&&tint.FHv()<1)tint=new Ieo(tint.jaQ(),tint.EwU(),tint.qKA(),tint.FHv()+.35f*(1-tint.FHv()));
         g.AxB();
@@ -4492,7 +4828,23 @@ public final class GlassProbe {
         String[] inner=java.util.Arrays.copyOfRange(p,1,p.length);
         return compactMeterFramePath(panel,w,h,inner)!=0;
     }
+    static boolean automationFramePath(int panel,long w,long h,String... p){
+        return panel==4&&w>=8&&w<=64&&h>=8&&h<=256&&startsPath(p,"dmM")&&containsPath(p,"bsW")&&containsPath(p,"aXY");
+    }
+    private static boolean holdsSlider(duh w,int depth){
+        if(w instanceof aoD)return true;
+        if(w==null||depth<=0)return false;
+        for(int i=0;i<Math.min(6,w.dez());i++)if(holdsSlider(w.n_(i),depth-1))return true;
+        return false;
+    }
+    private static boolean automationSliderFrame(duh w){
+        if(!darkTest()||!GlassState.arrangerEnabled()||!GlassState.controlPolish()||GlassState.arrangerOpacity()>=100||w.getClass()!=dmM.class)return false;
+        Region r=region(w);
+        return r!=null&&automationFramePath(r.panel(),w.SLz(),w.skO(),compactPath(w))&&holdsSlider(w,4);
+    }
     static boolean arrangerSeparatorPath(int panel,boolean vertical,String... p){
+        // The list of automation lanes is a layout type of its own.
+        if(panel==4&&vertical&&startsAny(p,"dVD","dVP")&&containsPath(p,"bsW")&&containsPath(p,"aXY")&&!containsPath(p,"aYi"))return true;
         return panel==4&&vertical&&startsPath(p,"dVD")&&containsPath(p,"aXY")
             &&(containsPath(p,"btY")||containsPath(p,"btH")||startsPath(p,"dVD","aXY"))
             &&!containsPath(p,"btx")&&!containsPath(p,"aYi");
@@ -4519,7 +4871,12 @@ public final class GlassProbe {
         try{return editorSeparatorTint(widget,original);}catch(RuntimeException|AssertionError|LinkageError ignored){return original;}
     }
     public static Ieo narrowDividerColor(eeC theme,duh widget){
-        Ieo original=theme.v33(widget);
+        Ieo original=theme.v33(widget),known=narrowDividerNow(original,widget);
+        if(known!=original||!quietable(original))return known;
+        Region r=region(widget);
+        return r!=null&&(r.panel()==5?GlassState.mixerEnabled():r.panel()==3&&GlassState.deviceEnabled())?quiet(original):original;
+    }
+    private static Ieo narrowDividerNow(Ieo original,duh widget){
         if(!darkTest()||original==null)return original;
         try{
             if(!neutralChainCounter(original.YEn(),original.d3J(),original.mQv(),original.FHv()))return original;
@@ -4533,7 +4890,9 @@ public final class GlassProbe {
             if(GlassState.arrangerEnabled()&&GlassState.arrangerOpacity()<100&&widget instanceof dVD layout
                 &&arrangerSeparatorPath(panel,layout.gJp()==RK.TUp,p)){
                 if(GlassState.opacityScan())OpacityScanner.focus(widget,"Dev19 arranger separator");
-                return new Ieo(.90f,.90f,.90f,(float)(.06+.20*GlassState.dividerBrightness()/100));
+                float line=(float)(.06+.20*GlassState.dividerBrightness()/100);
+                if(GlassState.classic()&&containsPath(p,TL+"kid"))line*=classicLaneLine(GlassState.arrangerOpacity()/100);
+                return new Ieo(.90f,.90f,.90f,line);
             }
             if(panel==6&&widget instanceof dVD layout&&layout.gJp()==RK.TUp)return editorSeparatorTint(widget,original);
             boolean meter=meterDividerPath(panel,widget.SLz(),widget.skO(),p)
@@ -4548,7 +4907,7 @@ public final class GlassProbe {
         return original;
     }
     static boolean chainCounterPath(long w,long h,String... p){
-        return w>=4&&w<=128&&h>=4&&h<=64&&startsPath(p,"aoQ","dXc","dmM","asN")
+        return w>=4&&w<=128&&h>=4&&h<=64&&(startsPath(p,"aoQ","dXc","dmM","asN")||startsPath(p,"aoQ")&&containsPath(p,"aWf"))
             &&orderedPath(p,DEV+"Ozp","aYi")&&!containsPath(p,DEV+"hPR")&&!containsPath(p,"auw");
     }
     static boolean neutralChainCounter(int r,int g,int b,float a){
@@ -4559,7 +4918,8 @@ public final class GlassProbe {
         if(!beta3DeviceDetails()||!GlassState.controlPolish()||!extraBackingEnabled(70)||c==null)return c;
         try{
             if(neutralChainCounter(c.YEn(),c.d3J(),c.mQv(),c.FHv())&&chainCounterPath(w.SLz(),w.skO(),compactPath(w))){
-                if(GlassState.claimLog("beta3-chain-count"))GlassState.log("Chain counter: neutral slots and frame softened");
+                if(GlassState.detailedLog()&&GlassState.claimLog("beta3-chain-count"))GlassState.log("Chain counter: neutral slots and frame softened");
+                if(containsPath(compactPath(w),"aWf"))scale=.45f; // on a drum pad the squares are the only hint of its devices
                 return new Ieo(c.jaQ(),c.EwU(),c.qKA(),c.FHv()*scale);
             }
         }catch(RuntimeException|AssertionError|LinkageError ignored){}
@@ -4588,7 +4948,7 @@ public final class GlassProbe {
             if(!neutralChainCounter(original.YEn(),original.d3J(),original.mQv(),original.FHv()))return original;
             int panel=edgeShadePath(compactPath(widget));
             if((panel==1&&GlassState.browserEnabled()&&GlassState.panelOpacity(1)<100)||(panel==3&&GlassState.deviceEnabled()&&GlassState.deviceOpacity()<100)||(panel==8&&GlassState.dialogGlass()&&GlassState.dialogOpacity()<100)||(panel==9&&extraBackingEnabled(66))){
-                if(GlassState.claimLog("beta3-edge-shading:"+panel))GlassState.log("Viewport edge shading removed, panel="+panel);
+                if(GlassState.detailedLog()&&GlassState.claimLog("beta3-edge-shading:"+panel))GlassState.log("Viewport edge shading removed, panel="+panel);
                 return new Ieo(original.jaQ(),original.EwU(),original.qKA(),0f);
             }
         }catch(RuntimeException|AssertionError|LinkageError ignored){}
@@ -4788,7 +5148,7 @@ public final class GlassProbe {
                     }
                 }
             }finally{g.LHs();}
-            if(GlassState.claimLog("rc10-toolbar-groups:"+items.size()+":"+runs.size()))GlassState.log("Toolbar groups: "+runs.size()+" for "+items.size()+" items in "+chain(w,null));
+            if(GlassState.detailedLog()&&GlassState.claimLog("rc10-toolbar-groups:"+items.size()+":"+runs.size()))GlassState.log("Toolbar groups: "+runs.size()+" for "+items.size()+" items in "+chain(w,null));
         }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("rc10-toolbar-groups","Toolbar groups fallback: "+failure);}
     }
     static double toolbarGroupRadius(double w,double h,double scale){
@@ -4811,7 +5171,7 @@ public final class GlassProbe {
         detailApplied(w,"Grouped toolbar button",color);
     }
     public static void paintDetailButton(eep style,rxJ g,duh w,double x,double y,double width,double height,java.util.EnumSet states,Ieo color){
-        int panel=0;
+        int panel=0;color=Surfaces.warm(color,w);
         try{
             if(GlassState.opacityScan())WidgetInspector.observe(w,null,color,"button gradient");
             if(darkTest()&&color!=null&&safeStockRect(x,y,width,height,w.SLz(),w.skO())){
@@ -4853,6 +5213,8 @@ public final class GlassProbe {
                         if(neutralTransport(color.YEn(),color.d3J(),color.mQv(),color.FHv())
                             ||(GlassState.pillControls()&&GlassState.buttonRadius()>0&&activeButtonColor(color.YEn(),color.d3J(),color.mQv(),color.FHv()))){
                             if(paintPolishedButton(g,w,x,y,width,height,states,color,controlPanel))return;
+                        }else if(strip&&controlPanel==4&&GlassState.buttonRadius()>0&&paintPolishedButton(g,w,x,y,width,height,states,color,controlPanel)){
+                            return;
                         }else if((toolbar||strip)&&GlassState.pillControls()&&GlassState.buttonRadius()>0){
                             Ieo outside=surfaceTint(w,controlPanel);
                             if(outside!=null){g.AxB();try{fillGlassPath(g,x,y,width,height,outside,false);}finally{g.LHs();}}
@@ -4882,6 +5244,11 @@ public final class GlassProbe {
                 }
             }
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("button-lookup"))GlassState.log("Button lookup fallback "+e);}}
+        if(panel==0&&darkTest()&&GlassState.controlPolish()&&color!=null&&neutralTransport(color.YEn(),color.d3J(),color.mQv(),color.FHv())
+            &&safeStockRect(x,y,width,height,w.SLz(),w.skO())&&!menuSwatchPath(compactPath(w))){
+            int gap=Surfaces.gapButton(w,w instanceof dBc);
+            if(gap!=0&&paintMinimalDeviceButton(g,w,x,y,width,height,states,color,gap))return;
+        }
         if(panel==0){
             style.v33(g,w,x,y,width,height,states,color);
             if(GlassState.opacityScan())WidgetInspector.applied(w,"stock button gradient",color);
@@ -4913,7 +5280,7 @@ public final class GlassProbe {
                     Ieo base=w.Tlk();
                     Ieo stock=base.v33(w.puN().OOF().v33(w),(float)Math.max(0,Math.min(1,level)));
                     boolean eligible=extraBackingEnabled(61)&&neutralLauncherColor(base)&&level<.1
-                        &&midiIdlePath(3,w.SLz(),w.skO(),0,compactPath(w));
+                        &&(midiIdlePath(3,w.SLz(),w.skO(),0,compactPath(w))||Surfaces.owns(w));
                     if(GlassState.opacityScan())OpacityScanner.midi(w,level,stock);
                     if(eligible){
                         ERB clip=g.ns_().jaQ(0,0,w.SLz(),w.skO());
@@ -5048,7 +5415,7 @@ public final class GlassProbe {
             String name=String.valueOf(theme.IFc());
             String[] path=compactPath(w);
             if(w instanceof dDi&&orderedPath(path,"cEy","cEr"))
-                {if(GlassState.claimLog("dev98-popup-observed:"+name+":"+(w.skO()>8192?"virtual":"normal")))GlassState.log("Popup observed list: "+name+" "+w.SLz()+"x"+w.skO()+" clip="+g.ns_());}
+                {if(GlassState.detailedLog()&&GlassState.claimLog("dev98-popup-observed:"+name+":"+(w.skO()>8192?"virtual":"normal")))GlassState.log("Popup observed list: "+name+" "+w.SLz()+"x"+w.skO()+" clip="+g.ns_());}
             if(!popupListHostPath(name,w.SLz(),w.skO(),path)
                 &&!(w instanceof dSl&&popupPath(name,w.SLz(),w.skO(),path)&&"Grey 0".equals(name)))return;
             Ieo original=theme.v33(w);
@@ -5058,7 +5425,7 @@ public final class GlassProbe {
             Ieo c=popupTint(original,w);
             g.AxB();try{fillGlassPath(g,clip.cSc(),clip.cPL(),clip.FSQ(),clip.zeN(),c,false);}finally{g.LHs();}
             detailApplied(w,"Popup exact list backing",c);
-            {if(GlassState.claimLog("dev98-popup:"+widgetType(w)+":"+ (w.skO()>8192?"virtual":"normal")))GlassState.log("Popup list actual bounds="+w.SLz()+"x"+w.skO()+" clip="+clip.cSc()+","+clip.cPL()+","+clip.FSQ()+","+clip.zeN()+" chain="+chain(w,null));}
+            {if(GlassState.detailedLog()&&GlassState.claimLog("dev98-popup:"+widgetType(w)+":"+ (w.skO()>8192?"virtual":"normal")))GlassState.log("Popup list actual bounds="+w.SLz()+"x"+w.skO()+" clip="+clip.cSc()+","+clip.cPL()+","+clip.FSQ()+","+clip.zeN()+" chain="+chain(w,null));}
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("dev98-popup-fallback"))GlassState.log("Popup list fallback: "+e);}}
     }
     static boolean dialogFieldPath(String theme,long w,long h,String... p){
@@ -5245,8 +5612,8 @@ public final class GlassProbe {
     private static void paintWidgetEdge(duh w,rxJ g){
         if(w.getClass()!=dmM.class&&w.getClass()!=dVD.class||w.skO()<40||w.skO()>1024||w.SLz()<32||w.SLz()>8192
             ||GlassState.hierarchyStrength()<=0||!darkTest())return;
-        PathMemo memo=pathMemo.get();duh priorWidget=memo.widget;String[] priorPath=memo.path;
-        memo.widget=w;memo.path=null;
+        PathMemo memo=pathMemo.get(),prior=memo.save();
+        memo.start(w);
         try{
             boolean section=w instanceof dmM pane&&inspectorSections.contains(pane);
             double opacity=section?GlassState.inspectorOpacity():GlassState.deviceOpacity();
@@ -5266,9 +5633,9 @@ public final class GlassProbe {
                 g.YLV(GlassState.aero()?new Ieo(.62f,.90f,1f,a):new Ieo(.86f,.90f,.96f,a));
                 g.v33(1.5*px,1.5*px,width-3*px,height-3*px,Math.max(0,radius-px),all,px);
             }finally{g.LHs();}
-            if(GlassState.claimLog("rc12-edge:"+section))GlassState.log((section?"Inspector section":"Device box")+" edge alpha="+a+" size="+w.SLz()+"x"+w.skO());
+            if(GlassState.detailedLog()&&GlassState.claimLog("rc12-edge:"+section))GlassState.log((section?"Inspector section":"Device box")+" edge alpha="+a+" size="+w.SLz()+"x"+w.skO());
         }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("rc12-edge","Window edge fallback: "+failure);}
-        finally{memo.widget=priorWidget;memo.path=priorPath;}
+        finally{memo.restore(prior);}
     }
     static double popupSurfaceOpacity(double opacity,boolean list){
         double a=Math.max(0,Math.min(100,opacity));
@@ -5312,7 +5679,7 @@ public final class GlassProbe {
         Ieo c=theme.v33(widget);
         if(c!=null&&darkTest()&&GlassState.gridLinePolish()&&deviceDisplaysEnabled()&&"The Grid (stroke)".equals(String.valueOf(theme.IFc()))
             &&widgetType(widget).equals(DEV+"Zwl")&&deviceFacePath(3,widget.SLz(),widget.skO(),compactPath(widget))){
-            {if(GlassState.claimLog("dev93-grid-mini-stroke"))GlassState.log("Miniature Grid line opacity=0%");}
+            {if(GlassState.detailedLog()&&GlassState.claimLog("dev93-grid-mini-stroke"))GlassState.log("Miniature Grid line opacity=0%");}
             return new Ieo(c.jaQ(),c.EwU(),c.qKA(),0f);
         }
         return c;
@@ -5322,14 +5689,14 @@ public final class GlassProbe {
         if(c!=null&&darkTest()&&GlassState.gridLinePolish()&&GlassState.gridCanvas()&&"The Grid (stroke)".equals(String.valueOf(theme.IFc()))){
             String[] path=compactPath(widget);
             if(containsPath(path,DEV+"hPR")&&!containsPath(path,"aYi")){
-                {if(GlassState.claimLog("dev93-grid-expanded-stroke"))GlassState.log("Expanded Grid line polish active");}
+                {if(GlassState.detailedLog()&&GlassState.claimLog("dev93-grid-expanded-stroke"))GlassState.log("Expanded Grid line polish active");}
                 return new Ieo(c.jaQ(),c.EwU(),c.qKA(),(float)(GlassState.gridStrokeOpacity()/100));
             }
         }
         return c;
     }
     static String extraBackingName(int role){
-        return switch(role){case 45->"Expanded Grid canvas";case 46->"Grid miniature";case 47->"Device display wrapper";case 48->"Device meter wrapper";case 49->"Inspector scroll backing";case 50->"Nested device list";case 51->"Mixer project status backing";case 52->"Expanded Grid upper palette";case 53->"Nested container Grey 0 backing";case 54->"Device Inspector backing";
+        return switch(role){case 76->"Device digit field";case 45->"Expanded Grid canvas";case 46->"Grid miniature";case 47->"Device display wrapper";case 48->"Device meter wrapper";case 49->"Inspector scroll backing";case 50->"Nested device list";case 51->"Mixer project status backing";case 52->"Expanded Grid upper palette";case 53->"Nested container Grey 0 backing";case 54->"Device Inspector backing";
             case 55->"Browser filter tabs";case 56->"Remote control panel";case 57->"Mixer device row";case 58->"Time Range values";case 59->"Inspector volume and pan frame";case 60->"Mixer volume and pan frame";case 61->"Device corners and MIDI";case 62->"Device Inspector band backing";case 63->"Compact band button";case 64->"Inspector compact field";case 72->"Dashboard project search";case 73->"Settings list";case 74->"Controller header";case 75->"Controller section";case 65->"Dashboard glass";case 66->"Popup browser glass";case 67->"Drum Machine backing";case 68->"Modulator slot backing";case 69->"Expanded graph wrapper";case 70->"Nested chain button";default->"unknown";};
     }
     static boolean darkTest(){return GlassState.get()==9&&GlassState.debugPanel()==0;}
@@ -5355,6 +5722,7 @@ public final class GlassProbe {
             case 63->GlassState.deviceEnabled()&&GlassState.eqBands()&&GlassState.deviceOpacity()<100d;
             case 64->GlassState.controlPolish()&&GlassState.inspectorEnabled()&&GlassState.deviceInspector()&&GlassState.inspectorOpacity()<100d;
             case 65,66,72,73,74,75->GlassState.dialogGlass()&&GlassState.dialogOpacity()<100;
+            case 76->deviceValuesEnabled();
             case 67->GlassState.deviceEnabled()&&GlassState.drumGlass()&&GlassState.deviceOpacity()<100;
             case 68->GlassState.deviceEnabled()&&GlassState.modulatorGlass()&&GlassState.deviceOpacity()<100;
             case 54,62->GlassState.inspectorEnabled()&&GlassState.deviceInspector()&&GlassState.inspectorOpacity()<100d;
@@ -5488,7 +5856,11 @@ public final class GlassProbe {
     /** Replaces ONLY the color lookup in the standard widget background paint method. */
     public static Ieo background(eeC theme,duh widget){
         Ieo color=backgroundNow(theme,widget);
-        return color==MARKER?color:stockTone(color);
+        if(color==MARKER)return color;
+        // Outside the device panel the rules above come first. What they do not know is glass as well, not a solid block.
+        if(Surfaces.gapSurface(theme,color,widget)){stockForPreview.remove();originalForGlass.set(new Pending(color,2,widget,SURFACE));return MARKER;}
+        color=Surfaces.warm(color,widget);
+        return color==MARKER?color:leftover(color,theme,widget);
     }
     private static Ieo backgroundNow(eeC theme,duh widget){
         originalForGlass.remove();
@@ -5498,6 +5870,7 @@ public final class GlassProbe {
         if(GlassState.widgetInspector()||GlassState.opacityScan())WidgetInspector.observe(widget,theme,original,"standard lookup");
         try {
             if(original==null)return original;
+            if(Surfaces.claim(theme,original,widget)!=null){originalForGlass.set(new Pending(original,3,widget,SURFACE));return MARKER;}
             if(darkTest()&&GlassState.browserEnabled()&&GlassState.opacity()<100
                 &&(widget instanceof bcb||widget instanceof bcF)&&neutralLauncherColor(original)
                 &&browserPreviewStockPath(String.valueOf(theme.IFc()),widget.SLz(),widget.skO(),compactPath(widget))){
@@ -5517,7 +5890,7 @@ public final class GlassProbe {
             int extraRole=extraBackingRole(widget,r,String.valueOf(theme.IFc()),original);
             if(extraRole!=0){
                 int extraPanel=detailPanel(extraRole);
-                {if(GlassState.claimLog("dev88-extra-candidate:"+extraRole+":"+widgetType(widget.xxo())))GlassState.log(extraBackingName(extraRole)+" candidate: widget="+widgetType(widget)+" theme="+theme.IFc()+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r==null?null:r.root()));}
+                {if(GlassState.detailedLog()&&GlassState.claimLog("dev88-extra-candidate:"+extraRole+":"+widgetType(widget.xxo())))GlassState.log(extraBackingName(extraRole)+" candidate: widget="+widgetType(widget)+" theme="+theme.IFc()+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r==null?null:r.root()));}
                 originalForGlass.set(new Pending(original,extraPanel,widget,extraRole));return MARKER;
             }
             boolean outerInspector=r==null && (debug==2 || GlassState.inspectorHost()) && inspectorOuterHost(widget);
@@ -5529,7 +5902,7 @@ public final class GlassProbe {
                 int role=windowChromeRole(widget,String.valueOf(theme.IFc()));
                 if((role==5||role==6)&&!neutralLauncherColor(original))role=0;
                 if(role==0){rememberStockPreview(widget,7,String.valueOf(theme.IFc()),original);return original;}
-                {if(GlassState.claimLog("chrome-candidate:"+role))GlassState.log("Interface chrome "+windowChromeName(role)+" candidate: theme="+theme.IFc()+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,null));}
+                {if(GlassState.detailedLog()&&GlassState.claimLog("chrome-candidate:"+role))GlassState.log("Interface chrome "+windowChromeName(role)+" candidate: theme="+theme.IFc()+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,null));}
                 originalForGlass.set(new Pending(original,7,widget,role));return MARKER;
             }
             int panel=r.panel();
@@ -5549,12 +5922,12 @@ public final class GlassProbe {
             if(discoveryRole==0 && dark && !outerInspector && arrangerLauncherStructural(widget,r,type,name))discoveryRole=37;
             if(discoveryRole==0 && dark && !outerInspector && arrangerLauncherBacking(widget,r,type,name,original)){
                 discoveryRole=38;
-                {if(GlassState.claimLog("arranger-launcher-backing-candidate:"+type+":"+widgetType(widget.xxo())+":"+name))GlassState.log("Arranger launcher backing candidate: widget="+type+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
+                {if(GlassState.detailedLog()&&GlassState.claimLog("arranger-launcher-backing-candidate:"+type+":"+widgetType(widget.xxo())+":"+name))GlassState.log("Arranger launcher backing candidate: widget="+type+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
             }
             if(discoveryRole==0 && !outerInspector && arrangerLauncherFiller(widget,r,type,name,original))discoveryRole=39;
             if(discoveryRole==0&&!outerInspector&&arrangerSceneArea(widget,r,type,name,original)){
                 discoveryRole=42;
-                {if(GlassState.claimLog("arranger-launcher-scene-area-candidate:"+widgetType(widget.xxo())))GlassState.log("Arranger launcher scene-area backing candidate: widget="+type+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
+                {if(GlassState.detailedLog()&&GlassState.claimLog("arranger-launcher-scene-area-candidate:"+widgetType(widget.xxo())))GlassState.log("Arranger launcher scene-area backing candidate: widget="+type+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
             }
             if(discoveryRole==0&&panel==4&&debug==0&&neutralLauncherColor(original)){
                 if(GlassState.arrangerMeters()&&compactMeterBacking(widget,4,name))discoveryRole=40;
@@ -5563,20 +5936,20 @@ public final class GlassProbe {
             }
             if(discoveryRole==0&&deviceParameterListBacking(widget,panel,name,original)){
                 discoveryRole=44;
-                {if(GlassState.claimLog("device-parameter-list-candidate"))GlassState.log("Device parameter-list backing candidate: widget="+type+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
+                {if(GlassState.detailedLog()&&GlassState.claimLog("device-parameter-list-candidate"))GlassState.log("Device parameter-list backing candidate: widget="+type+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
             }
             boolean target=dark && (discoveryRole!=0 || (outerInspector ? GlassState.inspectorHost() && inspectorOuterCandidate(widget,name) : selected(widget,r,type,name)));
             boolean info=panel==1 && browserInfoBacking(widget,name);
-            if(info && GlassState.browserInfo()){if(GlassState.claimLog("browser-info-candidate"))GlassState.log("Browser information backing candidate: selected="+target+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
-            if(outerInspector){if(GlassState.claimLog("inspector-host-candidate:"+type+":"+name+":"+target))GlassState.log("Inspector host candidate: selected="+target+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
+            if(info && GlassState.browserInfo()){if(GlassState.detailedLog()&&GlassState.claimLog("browser-info-candidate"))GlassState.log("Browser information backing candidate: selected="+target+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
+            if(outerInspector){if(GlassState.detailedLog()&&GlassState.claimLog("inspector-host-candidate:"+type+":"+name+":"+target))GlassState.log("Inspector host candidate: selected="+target+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
             int polishRole=panel==4 && dark?arrangerPolishRole(widget,name):0;
             if(polishRole!=0 && GlassState.arrangerPolish()){
                 String role=arrangerPolishName(polishRole);
-                {if(GlassState.claimLog("arranger-polish-candidate:"+role))GlassState.log("Arranger polish "+role+" candidate: selected="+target+" theme="+name+" size="+widget.SLz()+"x"+widget.skO());}
+                {if(GlassState.detailedLog()&&GlassState.claimLog("arranger-polish-candidate:"+role))GlassState.log("Arranger polish "+role+" candidate: selected="+target+" theme="+name+" size="+widget.SLz()+"x"+widget.skO());}
             }
             if(panel==4 && dark && (GlassState.arrangerRows() || GlassState.arrangerAutomationHeaders())){
                 int row=trackRowLayer(widget,name);
-                if(row!=0){if(GlassState.claimLog("arranger-row-candidate:"+row+":"+type+":"+target))GlassState.log("Arranger "+trackRowName(row)+" candidate: selected="+target+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
+                if(row!=0){if(GlassState.detailedLog()&&GlassState.claimLog("arranger-row-candidate:"+row+":"+type+":"+target))GlassState.log("Arranger "+trackRowName(row)+" candidate: selected="+target+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
             }
             if(panel==2 && dark){
                 String key=name+":"+type+":"+widgetType(widget.xxo())+":"+widgetType(r.root())+":"+target;
@@ -5584,20 +5957,20 @@ public final class GlassProbe {
             }
             if(panel==3 && dark){
                 String role=deviceGlassRole(widget,name);
-                if(!role.isEmpty()){if(GlassState.claimLog("device-candidate:"+role+":"+type+":"+widgetType(widget.xxo())+":"+target))GlassState.log("Device "+role+" candidate: selected="+target+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
+                if(!role.isEmpty()){if(GlassState.detailedLog()&&GlassState.claimLog("device-candidate:"+role+":"+type+":"+widgetType(widget.xxo())+":"+target))GlassState.log("Device "+role+" candidate: selected="+target+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
             }
             if(panel==6 && dark && GlassState.detailedPaintDiagnostics() && (GlassState.editorTools() || GlassState.editorOverview())){
                 String role=editorChromeRole(widget,name);
-                if(!role.isEmpty()){if(GlassState.claimLog("editor-chrome-candidate:"+role+":"+editorLayout(widget)))GlassState.log("Detail Editor polish "+role+" candidate: layout="+editorLayout(widget)+" selected="+target+" theme="+name+" size="+widget.SLz()+"x"+widget.skO());}
+                if(!role.isEmpty()){if(GlassState.detailedLog()&&GlassState.claimLog("editor-chrome-candidate:"+role+":"+editorLayout(widget)))GlassState.log("Detail Editor polish "+role+" candidate: layout="+editorLayout(widget)+" selected="+target+" theme="+name+" size="+widget.SLz()+"x"+widget.skO());}
             }
             if(panel==6 && dark && GlassState.detailedPaintDiagnostics() && editorRulerBacking(widget,name)){
-                {if(GlassState.claimLog("editor-ruler-candidate:"+type+":"+name+":"+target+":"+editorLayout(widget)))GlassState.log("Detail Editor ruler candidate: selected="+target+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
+                {if(GlassState.detailedLog()&&GlassState.claimLog("editor-ruler-candidate:"+type+":"+name+":"+target+":"+editorLayout(widget)))GlassState.log("Detail Editor ruler candidate: selected="+target+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));}
             }
             if(panel==5 && dark){
                 if(GlassState.detailedPaintDiagnostics()){
                     String ancestry=chain(widget,r.root());
-                    if(GlassState.claimLog("mixer:"+name+":"+ancestry))GlassState.log("Mixer background: selected="+target+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+ancestry);
-                }else if(GlassState.claimLog("mixer-summary:"+name+":"+type+":"+widgetType(widget.xxo())+":"+target)){
+                    if(GlassState.detailedLog()&&GlassState.claimLog("mixer:"+name+":"+ancestry))GlassState.log("Mixer background: selected="+target+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+ancestry);
+                }else if(GlassState.detailedLog()&&GlassState.claimLog("mixer-summary:"+name+":"+type+":"+widgetType(widget.xxo())+":"+target)){
                     GlassState.log("Mixer background: selected="+target+" theme="+name+" size="+widget.SLz()+"x"+widget.skO()+" chain="+chain(widget,r.root()));
                 }
             }
