@@ -4915,7 +4915,7 @@ public final class GlassProbe {
             detailApplied(w,"Toolbar utility group matching surface",tint);
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("dev98-toolbar-group"))GlassState.log("Toolbar group fallback: "+e);}}
     }
-    // Beta 3: restricted structural paths, no global theme or native changes.
+    // Beta 3.1: restricted structural paths, no global theme or native changes.
     private static boolean beta3DeviceDetails(){
         return darkTest()&&GlassState.beta3Details()&&GlassState.deviceEnabled()&&GlassState.deviceOpacity()<100;
     }

@@ -1,8 +1,14 @@
-# Liqwig Glass Beta 3
+# Liqwig Glass Beta 3.1
 
 | Mod | Download |
 | --- | --- |
-| Interface: Liqwig Glass 0.6.3 | `bitwig-liquid-glass-0.6.3.zip` |
+| Interface: Liqwig Glass 0.6.4 | `bitwig-liquid-glass-0.6.4.zip` |
+
+## New in Beta 3.1
+
+- If Bitwig is set to the Vulkan graphics engine, the backdrop setting now says that it needs Direct3D. The see-through window relies on the Direct3D output, which does not exist with Vulkan.
+- With Vulkan, menus are no longer darker than they should be.
+- In the mod list the name is now "Interface: Liqwig Glass" instead of "Appearance: Interface: Liqwig Glass".
 
 ## New in Beta 3
 
@@ -64,6 +70,8 @@ Glass look for Bitwig Studio 6.1.4 and Patchbay on Windows x64: see-through pane
 - Bitwig Studio 6.1.4. Other versions are not supported by this package.
 - Patchbay with preferences-composition-framework 1.0.0 and action-menu-composition-framework 0.9.0-dev.4.
 - Windows Settings > Personalization > Colors > Transparency effects turned on.
+- Bitwig's Direct3D graphics engine, which is the default. With Vulkan the window stays solid; everything else works.
+- Other theme mods turned off, such as "Theme: Minimal Dark". Liqwig Glass brings its own theme. "Framework: Themes" can stay on.
 
 Acrylic, Glass, Mica and Mica Alt need Windows 11 22H2 or newer. On older versions the mod uses Hyperglass instead.
 
@@ -109,6 +117,8 @@ If you used a test version called "Liqwig Glass Experimental" or the separate Li
 
 This is a beta, so save your work and try it with a test project first. If Bitwig does not start, disable Liqwig Glass in Patchbay.
 
+- **Colors look wrong or mixed:** turn off other theme mods and restart Bitwig.
+- **Nothing shows through:** Bitwig may be set to Vulkan. Switch back to Direct3D, or close Bitwig and delete the file graphics-backend in %LOCALAPPDATA%\Bitwig Studio.
 - **It feels slow:** try Mica Alt or Clear as the backdrop, and turn on "Lighter effects for slow computers". Glass costs the most, then Hyperglass and Acrylic.
 - **Clips or notes leave traces:** turn off "Fast arranger and editor drawing" in the troubleshooting settings and please report it.
 

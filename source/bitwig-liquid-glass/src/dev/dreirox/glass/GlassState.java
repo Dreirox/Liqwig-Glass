@@ -300,7 +300,19 @@ public final class GlassState {
         return systemBackdrops()?new String[]{"Clear / no blur","Acrylic","Hyperglass","Mica","Mica Alt","Glass"}
             :new String[]{"Clear / no blur","Acrylic (Windows 11 only, uses Hyperglass)","Hyperglass","Mica (Windows 11 only, uses Hyperglass)","Mica Alt (Windows 11 only, uses Hyperglass)","Glass (Windows 11 only, uses Hyperglass)"};
     }
+    private static final boolean VULKAN=readsVulkan();
+    /** Bitwig keeps a graphics engine other than its default in a small file. */
+    private static boolean readsVulkan(){
+        try{
+            String local=System.getenv("LOCALAPPDATA");if(local==null)return false;
+            Path file=Path.of(local,"Bitwig Studio","graphics-backend");
+            return Files.isRegularFile(file)&&Files.size(file)<200&&Files.readString(file).toLowerCase(java.util.Locale.ROOT).contains("vulkan");
+        }catch(Exception failure){return false;}
+    }
+    /** The window can only be made see-through on the Direct3D output. Tried with Vulkan on an NVIDIA card: it stays solid. */
+    public static boolean vulkan(){return VULKAN;}
     public static String backdropLabel(){
+        if(VULKAN)return "Windows backdrop (needs Direct3D, Bitwig is set to Vulkan)";
         return transparencyOff?"Windows backdrop (Transparency effects are off in Windows)":"Windows backdrop";
     }
     public static void backdrop(int n){
@@ -704,7 +716,7 @@ public final class GlassState {
         widgetInspector=n;
         refreshInspectorIndicator();
         log("Widget inspector enabled="+n+" epoch="+widgetInspectorEpoch);
-        if(n)widgetInspectorReport("Liqwig Glass Beta 3 | Widget Inspector\nTime: "+Instant.now()+"\nEpoch: "+widgetInspectorEpoch+"\nCapture enabled; waiting for a pointer event in the project window.\n");
+        if(n)widgetInspectorReport("Liqwig Glass Beta 3.1 | Widget Inspector\nTime: "+Instant.now()+"\nEpoch: "+widgetInspectorEpoch+"\nCapture enabled; waiting for a pointer event in the project window.\n");
     }
     // A held shortcut can produce action events every 30 ms. Re-arm only
     // after a quiet interval; direct preference changes remain immediate.
@@ -813,7 +825,7 @@ public final class GlassState {
     /** Writes problems only, unless the detailed log is on. The file starts over at 2 MB. */
     public static synchronized void log(String message){
         if(!detailedLog&&!isProblem(message))return;
-        String s="[liqwig-glass Beta 3] "+Instant.now()+" "+message;
+        String s="[liqwig-glass Beta 3.1] "+Instant.now()+" "+message;
         System.err.println(s);
         try{
             Files.createDirectories(DIR);

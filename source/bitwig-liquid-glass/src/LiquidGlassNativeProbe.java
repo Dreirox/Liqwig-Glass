@@ -13,7 +13,7 @@ public final class LiquidGlassNativeProbe {
         if(!loaded)return false;
         if(menu==null||menu.get()!=root){menu=new java.lang.ref.WeakReference<>(root);menuBlurred=false;menuTries=0;}
         if(menuBlurred||menuTries>=4)return menuBlurred;
-        try{menuTries++;return menuBlurred=menu((int)root.SLz(),(int)root.skO(),GlassState.menuBlur()&&!GlassState.lightEffects());}
+        try{menuTries++;return menuBlurred=menu((int)root.SLz(),(int)root.skO(),GlassState.menuBlur()&&!GlassState.lightEffects()&&!GlassState.vulkan());}
         catch(LinkageError missing){menuTries=4;GlassState.once("menu-window","Menu window fallback: "+missing);return false;}
     }
     private static native void dim(int percent);

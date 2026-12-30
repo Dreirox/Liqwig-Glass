@@ -3,8 +3,8 @@
   "mod": {
     "id": "bitwig-liquid-glass",
     "name": "Interface: Liqwig Glass",
-    "area": "Appearance",
-    "version": "0.6.3",
+    "area": "Interface",
+    "version": "0.6.4",
     "author": "dreirox",
     "description": "Windows only. Turns the interface into glass: see-through panels, a live blurred backdrop (Acrylic, Hyperglass, Mica or Glass), tint palettes, accent colors, rounded controls and its own browser icons.",
     "tags": [

@@ -11,13 +11,14 @@ args=parser.parse_args()
 if args.port614:mod=root/'bitwig-liquid-glass'
 version='6.1.4' if args.port614 else '6.1'
 name='existing-native' if args.existing_native else 'windows-x64'
-number='0.6.3'
+number='0.6.4'
 # The Patchbay Launcher only finds <mod-id>-<version>.zip.
 out=root/'dist'/(mod.name+'-'+number+('' if args.port614 and not args.existing_native else '-bitwig-'+version+'-'+name)+'.zip')
 out.parent.mkdir(exist_ok=True)
 manifest=json.loads((mod/'mod.json').read_text(encoding='utf-8'))
 assert manifest['mod']['id']==mod.name and manifest['mod']['version']==number
 assert manifest['built_against']['bitwig_version']==version
+assert manifest['mod']['name'].startswith(manifest['mod']['area']+': ') # otherwise Patchbay shows two categories
 parts={k:(mod/k).read_bytes() for k in ('README.md','helper.jar','actions.properties','preferences.properties','theme/liquid-glass-theme.bte')}
 parts['LICENSE']=(root/'LICENSE').read_bytes()
 parts['README.md']=parts['README.md'].replace(b'Bitwig Studio 6.1 and Patchbay',('Bitwig Studio '+version+' and Patchbay').encode())

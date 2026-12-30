@@ -1,6 +1,6 @@
 # Liqwig Glass
 
-**Beta 3 (0.6.3)** by Dreirox
+**Beta 3.1 (0.6.4)** by Dreirox
 
 Glass/Transparent look for Bitwig Studio 6.1.4 and Patchbay on Windows x64: see-through panels, rounded controls and a blurred desktop behind the window.
 
@@ -51,6 +51,8 @@ Link: https://github.com/Dreirox/Liqwig-Glass/releases
 - Bitwig Studio 6.1.4. Other versions are not supported by this package.
 - Patchbay with preferences-composition-framework 1.0.0 and action-menu-composition-framework 0.9.0-dev.4.
 - Windows Settings > Personalization > Colors > Transparency effects turned on.
+- Bitwig's Direct3D graphics engine, which is the default. With Vulkan the window stays solid; everything else works.
+- Other theme mods turned off, such as "Theme: Minimal Dark". Liqwig Glass brings its own theme. "Framework: Themes" can stay on.
 
 Acrylic, Glass, Mica and Mica Alt need Windows 11 22H2 or newer. On older versions the mod uses Hyperglass instead.
 
@@ -94,6 +96,8 @@ If Bitwig feels slow, first try Mica Alt, then turn on "Lighter effects for slow
 
 This is a beta, so save your work and try it with a test project first. If Bitwig does not start, disable Liqwig Glass in Patchbay.
 
+- **Colors look wrong or mixed:** turn off other theme mods and restart Bitwig.
+- **Nothing shows through:** Bitwig may be set to Vulkan. Switch back to Direct3D, or close Bitwig and delete the file graphics-backend in %LOCALAPPDATA%\Bitwig Studio.
 - **It feels slow:** try Mica Alt or Clear as the backdrop, and turn on "Lighter effects for slow computers". Glass costs the most, then Hyperglass and Acrylic.
 - **Clips or notes leave traces:** turn off "Fast arranger and editor drawing" in the troubleshooting settings and please report it.
 

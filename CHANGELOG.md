@@ -1,5 +1,11 @@
 # Changelog
 
+## Beta 3.1 (0.6.4)
+
+- If Bitwig is set to the Vulkan graphics engine, the backdrop setting now says that it needs Direct3D. The see-through window relies on the Direct3D output, which does not exist with Vulkan.
+- With Vulkan, menus are no longer darker than they should be.
+- In the mod list the name is now "Interface: Liqwig Glass" instead of "Appearance: Interface: Liqwig Glass".
+
 ## Beta 3 (0.6.3)
 
 - **New browser icons.** The browser and the pop-up browser have their own set of about 90 icons, drawn for Liqwig Glass. "Browser icons" in the settings offers three looks:

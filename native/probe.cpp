@@ -47,7 +47,7 @@ bool detailedLog() noexcept {
 void log(const char* fmt, ...) noexcept {
     const bool detailed=detailedLog();
     char line[2048];
-    int n=std::snprintf(line,sizeof(line),"Beta3 pid=%lu ",static_cast<unsigned long>(GetCurrentProcessId()));
+    int n=std::snprintf(line,sizeof(line),"Beta3.1 pid=%lu ",static_cast<unsigned long>(GetCurrentProcessId()));
     if(n<0 || n>=static_cast<int>(sizeof(line)-3)) return;
     va_list args; va_start(args,fmt);
     int k=std::vsnprintf(line+n,sizeof(line)-n-2,fmt,args); va_end(args);
@@ -866,7 +866,7 @@ void install(HMODULE module) noexcept {
             }
         }
     }
-    log("Liqwig Glass Beta 3; build=%lu transparencyEffects=%d; backdrops fall back where Windows lacks them",
+    log("Liqwig Glass Beta 3.1; build=%lu transparencyEffects=%d; backdrops fall back where Windows lacks them",
         static_cast<unsigned long>(windowsBuild()),transparencyDisabled()?0:1);
     log("DXGI import observers installed=%u (expected 2)",changed);
     ReleaseSRWLockExclusive(&lock);
