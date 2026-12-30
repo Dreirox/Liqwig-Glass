@@ -2,7 +2,7 @@
 
 **Beta 2.0.2** by Dreirox
 
-Glass look for Bitwig Studio 6.1.4 and Patchbay on Windows x64: see-through panels, rounded controls and a blurred desktop behind the window.
+Glass/Transparent look for Bitwig Studio 6.1.4 and Patchbay on Windows x64: see-through panels, rounded controls and a blurred desktop behind the window.
 
 ![Bitwig arranger, mixer and devices with the Frutiger Aero palette](screenshots/frutiger-aero.png)
 
@@ -17,8 +17,6 @@ Glass look for Bitwig Studio 6.1.4 and Patchbay on Windows x64: see-through pane
 "Show all settings" adds color intensity, switches for single panels and the troubleshooting options after a restart.
 
 ## Screenshots
-
-Click a picture to see it in full size.
 
 **Classic**
 
@@ -50,6 +48,9 @@ Click a picture to see it in full size.
 - Windows Settings > Personalization > Colors > Transparency effects turned on.
 
 Acrylic, Mica and Mica Alt need Windows 11 22H2 or newer. On older versions the mod uses Hyperglass instead.
+
+## Download
+Link: https://github.com/Dreirox/Liqwig-Glass/releases/tag/v0.6.0-beta.2
 
 ## Install
 
