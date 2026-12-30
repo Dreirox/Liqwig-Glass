@@ -81,8 +81,6 @@ If Bitwig feels slow, first try Mica Alt, then turn on "Lighter effects for slow
 3. Enable Liqwig Glass and the two frameworks, then start Bitwig.
 4. Open Settings > Mods to adjust the look.
 
-If you used a test version called "Liqwig Glass Experimental" or the separate Liquid Glass Native Bridge Probe, disable it first. Your settings are kept.
-
 ## Known issues
 
 - Some Grid module tiles, such as "Gate In", stay gray.
