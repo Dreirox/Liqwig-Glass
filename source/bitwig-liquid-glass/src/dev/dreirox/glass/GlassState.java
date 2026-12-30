@@ -40,7 +40,7 @@ public final class GlassState {
     private static final Set<String> SEEN=ConcurrentHashMap.newKeySet();
     private static volatile int mode=read();
     private static final Path OPACITY=DIR.resolve("dreirox-liquid-glass-opacity.txt"), TINT=DIR.resolve("dreirox-liquid-glass-tint.txt"), BACKDROP=(GROUP_NATIVE?DIR:ROOT).resolve("dreirox-liquid-glass-backdrop.txt");
-    private static volatile int opacity=readInt(OPACITY,30,0,100), tint=readInt(TINT,0,0,2), backdrop=readInt(BACKDROP,1,0,4);
+    private static volatile int opacity=readInt(OPACITY,30,0,100), tint=readInt(TINT,0,0,2), backdrop=readInt(BACKDROP,1,0,5);
     private static final Path RED=DIR.resolve("dreirox-liquid-glass-red.txt"), GREEN=DIR.resolve("dreirox-liquid-glass-green.txt"), BLUE=DIR.resolve("dreirox-liquid-glass-blue.txt");
     private static volatile int red=readInt(RED,20,0,255), green=readInt(GREEN,20,0,255), blue=readInt(BLUE,23,0,255);
     private static final Path BROWSER=DIR.resolve("dreirox-liquid-glass-browser-enabled.txt"), INSPECTOR=DIR.resolve("dreirox-liquid-glass-inspector-enabled.txt"), DEVICE=DIR.resolve("dreirox-liquid-glass-device-enabled.txt");
@@ -281,6 +281,7 @@ public final class GlassState {
     public static int tint(){return tint;}
     public static void tint(int n){int value=Math.max(0,Math.min(2,n));if(value!=tint){tint=value;writeInt(TINT,tint);if(tintPalette==0)tintChanged();}}
     public static int backdrop(){return backdrop;}
+    public static boolean liquidBackdrop(){return backdrop==5;}
     // Reported once by the native component: bits 40-61 Windows build, bit 62 Transparency effects off.
     // 0 means unknown (older DLL, or not loaded), which never shows a warning.
     private static volatile int windowsBuild;
@@ -296,13 +297,37 @@ public final class GlassState {
     public static boolean systemBackdrops(){return windowsBuild==0||windowsBuild>=22621;}
     /** Order and count are the saved setting's values. */
     public static String[] backdropOptions(){
-        return systemBackdrops()?new String[]{"Clear / no blur","Acrylic","Hyperglass","Mica","Mica Alt"}
-            :new String[]{"Clear / no blur","Acrylic (Windows 11 only, uses Hyperglass)","Hyperglass","Mica (Windows 11 only, uses Hyperglass)","Mica Alt (Windows 11 only, uses Hyperglass)"};
+        return systemBackdrops()?new String[]{"Clear / no blur","Acrylic","Hyperglass","Mica","Mica Alt","Glass"}
+            :new String[]{"Clear / no blur","Acrylic (Windows 11 only, uses Hyperglass)","Hyperglass","Mica (Windows 11 only, uses Hyperglass)","Mica Alt (Windows 11 only, uses Hyperglass)","Glass (Windows 11 only, uses Hyperglass)"};
     }
     public static String backdropLabel(){
         return transparencyOff?"Windows backdrop (Transparency effects are off in Windows)":"Windows backdrop";
     }
-    public static void backdrop(int n){backdrop=Math.max(0,Math.min(4,n));writeInt(BACKDROP,backdrop);}
+    public static void backdrop(int n){
+        int next=Math.max(0,Math.min(5,n)),before=backdrop;
+        if(next!=before)rememberLook(before);
+        backdrop=next;writeInt(BACKDROP,backdrop);
+        if(next!=before)recallLook(next);
+    }
+    // Each backdrop keeps its own opacity profile, contrast, brightness, color intensity and hierarchy. One that is new starts with the current values.
+    private static Path lookFile(int of){return DIR.resolve("dreirox-liquid-glass-look-of-backdrop-"+of+"-exp26.txt");}
+    private static void rememberLook(int of){
+        try{Files.createDirectories(DIR);Files.writeString(lookFile(of),opacityProfile+" "+look.contrast()+" "+look.brightness()+" "+look.intensity()+" "+hierarchyStrength);}
+        catch(Exception failure){once("backdrop-look","Look of a backdrop fallback: "+failure);}
+    }
+    private static void recallLook(int of){
+        try{
+            Path file=lookFile(of);if(Files.notExists(file))return;
+            String[] v=Files.readString(file).trim().split(" ");if(v.length!=5)return;
+            int[] n=new int[5];for(int i=0;i<5;i++)n[i]=Integer.parseInt(v[i]);
+            opacityProfile(n[0]);contrast(n[1]);brightness(n[2]);intensity(n[3]);hierarchyStrength(n[4]);
+        }catch(Exception failure){once("backdrop-look","Look of a backdrop fallback: "+failure);}
+    }
+    private static final Path GLASS_DIMMING=DIR.resolve("dreirox-liquid-glass-dimming-exp26.txt");
+    private static volatile int glassDimming=readInt(GLASS_DIMMING,40,0,100);
+    /** How dark the veil on the "Glass" backdrop is. */
+    public static double glassDimming(){return glassDimming;}
+    public static void glassDimming(double n){if(Double.isFinite(n)){glassDimming=percent(n);writeInt(GLASS_DIMMING,glassDimming);Runnable callback=lookChange;if(callback!=null)callback.run();}}
 
     private static int read(){return 9;} // Retire unusable cyan material; keep saved tint and other settings.
     // Session-only, read-only inspector. Never enable automatically after restart.
@@ -355,16 +380,16 @@ public final class GlassState {
     public static boolean transportButtons(){return transportButtons;}
     public static void transportButtons(boolean n){transportButtons=n;writeInt(TRANSPORT_BUTTONS,n?1:0);}
     public static boolean pillControls(){return pillControls;}
-    public static void pillControls(boolean n){pillControls=n;writeInt(PILL_CONTROLS,n?1:0);}
+    public static void pillControls(boolean n){boolean changed=n!=pillControls;pillControls=n;writeInt(PILL_CONTROLS,n?1:0);Runnable callback=lookChange;if(changed&&callback!=null)callback.run();}
     public static double customControlRoundness(){return controlRoundness;}
-    public static double controlRoundness(){return squarer()?Math.min(CLASSIC_ROUNDNESS,controlRoundness):controlRoundness;}
+    public static double controlRoundness(){return Math.max(1,squarer()?Math.min(SQUARE_ROUNDNESS,controlRoundness):controlRoundness);} // never 0, which would bring back the black frames
     public static void controlRoundness(double n){if(Double.isFinite(n)){controlRoundness=percent(n);writeInt(CONTROL_ROUNDNESS,controlRoundness);}}
     private static final Path BUTTON_RADIUS=DIR.resolve("dreirox-liquid-glass-button-radius.txt"),
         CONTROL_POLISH=DIR.resolve("dreirox-liquid-glass-control-polish.txt");
     private static volatile int buttonRadius=readInt(BUTTON_RADIUS,12,0,32);
     private static volatile boolean controlPolish=readInt(CONTROL_POLISH,1,0,1)==1;
     public static double customButtonRadius(){return buttonRadius;}
-    public static double buttonRadius(){return squarer()?Math.min(CLASSIC_RADIUS,buttonRadius):buttonRadius;}
+    public static double buttonRadius(){return Math.max(.5,squarer()?Math.min(SQUARE_RADIUS,buttonRadius):buttonRadius);}
     public static void buttonRadius(double n){if(Double.isFinite(n)){buttonRadius=(int)Math.round(Math.max(0,Math.min(32,n)));writeInt(BUTTON_RADIUS,buttonRadius);}}
     private static final Path CONTROL_THEME=DIR.resolve("dreirox-liquid-glass-control-theme-beta1.txt");
     private static volatile boolean controlTheme=readInt(CONTROL_THEME,1,0,1)==1;
@@ -392,7 +417,7 @@ public final class GlassState {
         INSPECTOR_ALT=DIR.resolve("dreirox-liquid-glass-inspector-alt-beta2.txt"),
         SAMPLER_GLASS=DIR.resolve("dreirox-liquid-glass-sampler-beta2.txt"),
         VOLUME_POLISH=DIR.resolve("dreirox-liquid-glass-volume-polish-beta2.txt");
-    public static final int MAX_ACCENT=12, TINT_ACCENT=12, AERO_PALETTE=14, CLASSIC_PALETTE=15, CARMINE_PALETTE=16, FOREST_PALETTE=17, MAX_PALETTE=FOREST_PALETTE;
+    public static final int MAX_ACCENT=13, TINT_ACCENT=12, STOCK_ACCENT=13, AERO_PALETTE=14, CLASSIC_PALETTE=15, CARMINE_PALETTE=16, FOREST_PALETTE=17, SILVER_PALETTE=18, MAX_PALETTE=SILVER_PALETTE;
     private static final Path INTEGRATED_THEME=DIR.resolve("dreirox-liquid-glass-integrated-theme-beta1-dev11.txt"),
         DIVIDER_BRIGHTNESS=DIR.resolve("dreirox-liquid-glass-divider-brightness-beta1-dev11.txt");
     private static volatile boolean integratedTheme=readInt(INTEGRATED_THEME,1,0,1)==1;
@@ -404,10 +429,16 @@ public final class GlassState {
     public static void dividerBrightness(double n){if(Double.isFinite(n)){dividerBrightness=Math.max(0,Math.min(100,(int)Math.round(n)));writeInt(DIVIDER_BRIGHTNESS,dividerBrightness);}}
     public static void onAccentChanged(Runnable callback){accentChange=callback;}
     private static void accentChanged(){Runnable callback=accentChange;if(callback!=null)callback.run();}
-    private static volatile int toolbarAccent=readInt(TOOLBAR_ACCENT,0,0,MAX_ACCENT),
+    private static volatile int toolbarAccent=storedAccent(readInt(TOOLBAR_ACCENT,TINT_ACCENT,0,MAX_ACCENT)),
         toolbarRed=readInt(TOOLBAR_RED,255,0,255),toolbarGreen=readInt(TOOLBAR_GREEN,255,0,255),toolbarBlue=readInt(TOOLBAR_BLUE,255,0,255);
     private static volatile boolean inspectorAlternate=readInt(INSPECTOR_ALT,1,0,1)==1,
         samplerGlass=readInt(SAMPLER_GLASS,1,0,1)==1, arrangerVolumePolish=readInt(VOLUME_POLISH,1,0,1)==1;
+    /** "Theme default" is gone from the list: without a tint, "Tints Default" is the same. */
+    static int storedAccent(int saved){return saved==0?TINT_ACCENT:saved;}
+    private static final int[] ACCENT_ORDER={TINT_ACCENT,STOCK_ACCENT,1,2,4,5,6,7,8,9,10,11,3};
+    public static String[] accentNames(){return new String[]{"Tints Default","Bitwig stock","White","Soft white","Orange","Rose","Violet","Blue","Cyan","Mint","Green","Gold","Custom RGB"};}
+    public static int accentIndex(){for(int i=0;i<ACCENT_ORDER.length;i++)if(ACCENT_ORDER[i]==toolbarAccent)return i;return 0;}
+    public static void accentIndex(int i){toolbarAccent(ACCENT_ORDER[Math.max(0,Math.min(ACCENT_ORDER.length-1,i))]);}
     public static int toolbarAccent(){return toolbarAccent;}
     public static void toolbarAccent(int n){int value=Math.max(0,Math.min(MAX_ACCENT,n));if(value!=toolbarAccent){toolbarAccent=value;writeInt(TOOLBAR_ACCENT,value);accentChanged();}}
     public static double toolbarRed(){return toolbarRed;}
@@ -438,7 +469,7 @@ public final class GlassState {
         TINT_PALETTE=DIR.resolve("dreirox-liquid-glass-tint-palette-beta4.txt"),
         INSPECTOR_CHAIN_ROWS=DIR.resolve("dreirox-liquid-glass-inspector-chain-rows-beta4.txt");
     private static volatile int opacityProfile=readInt(OPACITY_PROFILE,0,0,3),
-        tintPalette=readInt(TINT_PALETTE,0,0,MAX_PALETTE);
+        tintPalette=readInt(TINT_PALETTE,4,0,MAX_PALETTE);
     private static volatile boolean inspectorChainRows=readInt(INSPECTOR_CHAIN_ROWS,1,0,1)==1;
     // Browser, Inspector, Device chain, Arranger, Mixer, Detail Editor,
     // Window/transport, central transport display, popup/dashboard.
@@ -453,7 +484,31 @@ public final class GlassState {
         int selected=opacityProfile;
         return selected==0||panel<1||panel>9?custom:PROFILE_OPACITY[selected-1][panel-1];
     }
-    private static final int[][] PALETTES={{24,38,56},{53,39,31},{48,34,61},{10,36,26},{15,43,43},{22,32,58},{41,31,53},{54,29,39},{52,38,27},{34,40,46},{17,20,25},{36,122,170},{62,62,62},{54,12,20},{15,32,19}};
+    private static final int[][] PALETTES={{24,38,56},{53,39,31},{48,34,61},{10,36,26},{15,43,43},{22,32,58},{41,31,53},{54,29,39},{52,38,27},{34,40,46},{17,20,25},{36,122,170},{62,62,62},{54,12,20},{15,32,19},{50,51,54}};
+    static{if(tintPalette==0)tintPalette=fromSavedTint(tint,red,green,blue);}
+    /** The tint settings from before the palettes are gone from the list. Who still used them gets the entry that looks most like them. */
+    static int fromSavedTint(int mode,int r,int g,int b){
+        int max=Math.max(r,Math.max(g,b)),min=Math.min(r,Math.min(g,b));
+        if(mode!=2)return mode==1?5:4;
+        if(max-min<8)return 5;
+        int best=5;double nearest=Double.MAX_VALUE;
+        for(int i=0;i<PALETTES.length;i++){
+            int[] c=PALETTES[i];int top=Math.max(c[0],Math.max(c[1],c[2])),low=Math.min(c[0],Math.min(c[1],c[2]));
+            if(top-low<8||i==AERO_PALETTE-3)continue;
+            double dr=(double)r/max-(double)c[0]/top,dg=(double)g/max-(double)c[1]/top,db=(double)b/max-(double)c[2]/top,d=dr*dr+dg*dg+db*db;
+            if(d<nearest){nearest=d;best=i<3?i+1:i+3;}
+        }
+        return best;
+    }
+    /** The list in the settings starts with palette 1. */
+    private static final String[] TINTS={"Cool slate","Warm smoke","Violet dusk","Theme background","Neutral dark","Black Pine","Deep Lagoon","Midnight Fjord","Velvet Orchid",
+        "Black Cherry","Burnished Copper","Storm Glass","Obsidian","Frutiger Aero","Classic","Carmine Red","Deep Forest","Silver Ember"}; // saved numbers, from 1
+    private static final Integer[] TINT_ORDER=java.util.stream.IntStream.rangeClosed(1,TINTS.length).boxed().sorted(java.util.Comparator.comparing(p->TINTS[p-1],String.CASE_INSENSITIVE_ORDER)).toArray(Integer[]::new);
+    /** Alphabetical, while the saved numbers stay as they are. */
+    public static String[] tintNames(){return java.util.Arrays.stream(TINT_ORDER).map(p->TINTS[p-1]).toArray(String[]::new);}
+    public static int tintIndex(int palette){for(int i=0;i<TINT_ORDER.length;i++)if(TINT_ORDER[i]==palette)return i;return 0;}
+    public static int tintChoice(){return tintIndex(Math.max(1,tintPalette));}
+    public static void tintChoice(int n){tintPalette(TINT_ORDER[Math.max(0,Math.min(TINT_ORDER.length-1,n))]);}
     public static int tintPalette(){return tintPalette;}
     public static void tintPalette(int n){int value=n>MAX_PALETTE?5:Math.max(0,n);if(value!=tintPalette){
         boolean before=classicAccent();tintPalette=value;writeInt(TINT_PALETTE,tintPalette);
@@ -461,6 +516,24 @@ public final class GlassState {
         tintChanged();}}
     public static int effectiveTint(){return tintPalette==0?tint:tintPalette==4?0:tintPalette==5?1:2;}
     private static final int OBSIDIAN=10;
+    private static final Path MENU_BLUR=DIR.resolve("dreirox-liquid-glass-menu-blur-exp23.txt"),LIGHT_EFFECTS=DIR.resolve("dreirox-liquid-glass-light-effects-exp23.txt");
+    private static volatile boolean menuBlur=readInt(MENU_BLUR,1,0,1)==1,lightEffects=readInt(LIGHT_EFFECTS,0,0,1)==1;
+    public static boolean menuBlur(){return menuBlur;}
+    public static void menuBlur(boolean n){menuBlur=n;writeInt(MENU_BLUR,n?1:0);}
+    /** For slow computers: no reflections and shaded icons, fewer slices in the "Glass" backdrop, no blur behind menus. */
+    public static boolean lightEffects(){return lightEffects;}
+    public static void lightEffects(boolean n){if(n!=lightEffects){lightEffects=n;writeInt(LIGHT_EFFECTS,n?1:0);Runnable callback=lookChange;if(callback!=null)callback.run();}}
+    private static final Path GLASS_STYLE=DIR.resolve("dreirox-liquid-glass-style-exp19.txt");
+    private static volatile int glassStyle=readInt(GLASS_STYLE,1,0,1);
+    /** 0 = soft, 1 = Liquid Glass. */
+    public static int glassStyle(){return glassStyle;}
+    public static boolean liquid(){return glassStyle==1&&!lightEffects;}
+    public static void glassStyle(int value){int n=value==0?0:1;if(n!=glassStyle){glassStyle=n;writeInt(GLASS_STYLE,n);Runnable callback=lookChange;if(callback!=null)callback.run();}}
+    private static final Path BROWSER_ICONS=DIR.resolve("dreirox-liquid-glass-browser-icons-exp12.txt");
+    private static volatile int browserIcons=readInt(BROWSER_ICONS,1,0,2);
+    /** 0 = Bitwig's own, 1 = match the tint, 2 = color by type. */
+    public static int browserIcons(){return browserIcons;}
+    public static void browserIcons(int value){int n=value<0||value>2?1:value;if(n!=browserIcons){browserIcons=n;writeInt(BROWSER_ICONS,n);Runnable callback=lookChange;if(callback!=null)callback.run();}}
     private static final Path TINT_INTENSITY=DIR.resolve("dreirox-liquid-glass-tint-intensity-rc13.txt");
     private static volatile int tintIntensity=readInt(TINT_INTENSITY,100,0,100);
     private static volatile int[][] shown=shownPalettes(tintIntensity);
@@ -474,7 +547,7 @@ public final class GlassState {
     // Hues that end up next to each other at full brightness get a color of their own: Cool slate, Warm smoke, Violet dusk, Velvet Orchid, Burnished Copper.
     // Carmine Red is the pigment's own red; Deep Forest stays a dark green next to the brighter Black Pine.
     private static int[] fullColor(int i){
-        return switch(i){case 0->new int[]{72,114,150};case 1->new int[]{128,106,94};case 2->new int[]{116,96,176};case 6->new int[]{150,80,166};case 8->new int[]{172,92,48};case CARMINE_PALETTE-3->new int[]{150,8,28};case FOREST_PALETTE-3->new int[]{26,74,38};default->GlassPalette.vividTint(PALETTES[i],1);};
+        return switch(i){case 0->new int[]{72,114,150};case 1->new int[]{128,106,94};case 2->new int[]{116,96,176};case 6->new int[]{150,80,166};case 8->new int[]{172,92,48};case CARMINE_PALETTE-3->new int[]{150,8,28};case FOREST_PALETTE-3->new int[]{26,74,38};case SILVER_PALETTE-3->new int[]{112,114,118};default->GlassPalette.vividTint(PALETTES[i],1);};
     }
     private static int[] blend(int[] a,int[] b,double t){int[] c=new int[3];for(int k=0;k<3;k++)c[k]=(int)Math.round(a[k]+(b[k]-a[k])*t);return c;}
     public static void tintIntensity(double n){if(Double.isFinite(n)){int v=percent(n);if(v!=tintIntensity){shown=shownPalettes(v);tintIntensity=v;writeInt(TINT_INTENSITY,v);tintChanged();}}}
@@ -485,21 +558,23 @@ public final class GlassState {
     public static double effectiveRed(){return paletteChannel(0,red);}
     public static double effectiveGreen(){return paletteChannel(1,green);}
     public static double effectiveBlue(){return paletteChannel(2,blue);}
+    /** Its transport display is light, with black print. Weak tints are too dark for that. */
+    public static boolean litDisplay(){return silver()&&vivid();}
+    /** Meant as a light theme. */
+    public static boolean silver(){return tintPalette==SILVER_PALETTE;}
     public static boolean aero(){return tintPalette==AERO_PALETTE;}
-    /** Close to Bitwig 5: plain grey glass, orange accent, squarer controls. The saved accent and roundness are not touched. */
+    /** Close to Bitwig 5: plain grey glass with Bitwig's own accent colors unless another accent was chosen. */
     public static boolean classic(){return tintPalette==CLASSIC_PALETTE;}
-    static final int CLASSIC_ORANGE=0xFF8A1F,CLASSIC_ROUNDNESS=24,CLASSIC_RADIUS=3;
-    // The dashboard, menus and popups have no Bitwig 5 look to follow and keep the saved roundness.
-    private static final ThreadLocal<Boolean> inDialog=ThreadLocal.withInitial(()->false);
-    public static boolean dialogScope(boolean dialog){boolean before=inDialog.get();inDialog.set(dialog);return before;}
-    public static boolean squarer(){return classic()&&!inDialog.get();}
+    static final int CLASSIC_ORANGE=0xFF8713,SQUARE_ROUNDNESS=24,SQUARE_RADIUS=3;
+    /** "Rounded buttons, fields and sliders" is off: small corners like Bitwig's own, but still glass. */
+    public static boolean squarer(){return !pillControls;}
     private static boolean classicAccent(){return classic()&&(toolbarAccent==0||toolbarAccent==TINT_ACCENT);}
     /** Accent matching the current tint, or -1 when no tint color is in use. */
     public static int tintAccentRgb(){
-        return effectiveTint()!=2?-1:classic()?CLASSIC_ORANGE:aero()?0x5FE0F2:tintPalette==CARMINE_PALETTE?0xFF8791:tintPalette==FOREST_PALETTE?0x93D69B:GlassPalette.tintAccentRgb((int)effectiveRed(),(int)effectiveGreen(),(int)effectiveBlue());
+        return effectiveTint()!=2?-1:classic()?CLASSIC_ORANGE:aero()?0x5FE0F2:tintPalette==CARMINE_PALETTE?0xFF8791:tintPalette==FOREST_PALETTE?0x93D69B:tintPalette==SILVER_PALETTE?0xFF7350:GlassPalette.tintAccentRgb((int)effectiveRed(),(int)effectiveGreen(),(int)effectiveBlue());
     }
     // "Tints Default" resolves to a custom color taken from the tint, or to the theme's own accent without one.
-    public static int accentChoice(){return classicAccent()?3:toolbarAccent!=TINT_ACCENT?toolbarAccent:tintAccentRgb()<0?0:3;}
+    public static int accentChoice(){return classicAccent()?STOCK_ACCENT:toolbarAccent!=TINT_ACCENT?toolbarAccent:tintAccentRgb()<0?0:3;}
     private static int accentChannel(int shift,int custom){int rgb=toolbarAccent==TINT_ACCENT||classicAccent()?tintAccentRgb():-1;return rgb<0?custom:(rgb>>>shift)&255;}
     public static int accentRed(){return accentChannel(16,toolbarRed);}
     public static int accentGreen(){return accentChannel(8,toolbarGreen);}
@@ -629,7 +704,7 @@ public final class GlassState {
         widgetInspector=n;
         refreshInspectorIndicator();
         log("Widget inspector enabled="+n+" epoch="+widgetInspectorEpoch);
-        if(n)widgetInspectorReport("Liqwig Glass Beta 2.0.2 | Widget Inspector\nTime: "+Instant.now()+"\nEpoch: "+widgetInspectorEpoch+"\nCapture enabled; waiting for a pointer event in the project window.\n");
+        if(n)widgetInspectorReport("Liqwig Glass Beta 3 | Widget Inspector\nTime: "+Instant.now()+"\nEpoch: "+widgetInspectorEpoch+"\nCapture enabled; waiting for a pointer event in the project window.\n");
     }
     // A held shortcut can produce action events every 30 ms. Re-arm only
     // after a quiet interval; direct preference changes remain immediate.
@@ -738,7 +813,7 @@ public final class GlassState {
     /** Writes problems only, unless the detailed log is on. The file starts over at 2 MB. */
     public static synchronized void log(String message){
         if(!detailedLog&&!isProblem(message))return;
-        String s="[liqwig-glass Beta 2.0.2] "+Instant.now()+" "+message;
+        String s="[liqwig-glass Beta 3] "+Instant.now()+" "+message;
         System.err.println(s);
         try{
             Files.createDirectories(DIR);

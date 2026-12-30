@@ -51,6 +51,7 @@ public class Beta202Test {
   GlassState.opacityProfile(0);GlassState.surfaces(false);iok off=frame("Grey 5",73,panel);check(show(off).equals("73,73,73@100"),"off = Bitwig's own "+show(off));GlassState.surfaces(true);
  }
  public static void main(String[] a)throws Exception{
+  GlassState.glassStyle(0);
   frames(a.length>0);
   GlassState.toolbarAccent(12);
   StringBuilder rows=new StringBuilder();
@@ -73,7 +74,7 @@ public class Beta202Test {
    GlassState.tintIntensity(100);}
   GlassState.tintPalette(15);check(tint()==0x3E3E3E&&GlassState.classic(),"Classic unchanged");
   GlassState.tintPalette(14);check(tint()==0x247AAA&&GlassState.aero(),"Frutiger Aero unchanged");
-  GlassState.tintPalette(18);check(GlassState.tintPalette()==5,"unknown value is neutral");
+  GlassState.tintPalette(19);check(GlassState.tintPalette()==5,"unknown value is neutral");
   // the saved number survives a restart
   GlassState.tintPalette(17);Path f=null;try(var w=Files.walk(Path.of(System.getenv("LOCALAPPDATA")))){f=w.filter(x->x.getFileName().toString().equals("dreirox-liquid-glass-tint-palette-beta4.txt")).findFirst().orElse(null);}
   check(f!=null&&Files.readString(f).trim().equals("17"),"saved "+f);

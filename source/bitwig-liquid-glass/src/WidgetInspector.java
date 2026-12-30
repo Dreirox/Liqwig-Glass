@@ -20,7 +20,7 @@ final class WidgetInspector {
     static synchronized boolean recordBlockedPin(){
         HitSnapshot h=lastHit;
         if(h==null||!GlassState.widgetInspector()||h.epoch()!=GlassState.widgetInspectorEpoch())return false;
-        return GlassState.materialBlockedReport(h.key(),"Liqwig Glass Beta 2.0.2 | Blocked material pin\nAttempt time: "+Instant.now()+"\nReason: no eligible observed stock fill in the selected path. No new preview applied.\n\n"+h.report());
+        return GlassState.materialBlockedReport(h.key(),"Liqwig Glass Beta 3 | Blocked material pin\nAttempt time: "+Instant.now()+"\nReason: no eligible observed stock fill in the selected path. No new preview applied.\n\n"+h.report());
     }
     private static final long INTERVAL=250_000_000L;
     static final ClassValue<String> painterOwner=new ClassValue<>(){
@@ -177,7 +177,7 @@ final class WidgetInspector {
             details.append("Material preview: ").append(MaterialPreview.status()).append('\n');
             InspectorOverlay.update((aCe)root,epoch,path,recognizedPanel||!chrome.isEmpty(),region,leaf.getClass().getSimpleName(),compactPaint,compactTheme);
             String signature=System.identityHashCode(root)+":"+System.identityHashCode(leaf)+":"+details;
-            String report="Liqwig Glass Beta 2.0.2 | Widget Inspector\nTime: "+Instant.now()+"\nEpoch: "+epoch+"\nCapture mode: live (Bitwig action or preference)"+"\nPointer (window-local): "+Math.round(x)+","+Math.round(y)+"\n\n"+details+
+            String report="Liqwig Glass Beta 3 | Widget Inspector\nTime: "+Instant.now()+"\nEpoch: "+epoch+"\nCapture mode: live (Bitwig action or preference)"+"\nPointer (window-local): "+Math.round(x)+","+Math.round(y)+"\n\n"+details+
                 "\nNotes: geometry hit, not a pixel-compositing trace. Paint observations are last seen in this session and may be stale until repaint. SOURCE means a fill was submitted, not verified onscreen. Custom drawing outside instrumented calls is not captured.\n";
             StringBuilder hitKey=new StringBuilder(region);
             for(int i=path.size()-1;i>=0;i--)hitKey.append(" <- ").append(path.get(i).getClass().getName());

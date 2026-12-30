@@ -1,5 +1,28 @@
 # Changelog
 
+## Beta 3 (0.6.3)
+
+- **New browser icons.** The browser and the pop-up browser have their own set of about 90 icons, drawn for Liqwig Glass. "Browser icons" in the settings offers three looks:
+  - Match the tint (default)
+  - Color by type: instruments, effects, notes and clips each have their own color
+  - Bitwig's own
+- Folders are glass, and collections keep the color you gave them.
+- **New glass style "Lens":** buttons, fields, menus and panels get a lit edge with short reflections, as if they were lenses. "Glass style" switches between it and the soft look.
+- **New backdrop "Glass"** (Windows 11): the live desktop behind the window bends at the edges of the panels, like in thick glass. A dark veil keeps small text readable; a slider sets how dark it is.
+- Each backdrop remembers its own opacity profile, contrast, brightness, color intensity and visual hierarchy.
+- The progress bar in notifications is a slim glass capsule in the accent color. While Bitwig is only waiting, a light glides through it instead of stripes.
+- **Menus** blur what is behind them on Windows 11, and the square shadow behind their round corners is gone.
+- **"Lighter effects for slow computers"** leaves out the expensive parts.
+- New tint palette "Silver Ember": neutral silver glass with a light transport display with black print, black device displays and a red-orange accent. The palettes are sorted by name.
+- New accent color "Bitwig stock": Bitwig's own orange and blue instead of a single color. Classic uses it by default.
+- Classic keeps the shape you chose for the controls. For squarer ones turn off "Rounded buttons, fields and sliders".
+- "Saved tint (legacy)" is gone from the tint palettes. If it was selected, the most similar palette takes its place.
+- With a white accent, "White to accent" meters run from white to grey.
+- "Activate Audio Engine" and the notes in plug-in devices sit on the same glass as other buttons. The CPU meters are see-through, and the selected project follows the colors.
+- "Theme default" and "Tints Default" were almost the same accent. "Tints Default" stays and is now the first entry.
+- The transport display is a sheet of glass on the bar: it keeps the color of the tint and still stands out on strong tints.
+- Fixed: black frames and solid grey fields when "Rounded buttons, fields and sliders" is off or the roundness is 0.
+
 ## Beta 2.0.2 (0.6.0-beta.2.0.2)
 
 - New tint palettes: Carmine Red and Deep Forest, a dark green. Both are at the end of the "Tint palette" list and follow "Tint palette intensity".

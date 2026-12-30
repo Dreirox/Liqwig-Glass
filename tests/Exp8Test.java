@@ -67,10 +67,9 @@ public class Exp8Test {
   check(((List<?>)get(one,dts.class,"MRY")).size()==1,"editor: the same");one=new dts();GlassProbe.damageTimelinePicture(one,widget(dnF.class,widget(Class.forName("aYO"),null,900,400),50,20),new DlD(5L,5L,50L,20L));check(((Map<?,?>)get(one,dts.class,"Hnt")).size()==1,"elsewhere: as before");
   // Classic
   GlassState.tintPalette(2);GlassState.controlRoundness(80);GlassState.buttonRadius(12);double round=GlassProbe.arrangerVolumeRadius(150,30);
-  GlassState.tintPalette(15);
+  GlassState.tintPalette(15);GlassState.pillControls(false);
   check(GlassState.controlRoundness()<=24&&GlassProbe.arrangerVolumeRadius(150,30)<=2&&round==15,"square in the main window");
-  boolean was=GlassState.dialogScope(true);check(GlassState.controlRoundness()==80&&GlassState.buttonRadius()==12,"dashboard keeps the saved roundness");GlassState.dialogScope(was);
-  check(GlassState.controlRoundness()<=24,"and only the dashboard");
+  GlassState.pillControls(true);check(GlassState.controlRoundness()==80&&GlassState.buttonRadius()==12,"round again");
   check(GlassProbe.dialogControlPath("dMY","dVD","aAY","dXc","dnw","aCe")&&!GlassProbe.dialogControlPath("dMY","dVD","aXN","dmP","aCe"),"dashboard is recognized");
   check(GlassProbe.CLASSIC_LANE>GlassState.effectiveRed()/255*1.8,"lanes clearly lighter");
   System.out.println("Experimental 8 checks passed: "+n);

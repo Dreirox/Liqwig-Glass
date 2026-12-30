@@ -3,18 +3,20 @@ from pathlib import Path
 import argparse, hashlib, io, json, struct, zipfile
 
 root=Path(__file__).resolve().parents[1]
-mod=root/'bitwig-liquid-glass'
+mod=root/'source/bitwig-liquid-glass'
 parser=argparse.ArgumentParser()
 parser.add_argument('--existing-native', action='store_true')
 parser.add_argument('--port614',action='store_true')
 args=parser.parse_args()
-if args.port614:mod=root/'port/bitwig-liquid-glass'
+if args.port614:mod=root/'bitwig-liquid-glass'
 version='6.1.4' if args.port614 else '6.1'
 name='existing-native' if args.existing_native else 'windows-x64'
-out=root/'dist'/('liqwig-glass-beta-2.0.2-bitwig-'+version+'-'+name+'.zip')
+number='0.6.3'
+# The Patchbay Launcher only finds <mod-id>-<version>.zip.
+out=root/'dist'/(mod.name+'-'+number+('' if args.port614 and not args.existing_native else '-bitwig-'+version+'-'+name)+'.zip')
 out.parent.mkdir(exist_ok=True)
 manifest=json.loads((mod/'mod.json').read_text(encoding='utf-8'))
-assert manifest['mod']['id']==mod.name and manifest['mod']['version']==('0.6.0-beta.2.0.2.614' if args.port614 else '0.6.0-beta.2.0.2')
+assert manifest['mod']['id']==mod.name and manifest['mod']['version']==number
 assert manifest['built_against']['bitwig_version']==version
 parts={k:(mod/k).read_bytes() for k in ('README.md','helper.jar','actions.properties','preferences.properties','theme/liquid-glass-theme.bte')}
 parts['LICENSE']=(root/'LICENSE').read_bytes()
@@ -35,6 +37,8 @@ if not args.existing_native:
     parts[key]=dll
     manifest['resources']['windows-backdrop']={'kind':'file','path':key,'media_type':'application/octet-stream'}
 parts['mod.json']=(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n').encode()
+if args.port614 and not args.existing_native:
+    (mod/'mod.json').write_bytes(parts['mod.json']) # the copy in the repository has to match the one in the ZIP
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
     for k,data in sorted(parts.items()):
         z.writestr(mod.name+'/'+k,data)

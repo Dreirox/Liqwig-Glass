@@ -2,7 +2,7 @@
 import re,json,zipfile,sys,tempfile,subprocess,shutil,gzip,os
 from pathlib import Path
 src=Path(__file__).resolve().parents[1]
-mod=src/'bitwig-liquid-glass'
+mod=src/'source/bitwig-liquid-glass'
 dest=Path(sys.argv[2]).resolve()
 if dest.exists():raise SystemExit('Choose a new port output directory')
 sdk=zipfile.ZipFile(sys.argv[1])
@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as td:
   b=h['bridge']
   b['descriptor']=re.sub(r'L([^;]+);',lambda m:'L'+reverse.get(m[1],m[1])+';',b['descriptor'])
  data['built_against']['bitwig_version']='6.1.4'
- data['mod']['version']='0.6.0-beta.2.0.2.614'
+ data['mod']['version']='0.6.3'
  # Keep path comparisons in 6.1 vocabulary, including string switches and compound paths.
  # Only include aliases needed by the mod. Translate the two reflected gradient fields explicitly.
  stage=tmp/'src';shutil.copytree(mod/'src',stage)

@@ -2,11 +2,11 @@
   "manifest_version": 2,
   "mod": {
     "id": "bitwig-liquid-glass",
-    "name": "Liqwig Glass",
+    "name": "Interface: Liqwig Glass",
     "area": "Appearance",
-    "version": "0.6.0-beta.2.0.2.614",
+    "version": "0.6.3",
     "author": "dreirox",
-    "description": "Translucent panels, rounded controls and Windows backdrops for Bitwig Studio. Includes the native bridge.",
+    "description": "Windows only. Turns the interface into glass: see-through panels, a live blurred backdrop (Acrylic, Hyperglass, Mica or Glass), tint palettes, accent colors, rounded controls and its own browser icons.",
     "tags": [
       "Appearance",
       "Windows",
@@ -15,7 +15,7 @@
     "documentation": "readme"
   },
   "built_against": {
-    "bitwig_version": "6.1.4",
+    "bitwig_version": "6.1",
     "platform": "windows",
     "architecture": "x64"
   },
@@ -26,813 +26,813 @@
   "targets": {
     "startup": {
       "kind": "method",
-      "owner": "eeY",
-      "name": "cfM",
-      "descriptor": "(Ljava/lang/String;Lefd;Liok;FFF)V"
+      "owner": "eeC",
+      "name": "v33",
+      "descriptor": "(Ljava/lang/String;LeeG;LIeo;FFF)V"
     },
     "background": {
       "kind": "method",
-      "owner": "dve",
+      "owner": "duh",
       "name": "a_",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "resolve-color": {
       "kind": "method",
-      "owner": "eeY",
-      "name": "cfM",
-      "descriptor": "(Ldve;)Liok;"
+      "owner": "eeC",
+      "name": "v33",
+      "descriptor": "(Lduh;)LIeo;"
     },
     "background-fill": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.SYo",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/base/geom/DlD;Liok;)V"
+      "owner": "com.bitwig.graphics.rxJ",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/base/geom/ERB;LIeo;)V"
     },
     "background-child-fill": {
       "kind": "method",
-      "owner": "dve",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;Liok;Ldve;Lcom/bitwig/base/geom/DlD;)V"
+      "owner": "duh",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;LIeo;Lduh;Lcom/bitwig/base/geom/ERB;)V"
     },
     "arranger-lane-base": {
       "kind": "method",
-      "owner": "com.bitwig.flt.widget.core.timeline.yrc",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;DDLcom/bitwig/base/geom/DlD;)V"
+      "owner": "com.bitwig.flt.widget.core.timeline.lwq",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;DDLcom/bitwig/base/geom/ERB;)V"
     },
     "arranger-lane-rectangle": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.SYo",
-      "name": "cfM",
-      "descriptor": "(DDDDLiok;)V"
+      "owner": "com.bitwig.graphics.rxJ",
+      "name": "v33",
+      "descriptor": "(DDDDLIeo;)V"
     },
     "child-render": {
       "kind": "method",
-      "owner": "dve",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;Ldve;Lcom/bitwig/base/geom/DlD;)V"
+      "owner": "duh",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;Lduh;Lcom/bitwig/base/geom/ERB;)V"
     },
     "child-paint-opacity": {
       "kind": "method",
-      "owner": "dve",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;D)V"
+      "owner": "duh",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;D)V"
     },
     "timeline-cache-paint": {
       "kind": "method",
-      "owner": "doR",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;D)V"
+      "owner": "dnV",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;D)V"
     },
     "cache-preference-get": {
       "kind": "method",
-      "owner": "AQw",
+      "owner": "ab",
       "name": "getBoolValue",
       "descriptor": "()Z"
     },
     "widget-paint": {
       "kind": "method",
-      "owner": "dve",
-      "name": "Hnt",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "duh",
+      "name": "YLV",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "large-meter-paint": {
       "kind": "method",
-      "owner": "aEJ",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "aEz",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "large-meter-background-lookup": {
       "kind": "method",
-      "owner": "aEN",
-      "name": "cfM",
-      "descriptor": "(LaEJ;ZZ)Liok;"
+      "owner": "aED",
+      "name": "v33",
+      "descriptor": "(LaEz;ZZ)LIeo;"
     },
     "inspector-section-factory": {
       "kind": "method",
-      "owner": "aLZ",
-      "name": "MRY",
-      "descriptor": "(Ldve;)LdnF;"
+      "owner": "aLF",
+      "name": "TUp",
+      "descriptor": "(Lduh;)LdmM;"
     },
     "inspector-section-wrapper": {
       "kind": "method",
-      "owner": "dnF",
-      "name": "Hnt",
-      "descriptor": "(Ldve;I)LdnF;"
+      "owner": "dmM",
+      "name": "YLV",
+      "descriptor": "(Lduh;I)LdmM;"
     },
     "mixer-scene-base": {
       "kind": "method",
-      "owner": "bdO",
+      "owner": "bdD",
       "name": "a_",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "mixer-group-scene-base": {
       "kind": "method",
-      "owner": "bdH",
+      "owner": "bdu",
       "name": "a_",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "mixer-scene-fill": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.SYo",
-      "name": "wGc",
+      "owner": "com.bitwig.graphics.rxJ",
+      "name": "FSQ",
       "descriptor": "()V"
     },
     "mixer-project-stop-paint": {
       "kind": "method",
-      "owner": "bcl",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "bbT",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "mixer-project-stop-background": {
       "kind": "method",
-      "owner": "bcl",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;ZLfM;)V"
+      "owner": "bbT",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;ZLfj;)V"
     },
     "mixer-track-stop-paint": {
       "kind": "method",
-      "owner": "bch",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "bbP",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "mixer-track-stop-background": {
       "kind": "method",
-      "owner": "bch",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;ZLfM;)V"
+      "owner": "bbP",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;ZLfj;)V"
     },
     "widget-inspector-pointer": {
       "kind": "method",
-      "owner": "dpl",
-      "name": "cfM",
-      "descriptor": "(LduG;DDDDDDJLeoV;ZLepa;ZZDI)V"
+      "owner": "dor",
+      "name": "v33",
+      "descriptor": "(LdtF;DDDDDDJLeoj;ZLeoo;ZZDI)V"
     },
     "widget-inspector-overlay": {
       "kind": "method",
-      "owner": "aCp",
-      "name": "MRY",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "aCe",
+      "name": "TUp",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "device-face-paint": {
       "kind": "method",
-      "owner": "aOl",
+      "owner": "aNT",
       "name": "a_",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "device-number-paint": {
       "kind": "method",
-      "owner": "dNN",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "dMY",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "device-number-shape": {
       "kind": "method",
-      "owner": "dyL",
-      "name": "MRY",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;DDDDLjava/util/EnumSet;)V"
+      "owner": "dxQ",
+      "name": "TUp",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDDLjava/util/EnumSet;)V"
     },
     "plain-shape": {
       "kind": "method",
-      "owner": "dyL",
-      "name": "MRY",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;DDDD)V"
+      "owner": "dxQ",
+      "name": "TUp",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDD)V"
     },
     "time-field": {
       "kind": "method",
-      "owner": "dND",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "dMN",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "detail-frame": {
       "kind": "method",
-      "owner": "dnF",
+      "owner": "dmM",
       "name": "a_",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "frame-finish": {
       "kind": "method",
-      "owner": "dnF",
-      "name": "hUR",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "dmM",
+      "name": "FHv",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "outside": {
       "kind": "method",
-      "owner": "dyL",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;Ldve;DDDDLjava/util/EnumSet;)V"
+      "owner": "dxQ",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;Lduh;DDDDLjava/util/EnumSet;)V"
     },
     "outline": {
       "kind": "method",
-      "owner": "dyL",
-      "name": "MRY",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;Ldve;DDDDLjava/util/EnumSet;)V"
+      "owner": "dxQ",
+      "name": "TUp",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;Lduh;DDDDLjava/util/EnumSet;)V"
     },
     "style-button": {
       "kind": "method",
-      "owner": "eeM",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;Ldve;DDDDLjava/util/EnumSet;)V"
+      "owner": "eep",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;Lduh;DDDDLjava/util/EnumSet;)V"
     },
     "button-gradient": {
       "kind": "method",
-      "owner": "eeM",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;Ldve;DDDDLjava/util/EnumSet;Liok;)V"
+      "owner": "eep",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;Lduh;DDDDLjava/util/EnumSet;LIeo;)V"
     },
     "led": {
       "kind": "method",
-      "owner": "dHW",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "dHc",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "led-shape": {
       "kind": "method",
-      "owner": "dHX",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;LdHW;)V"
+      "owner": "dHd",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;LdHc;)V"
     },
     "inspector-viewport-finish": {
       "kind": "method",
-      "owner": "dTA",
-      "name": "MRY",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "dTa",
+      "name": "TUp",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "control-foreground": {
       "kind": "method",
-      "owner": "dve",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "duh",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "control-gfx-path": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.SYo",
-      "name": "cfM",
+      "owner": "com.bitwig.graphics.rxJ",
+      "name": "v33",
       "descriptor": "(DDDDDLjava/util/EnumSet;)V"
     },
     "control-gfx-fill": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.SYo",
-      "name": "MRY",
+      "owner": "com.bitwig.graphics.rxJ",
+      "name": "TUp",
       "descriptor": "(DDDDDLjava/util/EnumSet;)V"
     },
     "control-gfx-cutout": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.SYo",
-      "name": "Hnt",
+      "owner": "com.bitwig.graphics.rxJ",
+      "name": "YLV",
       "descriptor": "(DDDDDLjava/util/EnumSet;)V"
     },
     "control-gfx-gradient": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.SYo",
-      "name": "cfM",
-      "descriptor": "(DDDDDLiok;Liok;Ljava/util/EnumSet;)V"
+      "owner": "com.bitwig.graphics.rxJ",
+      "name": "v33",
+      "descriptor": "(DDDDDLIeo;LIeo;Ljava/util/EnumSet;)V"
     },
     "control-gfx-line": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.SYo",
-      "name": "cfM",
+      "owner": "com.bitwig.graphics.rxJ",
+      "name": "v33",
       "descriptor": "(DDDDDLjava/util/EnumSet;D)V"
     },
     "control-gfx-square": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.SYo",
-      "name": "MRY",
+      "owner": "com.bitwig.graphics.rxJ",
+      "name": "TUp",
       "descriptor": "(DDDD)V"
     },
     "control-frame-dxP-v33-plain": {
       "kind": "method",
-      "owner": "dyK",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;DDDDLjava/util/EnumSet;)V"
+      "owner": "dxP",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDDLjava/util/EnumSet;)V"
     },
     "control-frame-dxP-TUp-plain": {
       "kind": "method",
-      "owner": "dyK",
-      "name": "MRY",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;DDDDLjava/util/EnumSet;)V"
+      "owner": "dxP",
+      "name": "TUp",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDDLjava/util/EnumSet;)V"
     },
     "control-frame-dxP-v33-widget": {
       "kind": "method",
-      "owner": "dyK",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;Ldve;DDDDLjava/util/EnumSet;)V"
+      "owner": "dxP",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;Lduh;DDDDLjava/util/EnumSet;)V"
     },
     "control-frame-dxV-TUp-widget": {
       "kind": "method",
-      "owner": "dyO",
-      "name": "MRY",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;Ldve;DDDDLjava/util/EnumSet;)V"
+      "owner": "dxV",
+      "name": "TUp",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;Lduh;DDDDLjava/util/EnumSet;)V"
     },
     "control-frame-dxV-TUp-plain": {
       "kind": "method",
-      "owner": "dyO",
-      "name": "MRY",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;DDDDLjava/util/EnumSet;)V"
+      "owner": "dxV",
+      "name": "TUp",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDDLjava/util/EnumSet;)V"
     },
     "control-frame-dxX-TUp-widget": {
       "kind": "method",
-      "owner": "dyQ",
-      "name": "MRY",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;Ldve;DDDDLjava/util/EnumSet;)V"
+      "owner": "dxX",
+      "name": "TUp",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;Lduh;DDDDLjava/util/EnumSet;)V"
     },
     "control-frame-dxZ-TUp-widget": {
       "kind": "method",
-      "owner": "dyS",
-      "name": "MRY",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;Ldve;DDDDLjava/util/EnumSet;)V"
+      "owner": "dxZ",
+      "name": "TUp",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;Lduh;DDDDLjava/util/EnumSet;)V"
     },
     "control-frame-dxU-TUp-widget": {
       "kind": "method",
-      "owner": "dyN",
-      "name": "MRY",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;Ldve;DDDDLjava/util/EnumSet;)V"
+      "owner": "dxU",
+      "name": "TUp",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;Lduh;DDDDLjava/util/EnumSet;)V"
     },
     "control-frame-dxU-v33-plain": {
       "kind": "method",
-      "owner": "dyN",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;DDDDLjava/util/EnumSet;)V"
+      "owner": "dxU",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDDLjava/util/EnumSet;)V"
     },
     "control-frame-dxU-TUp-plain": {
       "kind": "method",
-      "owner": "dyN",
-      "name": "MRY",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;DDDDLjava/util/EnumSet;)V"
+      "owner": "dxU",
+      "name": "TUp",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDDLjava/util/EnumSet;)V"
     },
     "dropdown-explicit-face": {
       "kind": "method",
-      "owner": "dBX",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "dBc",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "mini-grid-stroke": {
       "kind": "method",
-      "owner": "com.bitwig.flt.widget.core.device.zbI",
-      "name": "TMF",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "com.bitwig.flt.widget.core.device.Zwl",
+      "name": "tGW",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "expanded-grid-stroke": {
       "kind": "method",
-      "owner": "com.bitwig.flt.widget.core.device.z2y",
-      "name": "IwV",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "com.bitwig.flt.widget.core.device.bf",
+      "name": "EwU",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "pan-slider-foreground": {
       "kind": "method",
-      "owner": "dNg",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "dMn",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "pan-slider-outline": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.SYo",
-      "name": "hbP",
+      "owner": "com.bitwig.graphics.rxJ",
+      "name": "YEn",
       "descriptor": "()V"
     },
     "adaptive-fader-layout": {
       "kind": "method",
-      "owner": "aqy",
-      "name": "iK_",
+      "owner": "aqm",
+      "name": "iJ_",
       "descriptor": "()V"
     },
     "adaptive-fader-scale": {
       "kind": "method",
-      "owner": "aqy",
-      "name": "eLY",
+      "owner": "aqm",
+      "name": "cSc",
       "descriptor": "(J)J"
     },
     "track-slider-fill-rect": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.SYo",
-      "name": "MRY",
+      "owner": "com.bitwig.graphics.rxJ",
+      "name": "TUp",
       "descriptor": "(DDDD)V"
     },
     "device-gradient-brush": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.SYo",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/Ln2;)V"
+      "owner": "com.bitwig.graphics.rxJ",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/dhk;)V"
     },
     "editor-piano-key-fill": {
       "kind": "method",
-      "owner": "com.bitwig.flt.widget.core.timeline.uJ2",
-      "name": "hUR",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "com.bitwig.flt.widget.core.timeline.Ntj",
+      "name": "FHv",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "editor-piano-key-brush": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.SYo",
-      "name": "Hnt",
-      "descriptor": "(Liok;)V"
+      "owner": "com.bitwig.graphics.rxJ",
+      "name": "YLV",
+      "descriptor": "(LIeo;)V"
     },
     "sampler-main-canvas": {
       "kind": "method",
-      "owner": "atN",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "atB",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "sampler-base-canvas": {
       "kind": "method",
-      "owner": "atN",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;Lcom/bitwig/base/geom/DlD;Liok;)V"
+      "owner": "atB",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;Lcom/bitwig/base/geom/ERB;LIeo;)V"
     },
     "sampler-path-fill": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.SYo",
-      "name": "wGc",
+      "owner": "com.bitwig.graphics.rxJ",
+      "name": "FSQ",
       "descriptor": "()V"
     },
     "chain-counter-slot": {
       "kind": "method",
-      "owner": "aoZ",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;JJJJI)V"
+      "owner": "aoQ",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;JJJJI)V"
     },
     "chain-counter-frame": {
       "kind": "method",
-      "owner": "aoZ",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;JJJ)V"
+      "owner": "aoQ",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;JJJ)V"
     },
     "chain-counter-color": {
       "kind": "method",
-      "owner": "aoZ",
-      "name": "uWE",
-      "descriptor": "()Liok;"
+      "owner": "aoQ",
+      "name": "iE",
+      "descriptor": "()LIeo;"
     },
     "panel-edge-shade": {
       "kind": "method",
-      "owner": "dTA",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;Lcom/bitwig/base/geom/Jkg;I)V"
+      "owner": "dTa",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;Lcom/bitwig/base/geom/TwT;I)V"
     },
     "narrow-divider": {
       "kind": "method",
-      "owner": "dWb",
-      "name": "hUR",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "dVD",
+      "name": "FHv",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "theme-absolute-color-factory": {
       "kind": "method",
-      "owner": "eeY",
-      "name": "cfM",
-      "descriptor": "(Ljava/lang/String;Liok;)LeeY;"
+      "owner": "eeC",
+      "name": "v33",
+      "descriptor": "(Ljava/lang/String;LIeo;)LeeC;"
     },
     "theme-base-resolve": {
       "kind": "method",
-      "owner": "eeY",
-      "name": "cfM",
-      "descriptor": "(Liok;)Liok;"
+      "owner": "eeC",
+      "name": "v33",
+      "descriptor": "(LIeo;)LIeo;"
     },
     "theme-add-gradient": {
       "kind": "method",
-      "owner": "iok",
-      "name": "hUR",
-      "descriptor": "(FFF)Liok;"
+      "owner": "Ieo",
+      "name": "FHv",
+      "descriptor": "(FFF)LIeo;"
     },
     "theme-scale-gradient": {
       "kind": "method",
-      "owner": "iok",
-      "name": "TMF",
-      "descriptor": "(FFF)Liok;"
+      "owner": "Ieo",
+      "name": "tGW",
+      "descriptor": "(FFF)LIeo;"
     },
     "sampler-wave-paint": {
       "kind": "method",
-      "owner": "atN",
-      "name": "Hnt",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;Lcom/bitwig/base/geom/DlD;)V"
+      "owner": "atB",
+      "name": "YLV",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;Lcom/bitwig/base/geom/ERB;)V"
     },
     "sampler-wave-submit": {
       "kind": "method",
-      "owner": "brj",
-      "name": "cfM",
-      "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;IIIIJLcom/bitwig/flt/document/core/iface/vna;[IDZ)V"
+      "owner": "bre",
+      "name": "v33",
+      "descriptor": "(Lduh;Lcom/bitwig/graphics/rxJ;IIIIJLcom/bitwig/flt/document/core/iface/GgB;[IDZ)V"
     },
     "sampler-loop-shade": {
       "kind": "method",
-      "owner": "aug",
-      "name": "LzO",
-      "descriptor": "()Liok;"
+      "owner": "atV",
+      "name": "qry",
+      "descriptor": "()LIeo;"
     },
     "sampler-slice-marker": {
       "kind": "method",
-      "owner": "auq",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;Lcom/bitwig/base/geom/DlD;JDLiok;IILci;IZLssI;LxLb;Liok;)V"
+      "owner": "auf",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;Lcom/bitwig/base/geom/ERB;JDLIeo;IILbY;IZLEIs;LPer;LIeo;)V"
     },
     "audition-grid-color": {
       "kind": "method",
-      "owner": "bpJ",
-      "name": "MRY",
-      "descriptor": "(LeK;LqBv;)Liok;"
+      "owner": "bpA",
+      "name": "TUp",
+      "descriptor": "(Lek;LeEu;)LIeo;"
     },
     "editor-splitter-paint": {
       "kind": "method",
-      "owner": "dVz",
-      "name": "MRY",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "dVa",
+      "name": "TUp",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "hover-icon-paint": {
       "kind": "method",
-      "owner": "dqT",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "dpV",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "hover-icon-stroke": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.SYo",
-      "name": "MRY",
-      "descriptor": "(Liok;)V"
+      "owner": "com.bitwig.graphics.rxJ",
+      "name": "TUp",
+      "descriptor": "(LIeo;)V"
     },
     "launcher-divider-draw": {
       "kind": "method",
-      "owner": "dWb",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;Liok;)V"
+      "owner": "dVD",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;LIeo;)V"
     },
     "settings-page": {
       "kind": "method",
-      "owner": "cHq",
-      "name": "cfM",
-      "descriptor": "(Ljava/lang/String;Ldve;LAQw;)V"
+      "owner": "cGK",
+      "name": "v33",
+      "descriptor": "(Ljava/lang/String;Lduh;Lab;)V"
     },
     "settings-wrap": {
       "kind": "method",
-      "owner": "dnF",
-      "name": "cfM",
-      "descriptor": "(Ldve;IIII)LdnF;"
+      "owner": "dmM",
+      "name": "v33",
+      "descriptor": "(Lduh;IIII)LdmM;"
     },
     "settings-row": {
       "kind": "method",
-      "owner": "dXO",
-      "name": "cfM",
-      "descriptor": "(Ldve;Ldve;)LdXI;"
+      "owner": "dXo",
+      "name": "v33",
+      "descriptor": "(Lduh;Lduh;)LdXi;"
     },
     "native-loaded": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.xWe",
-      "name": "cfM",
+      "owner": "com.bitwig.graphics.j1x",
+      "name": "v33",
       "descriptor": "()V"
     },
     "skia-init": {
       "kind": "method",
       "owner": "com.bitwig.graphics.skia.SkiaLibrary",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/render_commands/SYo;)V"
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/render_commands/XxJ;)V"
     },
     "window-create": {
       "kind": "method",
       "owner": "com.bitwig.win32_windowing_system.Win32TitledWindowHandle",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/render_commands/SYo;)J"
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/render_commands/XxJ;)J"
     },
     "meter-signal-colors": {
       "kind": "method",
-      "owner": "aEN",
-      "name": "cfM",
-      "descriptor": "(LaEJ;Lcom/bitwig/graphics/bev;DZZ)V"
+      "owner": "aED",
+      "name": "v33",
+      "descriptor": "(LaEz;Lcom/bitwig/graphics/Zj3;DZZ)V"
     },
     "piano-row-paint": {
       "kind": "method",
-      "owner": "bqK",
-      "name": "cfM",
-      "descriptor": "(LGE;DDZZLiok;)V"
+      "owner": "bqE",
+      "name": "v33",
+      "descriptor": "(LtxO;DDZZLIeo;)V"
     },
     "piano-row-background": {
       "kind": "method",
-      "owner": "dve",
-      "name": "YxM",
-      "descriptor": "()Liok;"
+      "owner": "duh",
+      "name": "Tlk",
+      "descriptor": "()LIeo;"
     },
     "renderer-write-color": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.render_commands.Jkg",
-      "name": "cfM",
-      "descriptor": "(Liok;)V"
+      "owner": "com.bitwig.graphics.render_commands.TwT",
+      "name": "v33",
+      "descriptor": "(LIeo;)V"
     },
     "widget-contents": {
       "kind": "method",
-      "owner": "dve",
+      "owner": "duh",
       "name": "b_",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "renderer-pack-color": {
       "kind": "method",
-      "owner": "iok",
-      "name": "qoU",
+      "owner": "Ieo",
+      "name": "AxB",
       "descriptor": "()I"
     },
     "rule-line-paint": {
       "kind": "method",
-      "owner": "dWh",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "dVJ",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "seed-field-paint": {
       "kind": "method",
-      "owner": "aHW",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "aHJ",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "mini-grid-tiles": {
       "kind": "method",
-      "owner": "com.bitwig.flt.widget.core.device.zbI",
-      "name": "hUR",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "com.bitwig.flt.widget.core.device.Zwl",
+      "name": "FHv",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "number-text-color": {
       "kind": "method",
-      "owner": "dNN",
-      "name": "EUG",
-      "descriptor": "()Liok;"
+      "owner": "dMY",
+      "name": "bTk",
+      "descriptor": "()LIeo;"
     },
     "switched-off-filter": {
       "kind": "method",
-      "owner": "aQl",
-      "name": "MRY",
-      "descriptor": "(Ldve;)LcNP;"
+      "owner": "aPV",
+      "name": "TUp",
+      "descriptor": "(Lduh;)LcNp;"
     },
     "disabled-paint": {
       "kind": "method",
-      "owner": "dve",
+      "owner": "duh",
       "name": "c_",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "disabled-contents": {
       "kind": "method",
-      "owner": "dve",
-      "name": "Hnt",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "duh",
+      "name": "YLV",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "disabled-display-paint": {
       "kind": "method",
-      "owner": "aOY",
+      "owner": "aOH",
       "name": "c_",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "disabled-display-contents": {
       "kind": "method",
-      "owner": "aOY",
-      "name": "Hnt",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "aOH",
+      "name": "YLV",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "drum-pad-frame": {
       "kind": "method",
-      "owner": "aWz",
-      "name": "MRY",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "aWf",
+      "name": "TUp",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "drum-pad-map": {
       "kind": "method",
-      "owner": "aWF",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;IZ)V"
+      "owner": "aWl",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;IZ)V"
     },
     "compressor-curve": {
       "kind": "method",
-      "owner": "auR",
-      "name": "Hnt",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "auG",
+      "name": "YLV",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "moving-display": {
       "kind": "method",
-      "owner": "atn",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "atb",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "digit-text": {
       "kind": "method",
-      "owner": "dND",
-      "name": "cfM",
-      "descriptor": "(Ljava/lang/String;Lcom/bitwig/graphics/SYo;Lcom/bitwig/base/geom/FloatRectangle;)V"
+      "owner": "dMN",
+      "name": "v33",
+      "descriptor": "(Ljava/lang/String;Lcom/bitwig/graphics/rxJ;Lcom/bitwig/base/geom/FloatRectangle;)V"
     },
     "panel-display": {
       "kind": "method",
-      "owner": "aSN",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "aSt",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "filter-group-factory": {
       "kind": "method",
-      "owner": "doa",
-      "name": "cfM",
-      "descriptor": "(Ldve;LcNP;)Ldoa;"
+      "owner": "dng",
+      "name": "v33",
+      "descriptor": "(Lduh;LcNp;)Ldng;"
     },
     "track-off-group": {
       "kind": "method",
-      "owner": "buO",
-      "name": "cfM",
-      "descriptor": "(Ldve;Lcom/bitwig/flt/document/core/iface/RYd;)Ldve;"
+      "owner": "buG",
+      "name": "v33",
+      "descriptor": "(Lduh;Lcom/bitwig/flt/document/core/iface/jLF;)Lduh;"
     },
     "track-off-group-tinted": {
       "kind": "method",
-      "owner": "buO",
-      "name": "MRY",
-      "descriptor": "(Ldve;Lcom/bitwig/flt/document/core/iface/RYd;)Ldve;"
+      "owner": "buG",
+      "name": "TUp",
+      "descriptor": "(Lduh;Lcom/bitwig/flt/document/core/iface/jLF;)Lduh;"
     },
     "empty-scene-paint": {
       "kind": "method",
-      "owner": "bds",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "bdg",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "hatched-rectangle": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.SYo",
-      "name": "cfM",
-      "descriptor": "(JJIILiok;Liok;JI)V"
+      "owner": "com.bitwig.graphics.rxJ",
+      "name": "v33",
+      "descriptor": "(JJIILIeo;LIeo;JI)V"
     },
     "spectrum-curve": {
       "kind": "method",
-      "owner": "aTs",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;[F[Liok;)V"
+      "owner": "aSZ",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;[F[LIeo;)V"
     },
     "number-value-bar": {
       "kind": "method",
-      "owner": "dNN",
-      "name": "TMF",
-      "descriptor": "(Lcom/bitwig/graphics/SYo;)V"
+      "owner": "dMY",
+      "name": "tGW",
+      "descriptor": "(Lcom/bitwig/graphics/rxJ;)V"
     },
     "device-meter-colors": {
       "kind": "method",
-      "owner": "aTx",
-      "name": "cfM",
-      "descriptor": "(LaEJ;Lcom/bitwig/graphics/bev;DZZ)V"
+      "owner": "aTe",
+      "name": "v33",
+      "descriptor": "(LaEz;Lcom/bitwig/graphics/Zj3;DZZ)V"
     },
     "stock-meter-colors": {
       "kind": "method",
-      "owner": "aEJ",
-      "name": "cfM",
-      "descriptor": "(LaEJ;Lcom/bitwig/graphics/bev;ZZ)V"
+      "owner": "aEz",
+      "name": "v33",
+      "descriptor": "(LaEz;Lcom/bitwig/graphics/Zj3;ZZ)V"
     },
     "timeline-build": {
       "kind": "method",
-      "owner": "com.bitwig.flt.widget.core.timeline.j2e",
-      "name": "cfM",
-      "descriptor": "(Ldve;Lcom/bitwig/flt/widget/core/timeline/izA;Lopq;LQSF;ZZLpog;)V"
+      "owner": "com.bitwig.flt.widget.core.timeline.QmE",
+      "name": "v33",
+      "descriptor": "(Lduh;Lcom/bitwig/flt/widget/core/timeline/Eix;Lst;Lmfy;ZZLmrR;)V"
     },
     "timeline-picture-factory": {
       "kind": "method",
-      "owner": "doR",
-      "name": "cfM",
-      "descriptor": "(Ldve;Z)LdoR;"
+      "owner": "dnV",
+      "name": "v33",
+      "descriptor": "(Lduh;Z)LdnV;"
     },
     "damage-clear": {
       "kind": "method",
-      "owner": "dts",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/pYi;)V"
+      "owner": "dss",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/bf;)V"
     },
     "graphics-set-rgba": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.SYo",
-      "name": "cfM",
+      "owner": "com.bitwig.graphics.rxJ",
+      "name": "v33",
       "descriptor": "(DDDD)V"
     },
     "graphics-blend": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.SYo",
-      "name": "cfM",
-      "descriptor": "(Lcom/bitwig/graphics/IOJ;)V"
+      "owner": "com.bitwig.graphics.rxJ",
+      "name": "v33",
+      "descriptor": "(Lcom/bitwig/graphics/KGE;)V"
     },
     "timeline-child-damage": {
       "kind": "method",
-      "owner": "doR",
-      "name": "cfM",
-      "descriptor": "(Ldve;Lcom/bitwig/base/geom/DlD;)V"
+      "owner": "dnV",
+      "name": "v33",
+      "descriptor": "(Lduh;Lcom/bitwig/base/geom/ERB;)V"
     },
     "damage-add-child": {
       "kind": "method",
-      "owner": "dts",
-      "name": "cfM",
-      "descriptor": "(Ldve;Lcom/bitwig/base/geom/DlD;)V"
+      "owner": "dss",
+      "name": "v33",
+      "descriptor": "(Lduh;Lcom/bitwig/base/geom/ERB;)V"
     },
     "timeline-picture-update": {
       "kind": "method",
-      "owner": "doR",
-      "name": "EUG",
+      "owner": "dnV",
+      "name": "bTk",
       "descriptor": "()V"
     },
     "picture-shift": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.qc1",
-      "name": "cfM",
+      "owner": "com.bitwig.graphics.oJn",
+      "name": "v33",
       "descriptor": "(IIII)V"
     },
     "editor-timeline-build": {
       "kind": "method",
-      "owner": "aMh",
-      "name": "MRY",
-      "descriptor": "(LPUL;LbiQ;LaZv;)V"
+      "owner": "aLO",
+      "name": "TUp",
+      "descriptor": "(Lvoy;LbiD;LaZa;)V"
     },
     "offset-exact-color": {
       "kind": "method",
-      "owner": "com.bitwig.graphics.eD",
-      "name": "MRY",
-      "descriptor": "(Liok;)V"
+      "owner": "com.bitwig.graphics.BkN",
+      "name": "TUp",
+      "descriptor": "(LIeo;)V"
     }
   },
   "hooks": [
@@ -857,7 +857,7 @@
       },
       "bridge": {
         "method": "background",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -872,7 +872,7 @@
       },
       "bridge": {
         "method": "paintBackground",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;Lcom/bitwig/base/geom/DlD;Liok;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;Lcom/bitwig/base/geom/ERB;LIeo;)V",
         "args": []
       }
     },
@@ -887,7 +887,7 @@
       },
       "bridge": {
         "method": "paintBackground",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;Lcom/bitwig/base/geom/DlD;Liok;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;Lcom/bitwig/base/geom/ERB;LIeo;)V",
         "args": []
       }
     },
@@ -897,7 +897,7 @@
       "transform": "INSERT_AT_ENTRY",
       "bridge": {
         "method": "enterLane",
-        "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lduh;Lcom/bitwig/graphics/rxJ;)V",
         "args": [
           "this",
           "arg1"
@@ -915,7 +915,7 @@
       },
       "bridge": {
         "method": "paintLaneBase",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;DDDDLiok;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDDLIeo;)V",
         "args": []
       }
     },
@@ -940,7 +940,7 @@
       },
       "bridge": {
         "method": "paintObservedChild",
-        "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;D)V",
+        "descriptor": "(Lduh;Lcom/bitwig/graphics/rxJ;D)V",
         "args": []
       }
     },
@@ -955,7 +955,7 @@
       },
       "bridge": {
         "method": "useTimelineCache",
-        "descriptor": "(LAQw;)Z",
+        "descriptor": "(Lab;)Z",
         "args": []
       }
     },
@@ -970,7 +970,7 @@
       },
       "bridge": {
         "method": "paintWidgetBacking",
-        "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lduh;Lcom/bitwig/graphics/rxJ;)V",
         "args": []
       }
     },
@@ -980,7 +980,7 @@
       "transform": "INSERT_AT_ENTRY",
       "bridge": {
         "method": "enterLargeMeter",
-        "descriptor": "(LaEJ;Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(LaEz;Lcom/bitwig/graphics/rxJ;)V",
         "args": [
           "this",
           "arg1"
@@ -998,7 +998,7 @@
       },
       "bridge": {
         "method": "replaceLargeMeterBackground",
-        "descriptor": "(LaEN;LaEJ;ZZ)Liok;",
+        "descriptor": "(LaED;LaEz;ZZ)LIeo;",
         "args": []
       }
     },
@@ -1013,7 +1013,7 @@
       },
       "bridge": {
         "method": "paintMeterSignal",
-        "descriptor": "(LaEN;LaEJ;Lcom/bitwig/graphics/bev;DZZ)V",
+        "descriptor": "(LaED;LaEz;Lcom/bitwig/graphics/Zj3;DZZ)V",
         "args": []
       }
     },
@@ -1028,7 +1028,7 @@
       },
       "bridge": {
         "method": "createInspectorSection",
-        "descriptor": "(Ldve;I)LdnF;",
+        "descriptor": "(Lduh;I)LdmM;",
         "args": []
       }
     },
@@ -1043,7 +1043,7 @@
       },
       "bridge": {
         "method": "paintSceneFill",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;)V",
         "args": []
       }
     },
@@ -1058,7 +1058,7 @@
       },
       "bridge": {
         "method": "paintSceneSeparator",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;)V",
         "args": []
       }
     },
@@ -1073,7 +1073,7 @@
       },
       "bridge": {
         "method": "paintSceneFill",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;)V",
         "args": []
       }
     },
@@ -1088,7 +1088,7 @@
       },
       "bridge": {
         "method": "paintProjectStopBacking",
-        "descriptor": "(Lbcl;Lcom/bitwig/graphics/SYo;ZLfM;)V",
+        "descriptor": "(LbbT;Lcom/bitwig/graphics/rxJ;ZLfj;)V",
         "args": []
       }
     },
@@ -1103,7 +1103,7 @@
       },
       "bridge": {
         "method": "paintTrackStopBacking",
-        "descriptor": "(Lbch;Lcom/bitwig/graphics/SYo;ZLfM;)V",
+        "descriptor": "(LbbP;Lcom/bitwig/graphics/rxJ;ZLfj;)V",
         "args": []
       }
     },
@@ -1113,7 +1113,7 @@
       "transform": "INSERT_AT_ENTRY",
       "bridge": {
         "method": "inspectPointer",
-        "descriptor": "(LduG;DD)V",
+        "descriptor": "(LdtF;DD)V",
         "args": [
           "arg1",
           "arg2",
@@ -1127,7 +1127,7 @@
       "transform": "INSERT_BEFORE_FINAL_RETURN",
       "bridge": {
         "method": "paintInspectorIndicator",
-        "descriptor": "(LaCp;Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(LaCe;Lcom/bitwig/graphics/rxJ;)V",
         "args": [
           "this",
           "arg1"
@@ -1146,7 +1146,7 @@
       },
       "bridge": {
         "method": "deviceFaceColor",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -1161,7 +1161,7 @@
       },
       "bridge": {
         "method": "paintDeviceFaceFill",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;)V",
         "args": []
       }
     },
@@ -1176,7 +1176,7 @@
       },
       "bridge": {
         "method": "numberFieldColor",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -1191,7 +1191,7 @@
       },
       "bridge": {
         "method": "paintNumberBacking",
-        "descriptor": "(LdyL;Lcom/bitwig/graphics/SYo;DDDDLjava/util/EnumSet;)V",
+        "descriptor": "(LdxQ;Lcom/bitwig/graphics/rxJ;DDDDLjava/util/EnumSet;)V",
         "args": []
       }
     },
@@ -1206,7 +1206,7 @@
       },
       "bridge": {
         "method": "detailShapeColor",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -1221,7 +1221,7 @@
       },
       "bridge": {
         "method": "paintDetailShape",
-        "descriptor": "(LdyL;Lcom/bitwig/graphics/SYo;DDDD)V",
+        "descriptor": "(LdxQ;Lcom/bitwig/graphics/rxJ;DDDD)V",
         "args": []
       }
     },
@@ -1236,7 +1236,7 @@
       },
       "bridge": {
         "method": "detailShapeColor",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -1251,7 +1251,7 @@
       },
       "bridge": {
         "method": "paintDetailShape",
-        "descriptor": "(LdyL;Lcom/bitwig/graphics/SYo;DDDD)V",
+        "descriptor": "(LdxQ;Lcom/bitwig/graphics/rxJ;DDDD)V",
         "args": []
       }
     },
@@ -1266,7 +1266,7 @@
       },
       "bridge": {
         "method": "paintFrameCorners",
-        "descriptor": "(LdyL;Lcom/bitwig/graphics/SYo;Ldve;DDDDLjava/util/EnumSet;)V",
+        "descriptor": "(LdxQ;Lcom/bitwig/graphics/rxJ;Lduh;DDDDLjava/util/EnumSet;)V",
         "args": []
       }
     },
@@ -1281,7 +1281,7 @@
       },
       "bridge": {
         "method": "paintStripOutline",
-        "descriptor": "(LdyL;Lcom/bitwig/graphics/SYo;Ldve;DDDDLjava/util/EnumSet;)V",
+        "descriptor": "(LdxQ;Lcom/bitwig/graphics/rxJ;Lduh;DDDDLjava/util/EnumSet;)V",
         "args": []
       }
     },
@@ -1296,7 +1296,7 @@
       },
       "bridge": {
         "method": "paintDetailButton",
-        "descriptor": "(LeeM;Lcom/bitwig/graphics/SYo;Ldve;DDDDLjava/util/EnumSet;Liok;)V",
+        "descriptor": "(Leep;Lcom/bitwig/graphics/rxJ;Lduh;DDDDLjava/util/EnumSet;LIeo;)V",
         "args": []
       }
     },
@@ -1311,7 +1311,7 @@
       },
       "bridge": {
         "method": "paintMidiSquare",
-        "descriptor": "(LdHX;Lcom/bitwig/graphics/SYo;LdHW;)V",
+        "descriptor": "(LdHd;Lcom/bitwig/graphics/rxJ;LdHc;)V",
         "args": []
       }
     },
@@ -1321,7 +1321,7 @@
       "transform": "INSERT_AT_ENTRY",
       "bridge": {
         "method": "paintInspectorGap",
-        "descriptor": "(LdTA;Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(LdTa;Lcom/bitwig/graphics/rxJ;)V",
         "args": [
           "this",
           "arg1"
@@ -1339,7 +1339,7 @@
       },
       "bridge": {
         "method": "paintControlForeground",
-        "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lduh;Lcom/bitwig/graphics/rxJ;)V",
         "args": []
       }
     },
@@ -1354,7 +1354,7 @@
       },
       "bridge": {
         "method": "paintWidgetContents",
-        "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lduh;Lcom/bitwig/graphics/rxJ;)V",
         "args": []
       }
     },
@@ -1369,7 +1369,7 @@
       },
       "bridge": {
         "method": "pillPath",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;DDDDDLjava/util/EnumSet;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDDDLjava/util/EnumSet;)V",
         "args": []
       }
     },
@@ -1384,7 +1384,7 @@
       },
       "bridge": {
         "method": "pillFill",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;DDDDDLjava/util/EnumSet;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDDDLjava/util/EnumSet;)V",
         "args": []
       }
     },
@@ -1399,7 +1399,7 @@
       },
       "bridge": {
         "method": "pillCutout",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;DDDDDLjava/util/EnumSet;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDDDLjava/util/EnumSet;)V",
         "args": []
       }
     },
@@ -1414,7 +1414,7 @@
       },
       "bridge": {
         "method": "pillGradientBorder",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;DDDDDLiok;Liok;Ljava/util/EnumSet;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDDDLIeo;LIeo;Ljava/util/EnumSet;)V",
         "args": []
       }
     },
@@ -1429,7 +1429,7 @@
       },
       "bridge": {
         "method": "pillLineBorder",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;DDDDDLjava/util/EnumSet;D)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDDDLjava/util/EnumSet;D)V",
         "args": []
       }
     },
@@ -1444,7 +1444,7 @@
       },
       "bridge": {
         "method": "pillFill",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;DDDDDLjava/util/EnumSet;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDDDLjava/util/EnumSet;)V",
         "args": []
       }
     },
@@ -1459,7 +1459,7 @@
       },
       "bridge": {
         "method": "pillGradientBorder",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;DDDDDLiok;Liok;Ljava/util/EnumSet;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDDDLIeo;LIeo;Ljava/util/EnumSet;)V",
         "args": []
       }
     },
@@ -1474,7 +1474,7 @@
       },
       "bridge": {
         "method": "pillLineBorder",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;DDDDDLjava/util/EnumSet;D)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDDDLjava/util/EnumSet;D)V",
         "args": []
       }
     },
@@ -1489,7 +1489,7 @@
       },
       "bridge": {
         "method": "pillGradientBorder",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;DDDDDLiok;Liok;Ljava/util/EnumSet;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDDDLIeo;LIeo;Ljava/util/EnumSet;)V",
         "args": []
       }
     },
@@ -1504,7 +1504,7 @@
       },
       "bridge": {
         "method": "pillLineBorder",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;DDDDDLjava/util/EnumSet;D)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDDDLjava/util/EnumSet;D)V",
         "args": []
       }
     },
@@ -1519,7 +1519,7 @@
       },
       "bridge": {
         "method": "pillSquarePath",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;DDDD)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDD)V",
         "args": []
       }
     },
@@ -1534,7 +1534,7 @@
       },
       "bridge": {
         "method": "pillSquarePath",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;DDDD)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDD)V",
         "args": []
       }
     },
@@ -1549,7 +1549,7 @@
       },
       "bridge": {
         "method": "paintDetailButton",
-        "descriptor": "(LeeM;Lcom/bitwig/graphics/SYo;Ldve;DDDDLjava/util/EnumSet;Liok;)V",
+        "descriptor": "(Leep;Lcom/bitwig/graphics/rxJ;Lduh;DDDDLjava/util/EnumSet;LIeo;)V",
         "args": []
       }
     },
@@ -1564,7 +1564,7 @@
       },
       "bridge": {
         "method": "miniatureGridStroke",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -1579,7 +1579,7 @@
       },
       "bridge": {
         "method": "expandedGridStroke",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -1594,7 +1594,7 @@
       },
       "bridge": {
         "method": "paintPanFrame",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;)V",
         "args": []
       }
     },
@@ -1609,7 +1609,7 @@
       },
       "bridge": {
         "method": "adaptiveMixerFaderScale",
-        "descriptor": "(Laqy;J)J",
+        "descriptor": "(Laqm;J)J",
         "args": []
       }
     },
@@ -1619,7 +1619,7 @@
       "transform": "INSERT_AT_ENTRY",
       "bridge": {
         "method": "enterDeviceFace",
-        "descriptor": "(LaOl;Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(LaNT;Lcom/bitwig/graphics/rxJ;)V",
         "args": [
           "this",
           "arg1"
@@ -1632,7 +1632,7 @@
       "transform": "INSERT_BEFORE_FINAL_RETURN",
       "bridge": {
         "method": "leaveDeviceFace",
-        "descriptor": "(LaOl;)V",
+        "descriptor": "(LaNT;)V",
         "args": [
           "this"
         ]
@@ -1649,7 +1649,7 @@
       },
       "bridge": {
         "method": "paintTrackVolumeFillRect",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;DDDD)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDD)V",
         "args": []
       }
     },
@@ -1664,7 +1664,7 @@
       },
       "bridge": {
         "method": "compactDeviceGradient",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;Lcom/bitwig/graphics/Ln2;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;Lcom/bitwig/graphics/dhk;)V",
         "args": []
       }
     },
@@ -1679,7 +1679,7 @@
       },
       "bridge": {
         "method": "pianoBlackKeyColor",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;Liok;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;LIeo;)V",
         "args": []
       }
     },
@@ -1694,7 +1694,7 @@
       },
       "bridge": {
         "method": "pianoWhiteKeyColor",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;Liok;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;LIeo;)V",
         "args": []
       }
     },
@@ -1709,7 +1709,7 @@
       },
       "bridge": {
         "method": "pianoSeparatorColor",
-        "descriptor": "(Ldve;)Liok;",
+        "descriptor": "(Lduh;)LIeo;",
         "args": []
       }
     },
@@ -1724,7 +1724,7 @@
       },
       "bridge": {
         "method": "samplerGradientBackground",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -1739,7 +1739,7 @@
       },
       "bridge": {
         "method": "samplerBackgroundColor",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -1754,7 +1754,7 @@
       },
       "bridge": {
         "method": "samplerBackgroundFill",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;)V",
         "args": []
       }
     },
@@ -1769,7 +1769,7 @@
       },
       "bridge": {
         "method": "samplerBackgroundColor",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -1784,7 +1784,7 @@
       },
       "bridge": {
         "method": "samplerBackgroundFill",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;)V",
         "args": []
       }
     },
@@ -1799,7 +1799,7 @@
       },
       "bridge": {
         "method": "paintArrangerNumericOutline",
-        "descriptor": "(LdyL;Lcom/bitwig/graphics/SYo;Ldve;DDDDLjava/util/EnumSet;)V",
+        "descriptor": "(LdxQ;Lcom/bitwig/graphics/rxJ;Lduh;DDDDLjava/util/EnumSet;)V",
         "args": []
       }
     },
@@ -1814,7 +1814,7 @@
       },
       "bridge": {
         "method": "chainCounterSlotColor",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -1829,7 +1829,7 @@
       },
       "bridge": {
         "method": "chainCounterFrameColor",
-        "descriptor": "(LaoZ;)Liok;",
+        "descriptor": "(LaoQ;)LIeo;",
         "args": []
       }
     },
@@ -1844,7 +1844,7 @@
       },
       "bridge": {
         "method": "panelEdgeShadeColor",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -1859,7 +1859,7 @@
       },
       "bridge": {
         "method": "narrowDividerColor",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -1869,7 +1869,7 @@
       "transform": "WRAP_OBJECT_RETURN",
       "bridge": {
         "method": "themeRegistered",
-        "descriptor": "(LeeY;)LeeY;",
+        "descriptor": "(LeeC;)LeeC;",
         "args": []
       },
       "returns": "all"
@@ -1880,7 +1880,7 @@
       "transform": "WRAP_OBJECT_RETURN",
       "bridge": {
         "method": "themeResolve",
-        "descriptor": "(Liok;LeeY;)Liok;",
+        "descriptor": "(LIeo;LeeC;)LIeo;",
         "args": [
           "this"
         ]
@@ -1893,7 +1893,7 @@
       "transform": "WRAP_OBJECT_RETURN",
       "bridge": {
         "method": "themeGradient",
-        "descriptor": "(Liok;Liok;)Liok;",
+        "descriptor": "(LIeo;LIeo;)LIeo;",
         "args": [
           "this"
         ]
@@ -1906,7 +1906,7 @@
       "transform": "WRAP_OBJECT_RETURN",
       "bridge": {
         "method": "themeGradient",
-        "descriptor": "(Liok;Liok;)Liok;",
+        "descriptor": "(LIeo;LIeo;)LIeo;",
         "args": [
           "this"
         ]
@@ -1924,7 +1924,7 @@
       },
       "bridge": {
         "method": "samplerWaveDraw",
-        "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;IIIIJLcom/bitwig/flt/document/core/iface/vna;[IDZ)V",
+        "descriptor": "(Lduh;Lcom/bitwig/graphics/rxJ;IIIIJLcom/bitwig/flt/document/core/iface/GgB;[IDZ)V",
         "args": []
       }
     },
@@ -1934,7 +1934,7 @@
       "transform": "WRAP_OBJECT_RETURN",
       "bridge": {
         "method": "samplerLoopShade",
-        "descriptor": "(Liok;Laug;)Liok;",
+        "descriptor": "(LIeo;LatV;)LIeo;",
         "args": [
           "this"
         ]
@@ -1947,7 +1947,7 @@
       "transform": "INSERT_AT_ENTRY",
       "bridge": {
         "method": "samplerSlicePath",
-        "descriptor": "(Lauq;Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lauf;Lcom/bitwig/graphics/rxJ;)V",
         "args": [
           "this",
           "arg1"
@@ -1960,7 +1960,7 @@
       "transform": "WRAP_OBJECT_RETURN",
       "bridge": {
         "method": "themeBrowserSelection",
-        "descriptor": "(Liok;LeeY;Ldve;)Liok;",
+        "descriptor": "(LIeo;LeeC;Lduh;)LIeo;",
         "args": [
           "this",
           "arg1"
@@ -1974,7 +1974,7 @@
       "transform": "WRAP_OBJECT_RETURN",
       "bridge": {
         "method": "auditionGridColor",
-        "descriptor": "(Liok;LbpJ;)Liok;",
+        "descriptor": "(LIeo;LbpA;)LIeo;",
         "args": [
           "this"
         ]
@@ -1992,7 +1992,7 @@
       },
       "bridge": {
         "method": "editorSplitterColor",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -2007,7 +2007,7 @@
       },
       "bridge": {
         "method": "recordHoverFill",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;Liok;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;LIeo;)V",
         "args": []
       }
     },
@@ -2022,7 +2022,7 @@
       },
       "bridge": {
         "method": "recordHoverStroke",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;Liok;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;LIeo;)V",
         "args": []
       }
     },
@@ -2037,7 +2037,7 @@
       },
       "bridge": {
         "method": "dividerBrush",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;Liok;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;LIeo;)V",
         "args": []
       }
     },
@@ -2052,7 +2052,7 @@
       },
       "bridge": {
         "method": "dividerFill",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;)V",
         "args": []
       }
     },
@@ -2062,7 +2062,7 @@
       "transform": "INSERT_AT_ENTRY",
       "bridge": {
         "method": "settingsPage",
-        "descriptor": "(LcHq;Ljava/lang/String;Ldve;)V",
+        "descriptor": "(LcGK;Ljava/lang/String;Lduh;)V",
         "args": [
           "this",
           "arg1",
@@ -2076,7 +2076,7 @@
       "transform": "REPLACE_INVOKE",
       "bridge": {
         "method": "settingsWrap",
-        "descriptor": "(Ldve;IIII)LdnF;",
+        "descriptor": "(Lduh;IIII)LdmM;",
         "args": []
       },
       "match": {
@@ -2091,7 +2091,7 @@
       "transform": "REPLACE_INVOKE",
       "bridge": {
         "method": "settingsRow",
-        "descriptor": "(LdXO;Ldve;Ldve;)LdXI;",
+        "descriptor": "(LdXo;Lduh;Lduh;)LdXi;",
         "args": []
       },
       "match": {
@@ -2141,7 +2141,7 @@
       },
       "bridge": {
         "method": "lookColor",
-        "descriptor": "(Liok;)I",
+        "descriptor": "(LIeo;)I",
         "args": []
       }
     },
@@ -2156,7 +2156,7 @@
       },
       "bridge": {
         "method": "ruleColor",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;Liok;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;LIeo;)V",
         "args": []
       }
     },
@@ -2171,7 +2171,7 @@
       },
       "bridge": {
         "method": "quietDark",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -2186,7 +2186,7 @@
       },
       "bridge": {
         "method": "quietDark",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -2196,7 +2196,7 @@
       "transform": "WRAP_OBJECT_RETURN",
       "bridge": {
         "method": "readableValue",
-        "descriptor": "(Liok;LdNN;)Liok;",
+        "descriptor": "(LIeo;LdMY;)LIeo;",
         "args": [
           "this"
         ]
@@ -2209,7 +2209,7 @@
       "transform": "WRAP_OBJECT_RETURN",
       "bridge": {
         "method": "switchedOff",
-        "descriptor": "(LcNP;Ldve;)LcNP;",
+        "descriptor": "(LcNp;Lduh;)LcNp;",
         "args": [
           "arg0"
         ]
@@ -2222,7 +2222,7 @@
       "transform": "INSERT_AT_ENTRY",
       "bridge": {
         "method": "enterDisabled",
-        "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lduh;Lcom/bitwig/graphics/rxJ;)V",
         "args": [
           "this",
           "arg1"
@@ -2240,7 +2240,7 @@
       },
       "bridge": {
         "method": "paintDisabled",
-        "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lduh;Lcom/bitwig/graphics/rxJ;)V",
         "args": []
       }
     },
@@ -2250,7 +2250,7 @@
       "transform": "INSERT_AT_ENTRY",
       "bridge": {
         "method": "enterDisabled",
-        "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lduh;Lcom/bitwig/graphics/rxJ;)V",
         "args": [
           "this",
           "arg1"
@@ -2268,7 +2268,7 @@
       },
       "bridge": {
         "method": "paintDisabledDisplay",
-        "descriptor": "(LaOY;Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(LaOH;Lcom/bitwig/graphics/rxJ;)V",
         "args": []
       }
     },
@@ -2283,7 +2283,7 @@
       },
       "bridge": {
         "method": "quietDark",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -2298,7 +2298,7 @@
       },
       "bridge": {
         "method": "quietDark",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -2313,7 +2313,7 @@
       },
       "bridge": {
         "method": "quietDark",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -2328,7 +2328,7 @@
       },
       "bridge": {
         "method": "quietDark",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -2343,7 +2343,7 @@
       },
       "bridge": {
         "method": "digitColor",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -2358,7 +2358,7 @@
       },
       "bridge": {
         "method": "digitColor",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -2368,7 +2368,7 @@
       "transform": "INSERT_AT_ENTRY",
       "bridge": {
         "method": "enterScope",
-        "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lduh;Lcom/bitwig/graphics/rxJ;)V",
         "args": [
           "this",
           "arg1"
@@ -2386,7 +2386,7 @@
       },
       "bridge": {
         "method": "scopeColor",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;Liok;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;LIeo;)V",
         "args": []
       }
     },
@@ -2401,7 +2401,7 @@
       },
       "bridge": {
         "method": "scopeFill",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;)V",
         "args": []
       }
     },
@@ -2411,7 +2411,7 @@
       "transform": "INSERT_AT_ENTRY",
       "bridge": {
         "method": "enterScope",
-        "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lduh;Lcom/bitwig/graphics/rxJ;)V",
         "args": [
           "this",
           "arg1"
@@ -2429,7 +2429,7 @@
       },
       "bridge": {
         "method": "scopeColor",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;Liok;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;LIeo;)V",
         "args": []
       }
     },
@@ -2444,7 +2444,7 @@
       },
       "bridge": {
         "method": "scopeFill",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;)V",
         "args": []
       }
     },
@@ -2459,7 +2459,7 @@
       },
       "bridge": {
         "method": "switchedOffGroup",
-        "descriptor": "(Ldve;LcNP;)Ldoa;",
+        "descriptor": "(Lduh;LcNp;)Ldng;",
         "args": []
       }
     },
@@ -2474,7 +2474,7 @@
       },
       "bridge": {
         "method": "switchedOffGroup",
-        "descriptor": "(Ldve;LcNP;)Ldoa;",
+        "descriptor": "(Lduh;LcNp;)Ldng;",
         "args": []
       }
     },
@@ -2484,7 +2484,7 @@
       "transform": "INSERT_AT_ENTRY",
       "bridge": {
         "method": "enterEmptyScene",
-        "descriptor": "(Ldve;Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(Lduh;Lcom/bitwig/graphics/rxJ;)V",
         "args": [
           "this",
           "arg1"
@@ -2502,7 +2502,7 @@
       },
       "bridge": {
         "method": "paintEmptyScene",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;JJIILiok;Liok;JI)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;JJIILIeo;LIeo;JI)V",
         "args": []
       }
     },
@@ -2517,7 +2517,7 @@
       },
       "bridge": {
         "method": "spectrumColor",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -2532,7 +2532,7 @@
       },
       "bridge": {
         "method": "valueBarColor",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     },
@@ -2547,7 +2547,7 @@
       },
       "bridge": {
         "method": "paintDeviceLevel",
-        "descriptor": "(LaEJ;Lcom/bitwig/graphics/bev;ZZ)V",
+        "descriptor": "(LaEz;Lcom/bitwig/graphics/Zj3;ZZ)V",
         "args": []
       }
     },
@@ -2562,7 +2562,7 @@
       },
       "bridge": {
         "method": "createTimelinePicture",
-        "descriptor": "(Ldve;Z)LdoR;",
+        "descriptor": "(Lduh;Z)LdnV;",
         "args": []
       }
     },
@@ -2572,7 +2572,7 @@
       "transform": "INSERT_AT_ENTRY",
       "bridge": {
         "method": "enterTimelinePicture",
-        "descriptor": "(LdoR;Lcom/bitwig/graphics/SYo;)V",
+        "descriptor": "(LdnV;Lcom/bitwig/graphics/rxJ;)V",
         "args": [
           "this",
           "arg1"
@@ -2590,7 +2590,7 @@
       },
       "bridge": {
         "method": "clearTimelinePicture",
-        "descriptor": "(Ldts;Lcom/bitwig/graphics/pYi;)V",
+        "descriptor": "(Ldss;Lcom/bitwig/graphics/bf;)V",
         "args": []
       }
     },
@@ -2605,7 +2605,7 @@
       },
       "bridge": {
         "method": "timelineClearColor",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;DDDD)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;DDDD)V",
         "args": []
       }
     },
@@ -2620,7 +2620,7 @@
       },
       "bridge": {
         "method": "timelineBlend",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;Lcom/bitwig/graphics/IOJ;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;Lcom/bitwig/graphics/KGE;)V",
         "args": []
       }
     },
@@ -2635,7 +2635,7 @@
       },
       "bridge": {
         "method": "damageTimelinePicture",
-        "descriptor": "(Ldts;Ldve;Lcom/bitwig/base/geom/DlD;)V",
+        "descriptor": "(Ldss;Lduh;Lcom/bitwig/base/geom/ERB;)V",
         "args": []
       }
     },
@@ -2650,7 +2650,7 @@
       },
       "bridge": {
         "method": "shiftTimelinePicture",
-        "descriptor": "(Lcom/bitwig/graphics/qc1;IIII)V",
+        "descriptor": "(Lcom/bitwig/graphics/oJn;IIII)V",
         "args": []
       }
     },
@@ -2665,7 +2665,7 @@
       },
       "bridge": {
         "method": "createTimelinePicture",
-        "descriptor": "(Ldve;Z)LdoR;",
+        "descriptor": "(Lduh;Z)LdnV;",
         "args": []
       }
     },
@@ -2680,7 +2680,7 @@
       },
       "bridge": {
         "method": "exactColor",
-        "descriptor": "(Lcom/bitwig/graphics/SYo;Liok;)V",
+        "descriptor": "(Lcom/bitwig/graphics/rxJ;LIeo;)V",
         "args": []
       }
     },
@@ -2695,7 +2695,7 @@
       },
       "bridge": {
         "method": "frameLineColor",
-        "descriptor": "(LeeY;Ldve;)Liok;",
+        "descriptor": "(LeeC;Lduh;)LIeo;",
         "args": []
       }
     }

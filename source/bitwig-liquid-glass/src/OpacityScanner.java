@@ -234,7 +234,7 @@ final class OpacityScanner {
         Path tmp=Files.createTempFile(path.getParent(),"glass-scan-",".tmp");
         try{
             try(var out=Files.newBufferedWriter(tmp)){
-                out.write("# Liqwig Glass Beta 2.0.2 RC 6 "+Instant.now()+" "+report.reason+" session="+report.epoch+" samples="+report.frames+" skipped_or_capped="+report.skipped+"\n");
+                out.write("# Liqwig Glass Beta 3 RC 6 "+Instant.now()+" "+report.reason+" session="+report.epoch+" samples="+report.frames+" skipped_or_capped="+report.skipped+"\n");
                 out.write("# "+report.details+"\n# Latest observed paint per sampled widget. Lookups and submissions do not establish final screen opacity. Area is largest clipped widget bounds. Counts are per signature.\n");
                 out.write("status\tpanel\twidget\tbackground_owner\ttheme\toriginal_rgb\toriginal_alpha\tsubmitted_alpha\tlookup\tsubmission\tmax_area\tx\ty\tw\th\tmax_instances\tsamples\thierarchy\n");
                 for(Row r:rows){

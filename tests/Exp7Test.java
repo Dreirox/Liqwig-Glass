@@ -63,7 +63,7 @@ public class Exp7Test {
    check(Math.abs(loud.FzB()*255-((top>>16)&255))<2&&Math.min(quiet.FzB(),Math.min(quiet.IwV(),quiet.UNj()))>.98f,"white to tint");}
   // every palette follows the meter setting
   for(int accent:new int[]{0,1,2,12})for(int p=1;p<=15;p++){GlassState.toolbarAccent(accent);GlassState.tintPalette(p);
-   for(int mode=1;mode<=2;mode++){GlassState.meterColors(mode);int top=GlassState.meterTopRgb();check(top>=0&&Math.max((top>>16)&255,Math.max((top>>8)&255,top&255))-Math.min((top>>16)&255,Math.min((top>>8)&255,top&255))>=25,"palette "+p+" mode "+mode);}
+   for(int mode=1;mode<=2;mode++){GlassState.meterColors(mode);int top=GlassState.meterTopRgb();check(mode==2&&(accent==1||accent==2)&&top==0x5C5F66||top>=0&&Math.max((top>>16)&255,Math.max((top>>8)&255,top&255))-Math.min((top>>16)&255,Math.min((top>>8)&255,top&255))>=25,"palette "+p+" mode "+mode);}
    GlassState.meterColors(0);check(GlassState.meterTopRgb()==-1,"Bitwig default");}
   // Classic: own look, saved settings untouched
   GlassState.toolbarAccent(0);GlassState.controlRoundness(80);GlassState.buttonRadius(12);GlassState.tintPalette(2);
@@ -71,9 +71,9 @@ public class Exp7Test {
   GlassState.tintPalette(15);
   check(GlassState.tintPalette()==15&&GlassState.classic()&&!GlassState.vivid()&&!GlassState.aero()&&calls[0]>=1,"Classic selected, accent refreshed");
   check(GlassState.effectiveRed()==GlassState.effectiveGreen()&&GlassState.effectiveGreen()==GlassState.effectiveBlue(),"grey");
-  check(GlassState.accentChoice()==3&&GlassState.accentRed()==0xFF&&GlassState.accentGreen()==0x8A&&GlassState.accentBlue()==0x1F,"orange");
-  check(GlassState.controlRoundness()<=24&&GlassState.buttonRadius()<=3&&GlassState.customControlRoundness()==80&&GlassState.customButtonRadius()==12,"squarer, slider values kept");
-  GlassState.toolbarAccent(7);check(GlassState.accentChoice()==7,"a chosen accent wins");GlassState.toolbarAccent(0);
+  check(GlassState.accentChoice()==13&&GlassState.tintAccentRgb()==0xFF8713,"orange");
+  GlassState.pillControls(false);check(GlassState.controlRoundness()<=24&&GlassState.buttonRadius()<=3&&GlassState.customControlRoundness()==80&&GlassState.customButtonRadius()==12,"squarer, slider values kept");
+  GlassState.pillControls(true);check(GlassState.controlRoundness()==80,"Classic keeps the shape");GlassState.toolbarAccent(7);check(GlassState.accentChoice()==7,"a chosen accent wins");GlassState.toolbarAccent(0);
   int before=calls[0];GlassState.tintPalette(2);
   check(calls[0]==before+1&&GlassState.accentChoice()==0&&GlassState.controlRoundness()==80&&GlassState.buttonRadius()==12,"back as before");
   System.out.println("Experimental 7 checks passed: "+n+(brush==null?" (no meter brush)":""));

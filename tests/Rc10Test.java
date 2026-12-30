@@ -29,10 +29,10 @@ public class Rc10Test {
    GlassState.meterColors(1); check(GlassState.meterTopRgb()==accent);
    GlassState.meterColors(2); check(GlassState.meterTopRgb()==accent);
    GlassState.toolbarAccent(4); check(GlassState.meterTopRgb()==0xFFA459);
-   GlassState.toolbarAccent(1); check(GlassState.meterTopRgb()==accent); // a white accent would erase the gradient
+   GlassState.toolbarAccent(1); check(GlassState.meterTopRgb()==0x5C5F66); // white accent: white to grey
    GlassState.meterColors(0); check(GlassState.meterTopRgb()==-1);
   }
-  GlassState.tintPalette(4);GlassState.toolbarAccent(0);GlassState.meterColors(1);check(GlassState.meterTopRgb()==0xFF8A1F);GlassState.meterColors(0);check(GlassState.meterTopRgb()==-1);GlassState.meterColors(1);
+  GlassState.tintPalette(4);GlassState.toolbarAccent(0);GlassState.meterColors(1);check(GlassState.meterTopRgb()==0xFF8713);GlassState.meterColors(0);check(GlassState.meterTopRgb()==-1);GlassState.meterColors(1);
   // the accent refreshes when the tint changes, but only for "Tints Default"
   int[] calls={0};GlassState.onAccentChanged(()->calls[0]++);
   GlassState.tintPalette(6);check(calls[0]==0);GlassState.toolbarAccent(12);check(calls[0]==1);GlassState.tintPalette(7);check(calls[0]==2);

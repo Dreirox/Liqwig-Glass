@@ -12,11 +12,13 @@
 #include <cstdio>
 namespace fake {
 bool material,alpha,accent; // which features this simulated Windows has
+int live=0;
 int set38,last38,blurOn,blurEmpty,accentOn,margin;
 void reset(bool m,bool a,bool c){material=m;alpha=a;accent=c;set38=last38=blurOn=blurEmpty=accentOn=margin=0;}
 HRESULT WINAPI set(HWND,DWORD id,const void* v,DWORD){
     if(id==38){++set38;if(!material)return E_INVALIDARG;last38=*static_cast<const int*>(v);}
     if(id==39&&!alpha)return E_INVALIDARG;
+    if(id==17){if(!material)return E_INVALIDARG;live=*static_cast<const BOOL*>(v);}
     return S_OK;
 }
 HRESULT WINAPI get(HWND,DWORD id,void* v,DWORD){
@@ -150,5 +152,13 @@ int main(){
     GetWindowRect(w,&r2);CHECK(r2.right-r2.left==400&&r2.bottom-r2.top==300&&!fullscreenWithGap(w));
     markFullscreenThread(new FullscreenMark{w,TRUE}); // must survive with or without a taskbar
     DestroyWindow(w);CHECK(seenDestroy==1);
-    std::printf("%d simulated backdrop checks passed\n",checks);
+    {   // "Liquid Glass"
+        HWND h=reinterpret_cast<HWND>(static_cast<INT_PTR>(0x4321));const int mode=5;
+        fake::reset(false,false,true);auto r=applyBackdrop(h,mode,true);CHECK(r.mode==2&&fake::accentOn); // Windows 10: Hyperglass
+        fake::reset(true,true,true);r=applyBackdrop(h,mode,true);CHECK(r.mode==5&&fake::live&&!fake::accentOn&&fake::last38==1);
+        auto c=changeBackdrop(h,5,1,true);CHECK(c.mode==1&&!fake::live&&fake::last38==3);
+        c=changeBackdrop(h,1,5,true);CHECK(c.mode==5||liquid::refused(h));
+        c=changeBackdrop(h,5,2,true);CHECK(c.mode==2&&!fake::live&&fake::accentOn);
+    }
+    std::printf("%d simulated backdrop checks passed\n",checks);std::fflush(stdout);ExitProcess(0);
 }

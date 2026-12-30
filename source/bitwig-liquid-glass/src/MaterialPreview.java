@@ -115,7 +115,7 @@ final class MaterialPreview {
         for(int i=0;w!=null&&i<64;i++,w=w.xxo()){
             if(i>0)chain.append(" <- ");chain.append(w.getClass().getName());
         }
-        String report="Liqwig Glass Beta 2.0.2 | Material experiment\nTime: "+java.time.Instant.now()+"\nEpoch: "+t.epoch+"\nPanel: "+s.panel+"\nRoute: "+(s.role==DEVICE_FACE_ROLE?"previously stock custom device face":s.stock()?"previously stock standard background":"existing glass")+"\nTheme: "+s.theme+"\nOriginal RGB: "+((s.rgb>>16)&255)+","+((s.rgb>>8)&255)+","+(s.rgb&255)+"\nBaseline alpha: "+s.alpha+"\nRequested alpha: "+p.alpha+"\nResult: "+result+"\nVisible bounds at pin: "+t.bounds+"\nHierarchy: "+chain+"\nSession-only experiment; no permanent rule saved.\n";
+        String report="Liqwig Glass Beta 3 | Material experiment\nTime: "+java.time.Instant.now()+"\nEpoch: "+t.epoch+"\nPanel: "+s.panel+"\nRoute: "+(s.role==DEVICE_FACE_ROLE?"previously stock custom device face":s.stock()?"previously stock standard background":"existing glass")+"\nTheme: "+s.theme+"\nOriginal RGB: "+((s.rgb>>16)&255)+","+((s.rgb>>8)&255)+","+(s.rgb&255)+"\nBaseline alpha: "+s.alpha+"\nRequested alpha: "+p.alpha+"\nResult: "+result+"\nVisible bounds at pin: "+t.bounds+"\nHierarchy: "+chain+"\nSession-only experiment; no permanent rule saved.\n";
         GlassState.materialPreviewReport(report);
         if(attempt)GlassState.materialAttemptReport(s.panel+":"+s.role+":"+s.theme+":"+s.rgb+":"+p.alpha+":"+chain,report);
         if(discovery)GlassState.materialDiscoveryReport(s.panel+":"+s.theme+":"+s.rgb+":"+p.alpha+":"+chain,report);

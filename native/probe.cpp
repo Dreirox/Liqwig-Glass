@@ -14,6 +14,7 @@
 #include <cstdarg>
 #include <cstring>
 #include "backdrop_policy.h"
+#include "liquid_backdrop.h"
 
 namespace {
 using Factory1Fn = HRESULT (WINAPI*)(REFIID, void**);
@@ -46,7 +47,7 @@ bool detailedLog() noexcept {
 void log(const char* fmt, ...) noexcept {
     const bool detailed=detailedLog();
     char line[2048];
-    int n=std::snprintf(line,sizeof(line),"Beta2.0.2 pid=%lu ",static_cast<unsigned long>(GetCurrentProcessId()));
+    int n=std::snprintf(line,sizeof(line),"Beta3 pid=%lu ",static_cast<unsigned long>(GetCurrentProcessId()));
     if(n<0 || n>=static_cast<int>(sizeof(line)-3)) return;
     va_list args; va_start(args,fmt);
     int k=std::vsnprintf(line+n,sizeof(line)-n-2,fmt,args); va_end(args);
@@ -352,6 +353,12 @@ AppliedBackdrop applyBackdrop(HWND hwnd,int mode,bool captionPolicy) noexcept {
         log("%s needs Windows 11 22H2 (build %u) or newer; using %s",
             glassBackdrop::name(requested),glassBackdrop::systemMaterialBuild,glassBackdrop::name(mode));
     }
+    if(glassBackdrop::liquid(mode)){
+        const BOOL host=TRUE;
+        if(!step("DWM live background",DwmSetWindowAttribute(hwnd,17,&host,sizeof(host)))||!liquid::enable(hwnd,&log)){
+            mode=2;log("Liquid backdrop not available; using %s",glassBackdrop::name(mode));
+        }
+    }
     // Apply the caption policy before the experimental accent, so it cannot
     // invalidate the final accent request. Keep the known Acrylic startup order.
     if(captionPolicy)applyCaptionPolicy(hwnd);
@@ -540,6 +547,7 @@ bool fullscreenWithGap(HWND hwnd) noexcept {
 AppliedBackdrop changeBackdrop(HWND hwnd,int from,int to,bool captionPolicy) noexcept {
     log("backdrop change hwnd=%p %s -> %s",static_cast<void*>(hwnd),glassBackdrop::name(from),glassBackdrop::name(to));
     removeHyperglass(hwnd);
+    if(glassBackdrop::liquid(from)){const BOOL host=FALSE;liquid::disable(hwnd);DwmSetWindowAttribute(hwnd,17,&host,sizeof(host));}
     int none=glassBackdrop::systemMaterial(2);
     DwmSetWindowAttribute(hwnd,38,&none,sizeof(none));
     return applyBackdrop(hwnd,to,captionPolicy);
@@ -586,6 +594,7 @@ DWORD WINAPI watchBackdrop(void* ptr) {
         if(!liveWindow(tree)){
             log("DComp window retired hwnd=%p",static_cast<void*>(tree->hwnd));
             for(auto& slot:windows) if(slot==tree){slot=nullptr;break;}
+            liquid::disable(tree->hwnd);
             // The old HWND is gone (or its identity marker is gone).
             // Release its COM objects, never edit a possibly recycled HWND.
             untrackPresentation(tree->chain.Get());
@@ -604,6 +613,11 @@ DWORD WINAPI watchBackdrop(void* ptr) {
                 if(now.material&&glassBackdrop::usesSystemMaterial(now.mode))keepMaterialAlive(tree->hwnd,now.mode==1);
                 picked=-1;coveredTicks=0;switchFailed=false;hasApplied=false;
             }
+        }
+        if(glassBackdrop::liquid(tree->shown)&&liquid::refused(tree->hwnd)){ // the setting stays, for the next start
+            const AppliedBackdrop now=changeBackdrop(tree->hwnd,tree->shown,2,tree->captionPolicy);
+            tree->backdrop=tree->shown=now.mode;tree->material=now.material;hasApplied=false;
+            log("Liquid backdrop refused by Windows; using %s",glassBackdrop::name(now.mode));
         }
         // React to maximizing at once; the full refresh below still waits for a settled size.
         if(tree->material&&!switchFailed&&IsWindowVisible(tree->hwnd)&&!IsIconic(tree->hwnd)){
@@ -852,7 +866,7 @@ void install(HMODULE module) noexcept {
             }
         }
     }
-    log("Liqwig Glass Beta 2.0.2; build=%lu transparencyEffects=%d; backdrops fall back where Windows lacks them",
+    log("Liqwig Glass Beta 3; build=%lu transparencyEffects=%d; backdrops fall back where Windows lacks them",
         static_cast<unsigned long>(windowsBuild()),transparencyDisabled()?0:1);
     log("DXGI import observers installed=%u (expected 2)",changed);
     ReleaseSRWLockExclusive(&lock);
@@ -868,4 +882,50 @@ extern "C" __declspec(dllexport) std::int64_t __stdcall Java_LiquidGlassNativePr
     // Bits 40-61: Windows build (0 = unknown). Bit 62: Transparency effects are off.
     s|=(static_cast<std::uint64_t>(windowsBuild())&0x3fffff)<<40;if(transparencyDisabled())s|=1ull<<62;
     return static_cast<std::int64_t>(s);
+}
+// A menu is a small window of its own. Java names its size when it paints one.
+namespace {
+constexpr wchar_t menuKey[]=L"dreirox.LiquidGlass.beta3.Menu"; // 1 = blurred, 2 = left alone
+struct MenuSearch { LONG width,height;HWND found; };
+BOOL CALLBACK findMenu(HWND hwnd,LPARAM data) noexcept {
+    auto& search=*reinterpret_cast<MenuSearch*>(data);DWORD pid=0;GetWindowThreadProcessId(hwnd,&pid);
+    if(pid!=GetCurrentProcessId())return TRUE;
+    const LONG_PTR style=GetWindowLongPtrW(hwnd,GWL_STYLE);RECT r{};
+    if(!(style&WS_POPUP)||(style&WS_CHILD)||(style&WS_CAPTION)==WS_CAPTION||(GetWindowLongPtrW(hwnd,GWL_EXSTYLE)&WS_EX_APPWINDOW)||GetPropW(hwnd,windowKey))return TRUE;
+    if(!GetClientRect(hwnd,&r)||r.right!=search.width||r.bottom!=search.height)return TRUE;
+    wchar_t cls[32]{};GetClassNameW(hwnd,cls,31);if(_wcsnicmp(cls,L"bitwig",6)!=0)return TRUE;
+    search.found=hwnd;return FALSE;
+}
+bool blurMenu(HWND hwnd) noexcept {
+    HMODULE user=GetModuleHandleW(L"user32.dll");
+    auto apply=user?reinterpret_cast<ApplyCompositionAttribute>(GetProcAddress(user,"SetWindowCompositionAttribute")):nullptr;
+    if(!apply||windowsBuild()<22000||transparencyDisabled())return false; // before Windows 11 the corners would stay square
+    const int round=2;if(FAILED(DwmSetWindowAttribute(hwnd,33,&round,sizeof(round))))return false;
+    GlassAccentPolicy accent{4,0,0x10141414u,0};GlassCompositionAttribute data{19,&accent,sizeof(accent)};
+    return apply(hwnd,&data)!=FALSE;
+}
+}
+extern "C" __declspec(dllexport) void __stdcall Java_LiquidGlassNativeProbe_dim(void*,void*,std::int32_t percent) { liquid::setDim(percent); }
+extern "C" __declspec(dllexport) unsigned char __stdcall Java_LiquidGlassNativeProbe_menu(void*,void*,std::int32_t width,std::int32_t height,unsigned char blur) {
+    MenuSearch search{width,height,nullptr};EnumWindows(findMenu,reinterpret_cast<LPARAM>(&search));
+    const HWND hwnd=search.found;if(!hwnd)return 0;
+    if(const auto done=reinterpret_cast<std::intptr_t>(GetPropW(hwnd,menuKey)))return done==1;
+    // Windows' old menu shadow is a square and shows behind the round corner.
+    const ULONG_PTR style=GetClassLongPtrW(hwnd,GCL_STYLE);if(style&CS_DROPSHADOW)SetClassLongPtrW(hwnd,GCL_STYLE,static_cast<LONG_PTR>(style&~static_cast<ULONG_PTR>(CS_DROPSHADOW)));
+    const bool blurred=blur&&blurMenu(hwnd);SetPropW(hwnd,menuKey,reinterpret_cast<HANDLE>(static_cast<INT_PTR>(blurred?1:2)));
+    static bool told=false;if(!told){told=true;log("Liquid backdrop menu %dx%d shadow=%d blur=%d",width,height,style&CS_DROPSHADOW?1:0,blurred?1:0);}
+    return blurred;
+}
+// Java sends the panels of one window one by one: x, y, width and height in 16 bits each. The last one completes the list.
+extern "C" __declspec(dllexport) unsigned char __stdcall Java_LiquidGlassNativeProbe_panel(void*,void*,std::int32_t width,std::int32_t height,std::int32_t index,std::int32_t count,std::int64_t box) {
+    static liquid::Layout next; // Java calls this under a lock of its own
+    if(width<=0||height<=0||count<0||count>liquid::maxPanels||index<0||(count&&index>=count))return 0;
+    if(!index){next=liquid::Layout{};next.width=width;next.height=height;next.count=count;}
+    if(count){
+        const auto bits=static_cast<std::uint64_t>(box);const auto part=[bits](int shift){return static_cast<float>((bits>>shift)&0xffff);};
+        next.panels[index]={part(48),part(32),static_cast<float>((bits>>16)&0x7fff),static_cast<float>(bits&0x7fff),((bits>>31)&1)!=0};
+        next.light=((bits>>15)&1)!=0;
+        if(index<count-1)return 0;
+    }
+    return liquid::store(next)?1:0;
 }

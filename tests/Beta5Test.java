@@ -46,7 +46,7 @@ public final class Beta5Test {
  }
  public static void main(String[] args)throws Exception{
   RecordingPreferences p=new RecordingPreferences();new GlassPrefs().declare(p);
-  check(p.pages.size()==2);check(p.controls.size()==113);
+  check(p.pages.size()==2);check(p.controls.size()==118);
   int main=0,adv=0;
   for(var c:p.controls.values()){
    check(c.section!=null);
@@ -55,12 +55,12 @@ public final class Beta5Test {
    else{check(c.dg!=null&&c.ds!=null);double v=c.dg.getAsDouble();check(v>=c.min&&v<=c.max);}
    if(c.section.page().id().equals(MAIN))main++;else if(c.section.page().id().equals(ADV))adv++;else throw new AssertionError(c.id);
   }
-  check(main<37&&main>=15);check(adv>70);
+  check(main<41&&main>=15);check(adv>70);
   for(String id:opacityIds)check(p.controls.get(id).section.page().id().equals(ADV));
   for(String id:new String[]{"glass_arranger_enabled","glass_browser_enabled","glass_device_enabled","glass_editor_enabled_v42","glass_inspector_enabled","glass_mixer_enabled","glass_dialog_v93"})check(p.controls.get(id).section.page().id().equals(MAIN));
   for(String id:new String[]{"glass_material_v2","glass_tint","glass_red","glass_green","glass_blue"})check(!p.controls.containsKey(id));
   check(p.controls.get("glass_arranger_outline_beta5").section.page().id().equals(ADV));
-  check(java.util.Arrays.equals(p.controls.get("glass_backdrop").options,new String[]{"Clear / no blur","Acrylic","Hyperglass","Mica","Mica Alt"}));
+  check(java.util.Arrays.equals(p.controls.get("glass_backdrop").options,new String[]{"Clear / no blur","Acrylic","Hyperglass","Mica","Mica Alt","Glass"}));
   check(p.controls.get("glass_backdrop").label.equals("Windows backdrop"));check(p.controls.get("glass_look_contrast_rc12").label.equals("Contrast"));
   for(String option:p.controls.get("glass_backdrop").options)check(!option.contains("restart"));
   check(p.controls.get("glass_backdrop").options[0].contains("no blur"));
@@ -79,7 +79,7 @@ public final class Beta5Test {
   check(p.controls.get("glass_inspector_chain_rows_beta4").section.page().id().equals(ADV));
   var profile=p.controls.get("glass_opacity_profile_beta4");var palette=p.controls.get("glass_tint_palette_beta4");
   if(args.length==0){
-   check(profile.ig.getAsInt()==0&&palette.ig.getAsInt()==0&&GlassState.inspectorChainRows());
+   check(profile.ig.getAsInt()==0&&palette.ig.getAsInt()==GlassState.tintIndex(4)&&palette.options.length==18&&GlassState.inspectorChainRows());
    verifyOpacity(new double[]{30,25,20,28,30,25,33,38,45});
    // Simulate real preference setter callbacks from the main page.
    for(int i=0;i<opacityIds.length;i++)p.controls.get(opacityIds[i]).ds.accept(manual[i]);
@@ -97,16 +97,16 @@ public final class Beta5Test {
    GlassState.toolbarAccent(1);GlassState.hierarchyStrength(57);
    GlassState.tintIntensity(0); // original palette values
   for(int i=1;i<=3;i++){
-    palette.is.accept(i);check(GlassState.effectiveTint()==2);
+    palette.is.accept(GlassState.tintIndex(i));check(palette.ig.getAsInt()==GlassState.tintIndex(i)&&GlassState.tintPalette()==i);check(GlassState.effectiveTint()==2);
     eq(GlassState.red(),101);eq(GlassState.green(),24);eq(GlassState.blue(),122);
     double[][] expected={{24,38,56},{53,39,31},{48,34,61}};
     eq(GlassState.effectiveRed(),expected[i-1][0]);eq(GlassState.effectiveGreen(),expected[i-1][1]);eq(GlassState.effectiveBlue(),expected[i-1][2]);
    }
-   palette.is.accept(0);eq(GlassState.effectiveRed(),101);eq(GlassState.effectiveGreen(),24);eq(GlassState.effectiveBlue(),122);
+   GlassState.tintPalette(0);eq(GlassState.effectiveRed(),101);eq(GlassState.effectiveGreen(),24);eq(GlassState.effectiveBlue(),122);
    GlassState.tint(0);check(GlassState.effectiveTint()==0);GlassState.tint(2);
-   palette.is.accept(4);check(GlassState.effectiveTint()==0);
-   palette.is.accept(99);check(palette.ig.getAsInt()==5&&GlassState.effectiveTint()==1);
-   palette.is.accept(3);
+   palette.is.accept(GlassState.tintIndex(4));check(GlassState.effectiveTint()==0);
+   GlassState.tintPalette(99);check(palette.ig.getAsInt()==GlassState.tintIndex(5)&&GlassState.effectiveTint()==1);
+   palette.is.accept(GlassState.tintIndex(3));
    eq(GlassState.arrangerOutline(),18);
    p.controls.get("glass_arranger_outline_beta5").ds.accept(24);
    p.controls.get("glass_backdrop").is.accept(2);
@@ -117,12 +117,12 @@ public final class Beta5Test {
   check(profile.ig.getAsInt()==3);verifyOpacity(profiles[2]);
   eq(GlassState.arrangerOutline(),24);check(GlassState.backdrop()==2);
   for(int i=0;i<opacityIds.length;i++)eq(p.controls.get(opacityIds[i]).dg.getAsDouble(),manual[i]);
-  check(palette.ig.getAsInt()==3);check(GlassState.tint()==2);
+  check(palette.ig.getAsInt()==GlassState.tintIndex(3));check(GlassState.tint()==2);
   eq(GlassState.effectiveRed(),48);eq(GlassState.effectiveGreen(),34);eq(GlassState.effectiveBlue(),61);
   eq(GlassState.toolbarAccent(),1);eq(GlassState.hierarchyStrength(),57);check(!GlassState.inspectorChainRows());
   if(args.length>0){
    profile.is.accept(0);verifyOpacity(manual);
-   palette.is.accept(0);eq(GlassState.effectiveRed(),101);eq(GlassState.effectiveGreen(),24);eq(GlassState.effectiveBlue(),122);
+   GlassState.tintPalette(0);eq(GlassState.effectiveRed(),101);eq(GlassState.effectiveGreen(),24);eq(GlassState.effectiveBlue(),122);
   }
   System.out.println(n+" preference checks passed");
  }

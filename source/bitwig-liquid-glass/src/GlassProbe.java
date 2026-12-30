@@ -77,7 +77,23 @@ public final class GlassProbe {
 
     public static eeC themeRegistered(eeC color){return GlassThemeRuntime.registered(color);}
     public static Ieo themeResolve(Ieo original,eeC color){return GlassThemeRuntime.resolve(original,color);}
+    /** The selected project follows the tint and accent, and so does the shade at the end of a list. */
+    private static Ieo dashboardList(Ieo original,eeC color,duh widget){
+        if(original==null||color==null||widget==null||GlassState.effectiveTint()!=2||!GlassState.dialogTint())return original;
+        try{
+            String name=color.IFc();
+            if("Selected Dashboard Tree".equals(name)&&darkTest()){
+                int accent=GlassPalette.accentRgb(GlassState.accentChoice(),GlassState.accentRed(),GlassState.accentGreen(),GlassState.accentBlue());
+                Ieo surface=shellTint(new Ieo(.22f,.22f,.22f,1f));
+                int c=GlassPalette.selectedRowRgb((surface.YEn()<<16)|(surface.d3J()<<8)|surface.mQv(),accent<0?0xE0E0E0:accent);
+                return new Ieo((c>>16&255)/255f,(c>>8&255)/255f,(c&255)/255f,original.FHv());
+            }
+            if("Grey 3".equals(name)&&widget.getClass()==dSl.class&&darkTest()&&containsPath(compactPath(widget),"aAY"))return shellTint(original);
+        }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("dashboard-list","Dashboard list fallback: "+failure);}
+        return original;
+    }
     public static Ieo themeBrowserSelection(Ieo original,eeC color,duh widget){
+        original=dashboardList(original,color,widget);
         return buttonText(notificationText(GlassThemeRuntime.browserSelection(original,color,widget),color,widget),color,widget);
     }
     static boolean buttonTextRole(String name){return "Dark Text".equals(name)||"Light Text".equals(name)||"Medium Light Text".equals(name);}
@@ -275,7 +291,7 @@ public final class GlassProbe {
                 Ieo outside=surfaceTint(pending.widget(),7);if(outside!=null)test=outside;
             }
             if(panel==7 && pending.chrome()==4){
-                test=new Ieo(0.055f,0.055f,0.06f,(float)(GlassState.chromeDisplayOpacity()/100.0));
+                test=displayFace();
             }
             if((panel==3&&pending.chrome()==44)||(pending.chrome()>=45&&pending.chrome()<=70)||rcDashboardRole(pending.chrome()))test=roleTint(original,panel,pending.chrome());
             if(pending.chrome()==66)test=popupTint(original,pending.widget());
@@ -338,7 +354,7 @@ public final class GlassProbe {
                 }
             }else if(panel==7&&pending.chrome()==4&&paintTransportDisplayCapsule(pending.widget(),g,rect,test)){
                 // The exact display shell now owns its corners in the standard fill itself.
-            }else if(pending.chrome()==64&&GlassState.pillControls()&&GlassState.controlRoundness()>0
+            }else if(pending.chrome()==64&&GlassState.controlRoundness()>0
                 &&paintInspectorFieldRect(pending.widget(),g,rect,test)){
                 // rounded field already submitted
             }else{
@@ -576,13 +592,35 @@ public final class GlassProbe {
         color=glassTone(color);lastGlass.set(color);
         g.TUp(color);g.NKN();g.TUp(x,y,w,h);g.FSQ();
     }
+    /** The color of the transport display. The tint used to lighten it up to the color of the bar around it. */
+    static Ieo displayFace(){
+        float alpha=(float)(GlassState.chromeDisplayOpacity()/100);
+        if(!GlassState.vivid())return new Ieo(.055f,.055f,.06f,alpha);
+        if(alpha>.02f)alpha=GlassState.litDisplay()?GlassPalette.LIT_ALPHA:alpha+(1-alpha)*.12f; // laid over the tinted bar
+        return rgb(inkRgb(),alpha);
+    }
+    private static int inkRgb(){return GlassState.litDisplay()?GlassPalette.litDisplayRgb(tintRed(),tintGreen(),tintBlue()):GlassPalette.displayRgb(tintRed(),tintGreen(),tintBlue());}
+    private static boolean displayInk(Ieo color){int c=(color.YEn()<<16)|(color.d3J()<<8)|color.mQv();return c==inkRgb()||c==0x0E0E0F&&GlassState.silver();}
+    // The light display: whatever is painted inside it goes through litColor.
+    private static volatile java.lang.ref.WeakReference<duh> litDisplay;
+    private static volatile Thread printing;
+    private static Ieo litColor(Ieo color){
+        long c=GlassPalette.litPrint(color.YEn(),color.d3J(),color.mQv(),color.FHv());
+        return c<0?color:rgb((int)(c&0xFFFFFF),((c>>>24)&255)/255f);
+    }
+    private static boolean litContents(duh w){
+        java.lang.ref.WeakReference<duh> display=litDisplay;
+        if(display==null||display.get()!=w)return false;
+        try{return GlassState.litDisplay()&&roundedTransportSurround(w)!=null;}
+        catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("lit-display","Light display fallback: "+failure);return false;}
+    }
     static boolean toneable(int r,int g,int b){return Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b))<=9||coolBacking(r,g,b);}
     private static int tintRed(){return (int)GlassState.effectiveRed();}
     private static int tintGreen(){return (int)GlassState.effectiveGreen();}
     private static int tintBlue(){return (int)GlassState.effectiveBlue();}
     /** Neutral glass lets the wallpaper show through as a dull hole. Under a vivid palette it takes the palette's color. */
     static Ieo glassTone(Ieo color){
-        if(color==null||!GlassState.vivid()||color.cPL())return color;
+        if(color==null||!GlassState.vivid()||color.cPL()||displayInk(color))return color;
         int r=color.YEn(),g=color.d3J(),b=color.mQv();
         if(!toneable(r,g,b)||r==tintRed()&&g==tintGreen()&&b==tintBlue())return color;
         int source=(r<<16)|(g<<8)|b;
@@ -2041,8 +2079,9 @@ public final class GlassProbe {
             Ieo face=new Ieo(stock.jaQ(),stock.EwU(),stock.qKA(),Math.min(stock.FHv(),notificationOpacity(GlassState.dialogOpacity())));
             g.AxB();try{
                 g.v33(KGE.valueOf("SOURCE"));g.YLV(face);g.NKN();g.v33(0,0,width,height,radius,java.util.EnumSet.allOf(bgM.class));g.FSQ();
-                g.v33(KGE.valueOf("OVER"));g.YLV(new Ieo(.90f,.90f,.90f,.22f));
-                g.v33(.5,.5,width-1,height-1,Math.max(0,radius-.5),java.util.EnumSet.allOf(bgM.class),1);
+                g.v33(KGE.valueOf("OVER"));
+                if(GlassState.liquid())LiquidEdge.card(g,0,0,width,height,radius,java.util.EnumSet.allOf(bgM.class));
+                else{g.YLV(new Ieo(.90f,.90f,.90f,.22f));g.v33(.5,.5,width-1,height-1,Math.max(0,radius-.5),java.util.EnumSet.allOf(bgM.class),1);}
             }finally{g.LHs();}
             detailApplied(w,"Rounded notification glass",face);return true;
         }catch(RuntimeException|AssertionError|LinkageError e){GlassState.once("beta7-notification-paint","Notification backing fallback: "+e);return false;}
@@ -2142,6 +2181,10 @@ public final class GlassProbe {
         if(startsPathAt(p,offset,"drg","dmM","dWI","drH","dpv"))return 2;
         return 0;
     }
+    static final float BLURRED_MENU=.66f;
+    private static duh windowOf(duh w){duh q=w;for(int i=0;i<64&&q.xxo()!=null;i++)q=q.xxo();return q;}
+    /** Whether a menu fills a window that was opened just for it. */
+    private static boolean ownWindow(duh w){duh q=windowOf(w);return Math.abs(q.SLz()-w.SLz())<=2&&Math.abs(q.skO()-w.skO())<=2;}
     static float floatingShellAlpha(double opacity,boolean modal){
         return (float)Math.min(1,Math.max(modal?.89:.84,opacity/100));
     }
@@ -2206,13 +2249,16 @@ public final class GlassProbe {
                 return false;
             }
             if(GlassState.opacityScan())OpacityScanner.observe(w,theme,stock,"native floating shell");
-            Ieo face=shellTint(new Ieo(stock.jaQ(),stock.EwU(),stock.qKA(),floatingShellAlpha(GlassState.dialogOpacity(),kind==2)));
-            double width=w.SLz(),height=w.skO(),radius=cardRadius(width,height,g.YLV());
+            boolean blurred=kind==1&&ownWindow(w)&&LiquidGlassNativeProbe.blurredMenu(windowOf(w));
+            Ieo face=shellTint(new Ieo(stock.jaQ(),stock.EwU(),stock.qKA(),blurred?BLURRED_MENU:floatingShellAlpha(GlassState.dialogOpacity(),kind==2)));
+            double width=w.SLz(),height=w.skO(),radius=blurred?Math.min(8*Math.max(1,g.YLV()),Math.min(width,height)/2):cardRadius(width,height,g.YLV()); // Windows rounds its blur by 8
             g.AxB();try{
                 // Round the native shell only. The dimming overlay and shadow
                 // belong to the outer host and are left unchanged.
                 g.v33(KGE.valueOf("SOURCE"));g.YLV(face);g.NKN();g.v33(0,0,width,height,radius,java.util.EnumSet.allOf(bgM.class));g.FSQ();
-                g.v33(KGE.valueOf("OVER"));g.YLV(new Ieo(.84f,.86f,.89f,.24f));g.v33(.5,.5,width-1,height-1,Math.max(0,radius-.5),java.util.EnumSet.allOf(bgM.class),1);
+                g.v33(KGE.valueOf("OVER"));
+                if(GlassState.liquid())LiquidEdge.card(g,0,0,width,height,radius,java.util.EnumSet.allOf(bgM.class));
+                else{g.YLV(new Ieo(.84f,.86f,.89f,.24f));g.v33(.5,.5,width-1,height-1,Math.max(0,radius-.5),java.util.EnumSet.allOf(bgM.class),1);}
             }finally{g.LHs();g.NKN();}
             detailApplied(w,kind==1?"Rounded anchored menu shell":"Rounded modal shell",face);
             if(GlassState.detailedLog()&&GlassState.claimLog("dev18-floating:"+kind+":"+widgetType(w)))GlassState.log("Floating shell painted: "+name+" "+width+"x"+height+" "+chain(w,null));
@@ -2226,7 +2272,10 @@ public final class GlassProbe {
      * came out darker there; zooming and panning across that point left stripes in the arranger.
      */
     public static void exactColor(rxJ g,Ieo color){if(darkTest())g.TUp(color);else g.YLV(color);}
-    public static int lookColor(Ieo color){return GlassState.look(color.AxB());}
+    public static int lookColor(Ieo color){
+        if(printing!=null&&printing==Thread.currentThread()&&!color.cPL())color=litColor(color);
+        return GlassState.look(color.AxB());
+    }
     private static final Set<duh> lookRoots=Collections.newSetFromMap(new WeakHashMap<>());
     static{GlassState.onLookChanged(GlassProbe::repaintAll);}
     private static void rememberRoot(duh root){synchronized(lookRoots){lookRoots.add(root);}}
@@ -2236,11 +2285,10 @@ public final class GlassProbe {
         catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("rc12-repaint","Look repaint fallback: "+failure);}
     }
     public static void paintWidgetBacking(duh widget,rxJ g){
-        if(widget.xxo()==null)rememberRoot(widget);
+        if(widget.xxo()==null){rememberRoot(widget);LiquidPanels.window(widget);}
         PathMemo memo=pathMemo.get(),prior=memo.save();
         memo.start(widget);
-        boolean classic=GlassState.classic(),dialog=classic&&GlassState.dialogScope(dialogWidget(widget));
-        try{paintWidgetBackingNow(widget,g);}finally{memo.keep();memo.restore(prior);if(classic)GlassState.dialogScope(dialog);}
+        try{paintWidgetBackingNow(widget,g);}finally{memo.keep();memo.restore(prior);}
     }
     private static void paintWidgetBackingNow(duh widget,rxJ g){
         if(paintNotificationBacking(widget,g)||paintSettingsSliderRail(widget,g)||paintFloatingShellBacking(widget,g)||paintCompactRoutingOrIndex(widget,g))return;
@@ -2276,6 +2324,7 @@ public final class GlassProbe {
         paintHorizontalVolumeBacking(widget,g);
         paintToolbarUtilityBacking(widget,g);
         paintToolbarGroups(widget,g);
+        paintPluginNote(widget,g);
         paintSelectedDeviceAccent(widget,g);
         paintSettingsFieldBacking(widget,g);
         if(!(widget instanceof aqj))return;
@@ -2486,6 +2535,9 @@ public final class GlassProbe {
     public static Ieo replaceLargeMeterBackground(aED style,aEz widget,boolean hover,boolean state){
         MeterContext ctx=meterContext.get();meterContext.remove();
         Ieo original=style.v33(widget,hover,state);
+        if(ctx!=null&&ctx.widget()==widget&&ctx.role()==3&&original!=null&&meterEnabled(3))try{
+            if(transportMeterSlot(widget,ctx.graphics(),original))return null;
+        }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("transport-meter","Toolbar meter fallback: "+failure);}
         if(ctx!=null&&ctx.widget()==widget&&ctx.role()==5)return paintFaderMeterSlot(widget,ctx.graphics(),original)?null:original;
         if(ctx==null || ctx.widget()!=widget || original==null || !meterEnabled(ctx.role()))return original;
         int role=ctx.role();
@@ -3328,7 +3380,7 @@ public final class GlassProbe {
                 if(p.panel()==2&&extraBackingEnabled(64)&&inspectorCompactPath(2,p.widget().SLz(),p.widget().skO(),compactPath(p.widget())))
                     alpha=inspectorFieldTint(c);
                 g.AxB();saved=true;
-                if(p.panel()==4&&GlassState.pillControls()){
+                if(p.panel()==4){
                     ERB dirty=g.ns_().jaQ(0,0,p.widget().SLz(),p.widget().skO());
                     Ieo outside=arrangerVolumeSurround(p.widget());
                     if(outside==null)outside=launcherTint(c,true);
@@ -3349,7 +3401,7 @@ public final class GlassProbe {
     public static void paintArrangerNumericOutline(dxQ shape,rxJ g,duh widget,double x,double y,double w,double h,java.util.EnumSet states){
         duh painted=arrangerNumericOutline.get();arrangerNumericOutline.remove();
         try{
-            if(painted==widget&&GlassState.pillControls()&&arrangerNumberWidget(widget)&&safeStockRect(x,y,w,h,widget.SLz(),widget.skO()))return;
+            if(painted==widget&&arrangerNumberWidget(widget)&&safeStockRect(x,y,w,h,widget.SLz(),widget.skO()))return;
         }catch(RuntimeException|AssertionError|LinkageError ignored){}
         shape.TUp(g,widget,x,y,w,h,states);
     }
@@ -3624,7 +3676,7 @@ public final class GlassProbe {
         try{
             if(shortcutChip(w)){paintShortcutChip(w,g);return;}
             if(w.getClass()==dmM.class){paintCompactMeterFrame(w,g);paintArrangerMeterOutline(w,g);}
-            if(w.getClass()==dWx.class&&GlassState.controlPolish()&&GlassState.pillControls()
+            if(w.getClass()==dWx.class&&GlassState.controlPolish()
                 &&arrangerStripGroupPath(w.SLz(),w.skO(),compactPath(w))){
                 Ieo outside=arrangerHeaderSurround(w);
                 ERB clip=g.ns_().jaQ(0,0,w.SLz(),w.skO());
@@ -3746,7 +3798,7 @@ public final class GlassProbe {
                 Ieo outside=deviceControlSurround(d.widget(),d.color());
                 fillGlassPath(g,x,y,width,height,outside,false);
                 g.TUp(c);
-                double radius=GlassState.pillControls()?buttonRadiusFor(width,height,GlassState.buttonRadius(),Math.max(1,g.YLV())):0;
+                double radius=buttonRadiusFor(width,height,GlassState.buttonRadius(),Math.max(1,g.YLV()));
                 g.NKN();g.v33(x,y,width,height,radius,widgetCorners(d.widget()));g.FSQ();
             }else shape.TUp(g,x,y,width,height);
         }
@@ -3760,7 +3812,7 @@ public final class GlassProbe {
             &&startsPath(p,"dmM","dVD","dmM","dmM","bDF");
     }
     private static int panWrapperPanel(duh w){
-        if(!darkTest()||!GlassState.controlPolish()||!GlassState.pillControls()
+        if(!darkTest()||!GlassState.controlPolish()
             ||w.getClass()!=dmM.class||w.dez()!=1)return 0;
         if(!(w.n_(0) instanceof aoD s)||s.getClass()!=aoD.class||!s.Iz2().v33())return 0;
         Region r=region(w);
@@ -3892,6 +3944,7 @@ public final class GlassProbe {
             if(panel!=0&&safeStockRect(x,y,width,height,w.SLz(),w.skO())){
                 Ieo stock=w.Tlk();
                 if(neutralLauncherColor(stock))color=detailTint(stock,panel);
+                if(panel==3&&deviceCornerPath(3,w.SLz(),w.skO(),compactPath(w))){Ieo behind=Surfaces.behind(w);if(behind!=null)color=behind;} // exactly the chain it lies on
             }
             if(color==null&&panelFrame(shape,w)){
                 Ieo pane=framePane(w);
@@ -3987,7 +4040,7 @@ public final class GlassProbe {
             &&orderedPath(p,"cGK","aAY","aCe");
     }
     private static boolean settingsSlider(duh w){
-        return darkTest()&&GlassState.pillControls()&&GlassState.controlPolish()&&w.getClass()==dMn.class
+        return darkTest()&&GlassState.controlPolish()&&w.getClass()==dMn.class
             &&settingsSliderPath(w.SLz(),w.skO(),compactPath(w));
     }
     static boolean settingsStandaloneField(String... p){
@@ -4001,7 +4054,7 @@ public final class GlassProbe {
         return settingsSliderRadius(w.SLz(),w.skO(),GlassState.controlRoundness(),GlassState.buttonRadius(),Math.max(1,g.YLV()));
     }
     private static boolean settingsSliderHost(duh w){
-        if(!darkTest()||!GlassState.pillControls()||!GlassState.controlPolish()||w.getClass()!=dmM.class||w.dez()!=1||!settingsSlider(w.n_(0)))return false;
+        if(!darkTest()||!GlassState.controlPolish()||w.getClass()!=dmM.class||w.dez()!=1||!settingsSlider(w.n_(0)))return false;
         eeC theme=w.SCN();
         return theme!=null&&"Display Background".equals(String.valueOf(theme.IFc()))&&shellColor(theme.v33(w));
     }
@@ -4014,14 +4067,15 @@ public final class GlassProbe {
             Ieo rail=shellTint(new Ieo(.065f,.067f,.075f,alpha));
             g.AxB();try{
                 g.v33(KGE.valueOf("SOURCE"));g.YLV(rail);g.NKN();g.v33(0,0,width,height,radius,java.util.EnumSet.allOf(bgM.class));g.FSQ();
-                g.v33(KGE.valueOf("OVER"));g.YLV(new Ieo(.83f,.86f,.91f,.12f));
-                g.v33(.5,.5,width-1,height-1,Math.max(0,radius-.5),java.util.EnumSet.allOf(bgM.class),1);
+                g.v33(KGE.valueOf("OVER"));
+                if(GlassState.liquid())LiquidEdge.groove(g,width,height,radius,java.util.EnumSet.allOf(bgM.class));
+                else{g.YLV(new Ieo(.83f,.86f,.91f,.12f));g.v33(.5,.5,width-1,height-1,Math.max(0,radius-.5),java.util.EnumSet.allOf(bgM.class),1);}
             }finally{g.LHs();}
             detailApplied(w,"Settings slider rail",rail);return true;
         }catch(RuntimeException|AssertionError|LinkageError e){GlassState.once("rc8-settings-slider","Settings slider rail fallback: "+e);return false;}
     }
     private static void paintSettingsFieldBacking(duh w,rxJ g){
-        if(!darkTest()||!GlassState.pillControls()||!GlassState.controlPolish()||!(w instanceof dMY||w instanceof dMN||w instanceof dBc))return;
+        if(!darkTest()||!GlassState.controlPolish()||!(w instanceof dMY||w instanceof dMN||w instanceof dBc))return;
         try{
             if(!settingsStandaloneField(compactPath(w))||!dialogButtonBounds(w.SLz(),w.skO())||!safeLauncherBounds(w,g))return;
             eeC theme=w.SCN();if(theme==null||!detailColor(String.valueOf(theme.IFc())))return;
@@ -4045,7 +4099,7 @@ public final class GlassProbe {
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("dev99-settings-field"))GlassState.log("Settings field backing fallback: "+e);}}
     }
     private static ControlPaint styleContext(duh w,rxJ g){
-        if(!darkTest()||!GlassState.pillControls())return null;
+        if(!darkTest())return null;
         if(!(w instanceof dyz)&&!(w instanceof dMY)&&!(w instanceof dBc)&&!(w instanceof dMN))return null;
         final long width=w.SLz(),height=w.skO();
         if(!roundedControlBounds(width,height,true,true))return null;
@@ -4059,7 +4113,7 @@ public final class GlassProbe {
         return new ControlPaint(w,g,toolbar,numeric,true,dialog);
     }
     private static boolean arrangerVolumePill(duh w){
-        if(!darkTest()||!GlassState.controlPolish()||!GlassState.pillControls()||!GlassState.arrangerEnabled()
+        if(!darkTest()||!GlassState.controlPolish()||!GlassState.arrangerEnabled()
             ||!GlassState.trackVolume()||w.getClass()!=dMn.class)return false;
         if(!(w.xxo() instanceof aoD s)||s.getClass()!=aoD.class||s.aYK()!=w||!s.Iz2().v33()||!(s.yWt() instanceof VUL))return false;
         Region r=region(w);
@@ -4071,7 +4125,7 @@ public final class GlassProbe {
     }
     private static boolean horizontalPill(duh w){
         if(arrangerVolumePill(w)||settingsSlider(w))return true;
-        if(!darkTest()||!GlassState.pillControls()||GlassState.controlRoundness()<=0||w.getClass()!=dMn.class)return false;
+        if(!darkTest()||GlassState.controlRoundness()<=0||w.getClass()!=dMn.class)return false;
         try{
             if(!(w.xxo() instanceof aoD s)||s.getClass()!=aoD.class||s.aYK()!=w||!s.Iz2().v33())return false;
             String[] path=compactPath(w);
@@ -4302,21 +4356,61 @@ public final class GlassProbe {
     public static void paintControlForeground(duh w,rxJ g){
         PathMemo memo=pathMemo.get(),prior=memo.save();
         memo.resume(w);
-        boolean classic=GlassState.classic(),dialog=classic&&GlassState.dialogScope(dialogWidget(w));
-        try{paintControlForegroundNow(w,g);}finally{memo.restore(prior);if(classic)GlassState.dialogScope(dialog);}
+        try{paintControlForegroundNow(w,g);}finally{memo.restore(prior);}
     }
-    private static boolean dialogWidget(duh w){
-        try{return dialogControlPath(compactPath(w));}
-        catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("dialog-scope","Dialog scope fallback: "+failure);return false;}
+    /** Collections, "Everything" and "Favorites" in the browser come as pictures. */
+    private static boolean paintBrowserPicture(dpY picture,rxJ g){
+        try{
+            if(!(picture.xxo() instanceof dnu loader)||!darkTest())return false;
+            String key=BrowserIcons.pictureKey(loader.T1L());if(key==null)return false;
+            long width=picture.SLz(),height=picture.skO();if(width<6||height<6||width>512||height>512)return false;
+            BrowserIcons.Icon own=BrowserIcons.picture(key);
+            if(own==null){
+                if(GlassState.claimLog("browser-picture-"+key))GlassState.log("Browser picture fallback, no Liqwig version yet: "+key+" "+width+"x"+height);
+                return false;
+            }
+            BrowserIcons.paint(g,own,width,height,null,picture.nCr());
+            return true;
+        }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("browser-picture","Browser picture fallback: "+failure);return false;}
+    }
+    private static boolean paintBrowserIcon(dpV icon,rxJ g,IconInk ink){
+        try{
+            BrowserIcons.Icon own=darkTest()?BrowserIcons.icon(icon.tlX()):null;if(own==null){
+                String unknown=darkTest()?BrowserIcons.key(icon.tlX()):null;
+                if(unknown!=null&&GlassState.claimLog("browser-icon-"+unknown))GlassState.log("Browser icon fallback, no Liqwig version yet: "+icon.tlX());
+                return false;
+            }
+            // Bitwig draws at its own size from the top left corner, however large the element is.
+            var size=icon.iG_();if(size.jaQ()<6||size.EwU()<6||size.jaQ()>512||size.EwU()>512)return false;
+            Ieo color=icon.RJF();
+            if(color==null||color.cPL())color=icon.T1L()==null?null:icon.T1L().v33(icon);
+            if(color!=null&&(color.cPL()||color.FHv()<=0))color=null; // none asked for: the icon's own colors
+            else if(color!=null&&ink==IconInk.BRIGHT_FACE)color=brightFaceInk(color);
+            if(GlassState.claimLog("browser-icon-size"))GlassState.log("Browser icon "+icon.tlX()+" "+size.jaQ()+"x"+size.EwU()+" scale "+g.YLV());
+            BrowserIcons.paint(g,own,size.jaQ(),size.EwU(),color,icon.nCr());
+            return true;
+        }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("browser-icon","Browser icon fallback: "+failure);return false;}
+    }
+    private static boolean paintProgressBar(dHi bar,rxJ g){
+        try{
+            long width=bar.SLz(),height=bar.skO();
+            if(!darkTest()||!GlassState.controlPolish()||width<24||height<4||height>96)return false;
+            int rgb=GlassPalette.accentRgb(GlassState.accentChoice(),GlassState.accentRed(),GlassState.accentGreen(),GlassState.accentBlue());
+            ProgressBar.paint(g,width,height,g.YLV(),bar.Mij(),bar.RJF(),System.nanoTime()/1e9,rgb<0?0xEDEDED:rgb);
+            return true;
+        }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("progress-bar","Progress bar fallback: "+failure);return false;}
     }
     private static void paintControlForegroundNow(duh w,rxJ g){
         if(nativePlusClass(w.getClass())){w.v33(g);return;}
+        if(w instanceof dHi bar&&paintProgressBar(bar,g))return;
+        if(w instanceof dpY picture&&GlassState.browserIcons()>0&&paintBrowserPicture(picture,g))return;
         if(w instanceof dpV icon){
             try{if(menuTriangle(icon.tlX())&&toolbarGroupsEnabled()&&inToolbarGroup(w))return;} // drawn inside the capsule instead
             catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("rc11-triangle","Menu triangle fallback: "+failure);}
             IconInk ink=IconInk.STOCK;
             try{ink=iconInk(icon);}
             catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("dev26-ink-fallback","Play/Record icon fallback "+failure);}
+            if(GlassState.browserIcons()>0&&paintBrowserIcon(icon,g,ink))return;
             if(ink!=IconInk.STOCK){
                 IconScope prior=recordHoverScope.get();
                 recordHoverScope.set(new IconScope(g,ink));
@@ -4333,9 +4427,9 @@ public final class GlassProbe {
             return;
         }
         ControlPaint prior=controlPaint.get(),current=null;
-        if(prior==null&&(!GlassState.pillControls()||!darkTest())){w.v33(g);return;}
+        if(prior==null&&(!darkTest())){w.v33(g);return;}
         boolean slider=false,menuSlider=false;
-        if(GlassState.pillControls()&&darkTest())try{
+        if(darkTest())try{
             current=styleContext(w,g);
             menuSlider=settingsSlider(w);
             slider=horizontalPill(w);
@@ -4441,7 +4535,7 @@ public final class GlassProbe {
         if(panel==5)return mixerTint(c);
         if(panel==2)return inspectorTint(c);
         if(panel==7){
-            if(centralTransportControlPath(compactPath(w)))return new Ieo(.055f,.055f,.06f,(float)(GlassState.chromeDisplayOpacity()/100));
+            if(centralTransportControlPath(compactPath(w)))return displayFace();
             if(GlassState.transportButtons()){
                 for(duh q=w.xxo();q!=null;q=q.xxo()){
                     eeC t=q.SCN();
@@ -4576,6 +4670,7 @@ public final class GlassProbe {
             if(!focused&&!role.equals("Grey 5")||!darkTest())return stock;
             Ieo pane=framePane(w);
             if(pane!=null){
+                if(GlassState.liquidBackdrop()){Region place=region(w);LiquidPanels.seen(place!=null&&place.panel()==2?place.root():w);}
                 Ieo line=focused?focusLine(pane):pane;frameLine.set(line);
                 detailApplied(w,focused?"Focused panel frame":"Panel frame",line);return line;
             }
@@ -4590,7 +4685,8 @@ public final class GlassProbe {
         Ieo line=frameLine.get();
         if(line!=null){
             frameLine.remove();
-            g.AxB();try{g.v33(KGE.valueOf("SOURCE"));g.TUp(line);g.v33(x,y,w,h,r,corners,stroke);}finally{g.LHs();}
+            g.AxB();try{g.v33(KGE.valueOf("SOURCE"));g.TUp(line);g.v33(x,y,w,h,r,corners,stroke);
+                if(GlassState.liquid()){g.v33(KGE.valueOf("OVER"));LiquidEdge.frame(g,x,y,w,h,r,corners);}}finally{g.LHs();}
             return;
         }
         if(corners!=null&&corners.isEmpty()){
@@ -4635,6 +4731,7 @@ public final class GlassProbe {
     }
     static float stateLight(int state){return state==1?.06f:state==2?-.14f:0f;}
     private static void paintGloss(rxJ g,double x,double y,double width,double height,double radius,java.util.EnumSet corners,float strength){
+        if(GlassState.liquid()){LiquidEdge.face(g,x,y,width,height,radius,corners,strength);return;}
         if(!GlassState.aero()||width<4||height<4)return;
         Zj3 brush=g.YLV(0d,y,0d,y+height);
         try{
@@ -4663,7 +4760,7 @@ public final class GlassProbe {
         if(outside==null)return false;
         java.util.EnumSet corners=java.util.EnumSet.allOf(bgM.class);
         if(states!=null)corners.removeAll(states);
-        double radius=GlassState.pillControls()?(w instanceof dBc?pillRadius(width,height,0,GlassState.controlRoundness(),false):buttonRadiusFor(width,height,GlassState.buttonRadius(),Math.max(1,g.YLV()))):Math.min(Math.min(width,height)/2,3*Math.max(1,g.YLV()));
+        double radius=(w instanceof dBc?pillRadius(width,height,0,GlassState.controlRoundness(),false):buttonRadiusFor(width,height,GlassState.buttonRadius(),Math.max(1,g.YLV())));
         boolean greyedOn=greyedActive(panel,c.YEn(),c.d3J(),c.mQv(),c.FHv());
         Ieo tint=!greyedOn&&neutralTransport(c.YEn(),c.d3J(),c.mQv(),c.FHv())?plainDetailTint(c,panel):c;
         if(tint.FHv()>c.FHv())tint=c;
@@ -4677,7 +4774,7 @@ public final class GlassProbe {
             g.YLV(tint);g.NKN();g.v33(x,y,width,height,radius,corners);g.FSQ();
             finishFace(g,w,x,y,width,height,radius,corners);
             // Soft, thin highlight instead of the two stock black border passes.
-            if(width>3&&height>3){
+            if(!GlassState.liquid()&&width>3&&height>3){
                 double inset=.5;
                 g.v33(KGE.valueOf("OVER"));
                 g.YLV(new Ieo(.83f,.86f,.91f,panel==7?.30f:.18f));
@@ -4695,14 +4792,14 @@ public final class GlassProbe {
         java.util.EnumSet corners=java.util.EnumSet.allOf(bgM.class);
         if(states!=null&&!settingsStandaloneField(compactPath(w))&&!anchoredMenuPath(compactPath(w)))corners.removeAll(states);
         if(corners.isEmpty()&&settingsStandaloneField(compactPath(w)))corners=java.util.EnumSet.allOf(bgM.class);
-        double radius=menuRadius(width,height,GlassState.pillControls()?(w instanceof dBc?pillRadius(width,height,0,GlassState.controlRoundness(),false):buttonRadiusFor(width,height,GlassState.buttonRadius(),Math.max(1,g.YLV()))):2,Math.max(1,g.YLV()));
+        double radius=menuRadius(width,height,(w instanceof dBc?pillRadius(width,height,0,GlassState.controlRoundness(),false):buttonRadiusFor(width,height,GlassState.buttonRadius(),Math.max(1,g.YLV()))),Math.max(1,g.YLV()));
         // A menu is its own window: replacing its pixels would show the project through the button.
         String blend=anchoredMenuPath(compactPath(w))?"OVER":"SOURCE";
         g.AxB();
         try{
             g.v33(KGE.valueOf(blend));g.YLV(face);g.NKN();g.v33(x,y,width,height,radius,corners);g.FSQ();
             finishFace(g,w,x,y,width,height,radius,corners);
-            if(width>3&&height>3){g.v33(KGE.valueOf("OVER"));g.YLV(new Ieo(.83f,.86f,.91f,.18f));g.v33(x+.5,y+.5,width-1,height-1,Math.max(0,radius-.5),corners,1);}
+            if(!GlassState.liquid()&&width>3&&height>3){g.v33(KGE.valueOf("OVER"));g.YLV(new Ieo(.83f,.86f,.91f,.18f));g.v33(x+.5,y+.5,width-1,height-1,Math.max(0,radius-.5),corners,1);}
         }finally{g.LHs();}
         detailApplied(w,"Dialog button",face);return true;
     }
@@ -4714,7 +4811,7 @@ public final class GlassProbe {
     }
     private static Ieo roundedTransportSurround(duh w){
         if(!darkTest()||!GlassState.chromeEnabled()||!GlassState.chromeTransport()||!GlassState.chromeDisplay()
-            ||!GlassState.pillControls()||!GlassState.controlPolish()||w.getClass()!=dmM.class||w.SLz()<160||w.skO()>96)return null;
+            ||!GlassState.controlPolish()||w.getClass()!=dmM.class||w.SLz()<160||w.skO()>96)return null;
         eeC theme=w.SCN();if(theme==null)theme=w.HIc();
         if(theme==null||windowChromeRole(w,String.valueOf(theme.IFc()))!=4)return null;
         for(duh q=w.xxo();q!=null;q=q.xxo()){
@@ -4729,9 +4826,31 @@ public final class GlassProbe {
         }
         return null;
     }
+    private static volatile Ieo transportFace;
+    static Ieo laidOver(Ieo top,Ieo below){
+        float a=top.FHv(),b=below.FHv()*(1-a),sum=a+b;if(sum<=0)return top;
+        return new Ieo((top.jaQ()*a+below.jaQ()*b)/sum,(top.EwU()*a+below.EwU()*b)/sum,(top.qKA()*a+below.qKA()*b)/sum,sum);
+    }
+    /** The CPU and disk meters in the toolbar: the display they lie in, a little darker, instead of an opaque bar. */
+    private static boolean transportMeterSlot(aEz widget,rxJ g,Ieo original){
+        Ieo face=transportFace;
+        if(face==null||original.YEn()>Math.max(original.d3J(),original.mQv())+30)return false; // red: overloaded
+        ERB clip=g.ns_().jaQ(0,0,widget.SLz(),widget.skO());
+        if(!safeStockRect(clip.cSc(),clip.cPL(),clip.FSQ(),clip.zeN(),widget.SLz(),widget.skO()))return false;
+        boolean lit=printing!=null;float shade=lit?.16f:.30f,a=face.FHv()+(1-face.FHv())*shade,keep=face.FHv()*(1-shade)/a;
+        Thread before=printing;g.AxB();try{
+            printing=null; // this is paper, not print
+            g.v33(KGE.valueOf("SOURCE"));g.TUp(new Ieo(face.jaQ()*keep,face.EwU()*keep,face.qKA()*keep,a)); // no tone: it would be lighter than the display again
+            g.NKN();g.TUp(clip.cSc(),clip.cPL(),clip.FSQ(),clip.zeN());g.FSQ();
+        }finally{printing=before;g.LHs();}
+        return true;
+    }
+    @SuppressWarnings({"rawtypes","unchecked"})
     private static boolean paintTransportDisplayCapsule(duh w,rxJ g,ERB rect,Ieo face){
         try{
-            Ieo outside=roundedTransportSurround(w);if(outside==null)return false;
+            Ieo outside=roundedTransportSurround(w);transportFace=face;if(outside==null)return false;
+            boolean lit=GlassState.litDisplay(),over=GlassState.vivid()&&!lit;
+            if(over)transportFace=laidOver(glassTone(face),glassTone(outside)); // what the meters in it have to match
             ERB clip=rect.jaQ(0,0,w.SLz(),w.skO());
             if(!safeStockRect(clip.cSc(),clip.cPL(),clip.FSQ(),clip.zeN(),w.SLz(),w.skO()))return false;
             g.AxB();try{
@@ -4739,8 +4858,22 @@ public final class GlassProbe {
                 // intersect the rounded shape with the same dirty rectangle.
                 fillGlassPath(g,clip.cSc(),clip.cPL(),clip.FSQ(),clip.zeN(),outside,false);
                 g.NKN();g.TUp(clip.cSc(),clip.cPL(),clip.FSQ(),clip.zeN());g.Iz2();
-                g.TUp(glassTone(face));g.NKN();g.v33(0,0,w.SLz(),w.skO(),transportDisplayRadius(w.SLz(),w.skO(),GlassState.controlRoundness(),Math.max(1,g.YLV())),java.util.EnumSet.allOf(bgM.class));g.FSQ();
+                double width=w.SLz(),height=w.skO(),radius=transportDisplayRadius(w.SLz(),w.skO(),GlassState.controlRoundness(),Math.max(1,g.YLV()));java.util.EnumSet all=java.util.EnumSet.allOf(bgM.class);
+                if(over)g.v33(KGE.valueOf("OVER")); // it used to replace the bar, which took all color out of it
+                Zj3 light=lit?g.YLV(0d,0d,0d,height):null;
+                try{
+                    if(light!=null){ // more light at the top, as on a sheet of glass
+                        for(double[] stop:new double[][]{{0,1.22},{.45,1},{1,.90}})light.v33(stop[0],new Ieo(face.jaQ(),face.EwU(),face.qKA(),(float)Math.min(1,face.FHv()*stop[1])));
+                        g.v33(light);
+                    }else g.TUp(glassTone(face));
+                    g.NKN();g.v33(0,0,width,height,radius,all);g.FSQ();
+                }finally{if(light!=null)light.ix_();}
+                if(lit){
+                    g.v33(KGE.valueOf("OVER"));paintGloss(g,0,0,width,height,radius,all,.6f);
+                    if(!GlassState.liquid()){g.YLV(new Ieo(1f,1f,1f,.26f));g.v33(.5,.5,width-1,height-1,Math.max(0,radius-.5),all,1);}
+                }
             }finally{g.LHs();}
+            litDisplay=GlassState.litDisplay()?new java.lang.ref.WeakReference<>(w):null;
             detailApplied(w,"Rounded transport display shell (standard fill)",face);
             return true;
         }catch(RuntimeException|AssertionError|LinkageError e){GlassState.once("beta6-transport-shell","Transport rounded shell fallback: "+e);return false;}
@@ -4755,7 +4888,9 @@ public final class GlassProbe {
         float alpha=arrangerOutlineAlpha(GlassState.arrangerOutline());if(alpha<=0||w.SLz()<=3||w.skO()<=3)return;
         if(!safeLauncherBounds(w,g))return;
         g.AxB();try{
-            g.v33(KGE.valueOf("OVER"));g.YLV(new Ieo(.85f,.88f,.92f,alpha));
+            g.v33(KGE.valueOf("OVER"));
+            if(GlassState.liquid()){LiquidEdge.groove(g,w.SLz(),w.skO(),radius,java.util.EnumSet.allOf(bgM.class));return;}
+            g.YLV(new Ieo(.85f,.88f,.92f,alpha));
             g.v33(.5,.5,w.SLz()-1,w.skO()-1,Math.max(0,radius-.5),java.util.EnumSet.allOf(bgM.class),1);
         }finally{g.LHs();}
     }
@@ -5086,7 +5221,7 @@ public final class GlassProbe {
         Ieo face=new Ieo(c.jaQ(),c.EwU(),c.qKA(),a);
         java.util.EnumSet corners=java.util.EnumSet.allOf(bgM.class);
         if(states!=null)corners.removeAll(states);
-        double radius=GlassState.pillControls()?buttonRadiusFor(width,height,GlassState.buttonRadius(),Math.max(1,g.YLV())):Math.min(3,Math.min(width,height)/2);
+        double radius=buttonRadiusFor(width,height,GlassState.buttonRadius(),Math.max(1,g.YLV()));
         g.AxB();try{
             if(panel==6){
                 Ieo outside=new Ieo(c.jaQ(),c.EwU(),c.qKA(),(float)(GlassState.editorOpacity()/100));
@@ -5094,7 +5229,7 @@ public final class GlassProbe {
             }
             g.v33(KGE.valueOf("OVER"));g.YLV(face);g.NKN();g.v33(x,y,width,height,radius,corners);g.FSQ();
             finishFace(g,w,x,y,width,height,radius,corners);
-            if(width>3&&height>3){g.YLV(new Ieo(.83f,.86f,.91f,.13f));g.v33(x+.5,y+.5,width-1,height-1,Math.max(0,radius-.5),corners,1);}
+            if(!GlassState.liquid()&&width>3&&height>3){g.YLV(new Ieo(.83f,.86f,.91f,.13f));g.v33(x+.5,y+.5,width-1,height-1,Math.max(0,radius-.5),corners,1);}
         }finally{g.LHs();}
         detailApplied(w,panel==6?"Dev20 flat editor button":"Flat device button",face);return true;
     }
@@ -5180,6 +5315,48 @@ public final class GlassProbe {
         }
         return runs;
     }
+    /** The glass behind a group of toolbar buttons. */
+    @SuppressWarnings({"rawtypes","unchecked"})
+    private static void capsule(rxJ g,double x,double y,double width,double height,double radius,java.util.EnumSet corners){
+        g.YLV(GlassState.aero()?new Ieo(.42f,.80f,.95f,.24f):new Ieo(.88f,.91f,.96f,GlassState.vivid()?.14f:.09f));
+        g.NKN();g.v33(x,y,width,height,radius,corners);g.FSQ();
+        paintGloss(g,x,y,width,height,radius,corners,.8f);
+        if(!GlassState.liquid()){
+            g.YLV(new Ieo(.88f,.92f,.97f,GlassState.aero()?.42f:.17f));
+            g.v33(x+.5,y+.5,width-1,height-1,Math.max(0,radius-.5),corners,1);
+        }
+    }
+    @SuppressWarnings({"rawtypes","unchecked"})
+    private static void paintToolbarCapsule(rxJ g,duh w,double x,double y,double width,double height){
+        java.util.EnumSet corners=java.util.EnumSet.allOf(bgM.class);double radius=toolbarGroupRadius(width,height,Math.max(1,g.YLV()));int state=buttonState(w);
+        g.AxB();try{
+            g.v33(KGE.valueOf("OVER"));capsule(g,x,y,width,height,radius,corners);
+            if(state!=0){g.YLV(new Ieo(1f,1f,1f,state==2?.17f:.10f));g.NKN();g.v33(x,y,width,height,radius,corners);g.FSQ();}
+        }finally{g.LHs();}
+        detailApplied(w,"Single toolbar button",null);
+    }
+    /** "Project's audio engine is off" and similar notes in the panel of a plug-in device. */
+    static boolean pluginNotePath(long w,long h,String... p){
+        if(w<80||h<24||w>1200||h>1200||p.length==0||!"dmM".equals(p[0]))return false;
+        for(int i=1;i<Math.min(7,p.length);i++){
+            if((DEV+"q3x").equals(p[i]))return true;
+            if(!"dVS".equals(p[i])&&!"dVD".equals(p[i])&&!"dmM".equals(p[i])&&!"dXc".equals(p[i])&&!"doz".equals(p[i])&&!"dVG".equals(p[i]))return false;
+        }
+        return false;
+    }
+    private static void paintPluginNote(duh w,rxJ g){
+        if(w.getClass()!=dmM.class||w.dez()!=1||w.n_(0)==null||w.n_(0).getClass()!=dVD.class||!darkTest()||!GlassState.controlPolish())return;
+        try{
+            duh row=w.n_(0),text=null;
+            for(int i=0,n=Math.min(6,row.dez());i<n;i++)if(row.n_(i) instanceof ebP label&&row.SRI(label))text=label;
+            if(text==null||!pluginNotePath(w.SLz(),w.skO(),compactPath(w))||!safeLauncherBounds(w,g))return;
+            double scale=Math.max(1,g.YLV()),padX=16*scale,padY=9*scale;
+            double x=row.TZp()+text.TZp()-padX,y=row.U2F()+text.U2F()-padY,right=x+text.SLz()+2*padX,bottom=y+text.skO()+2*padY;
+            x=Math.max(2,x);y=Math.max(2,y);right=Math.min(w.SLz()-2,right);bottom=Math.min(w.skO()-2,bottom);
+            double width=right-x,height=bottom-y;if(width<40||height<16)return;
+            g.AxB();try{g.v33(KGE.valueOf("OVER"));capsule(g,x,y,width,height,toolbarGroupRadius(width,Math.min(height,28*scale),scale),java.util.EnumSet.allOf(bgM.class));}finally{g.LHs();}
+        }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("plugin-note","Plug-in note fallback: "+failure);}
+    }
     private static void paintToolbarGroups(duh w,rxJ g){
         if((w.getClass()!=dWx.class&&w.getClass()!=dVD.class)||w.skO()>96||!toolbarGroupsEnabled())return;
         try{
@@ -5201,11 +5378,7 @@ public final class GlassProbe {
                     double left=boxes.get(run[0])[0],right=left,top=boxes.get(run[0])[1],bottom=top;
                     for(int i=run[0];i<=run[1];i++){long[] b=boxes.get(i);right=Math.max(right,b[0]+b[2]);top=Math.min(top,b[1]);bottom=Math.max(bottom,b[1]+b[3]);}
                     double width=right-left,height=bottom-top,radius=toolbarGroupRadius(width,height,scale);
-                    g.YLV(GlassState.aero()?new Ieo(.42f,.80f,.95f,.24f):new Ieo(.88f,.91f,.96f,GlassState.vivid()?.14f:.09f));
-                    g.NKN();g.v33(left,top,width,height,radius,corners);g.FSQ();
-                    paintGloss(g,left,top,width,height,radius,corners,.8f);
-                    g.YLV(new Ieo(.88f,.92f,.97f,GlassState.aero()?.42f:.17f));
-                    g.v33(left+.5,top+.5,width-1,height-1,Math.max(0,radius-.5),corners,1);
+                    capsule(g,left,top,width,height,radius,corners);
                     for(int i=run[0];i<=run[1];i++)if(containsMenuTriangle(items.get(i),7)){
                         long[] b=boxes.get(i);double inset=triangleInset(radius,scale),x=b[0]+b[2]-inset,y=b[1]+b[3]-inset,side=5*scale;
                         g.YLV(new Ieo(.88f,.90f,.94f,.62f));
@@ -5246,6 +5419,7 @@ public final class GlassProbe {
                 if(GlassState.iconOnlyTopbar()&&GlassState.transportButtons()&&GlassState.chromeTransport()&&GlassState.chromeOpacity()<100
                     &&GlassState.chromeEnabled()&&w instanceof dyz&&transportButtonPath(w.SLz(),w.skO(),compactPath(w))
                     &&idleToolbarBackground(color.YEn(),color.d3J(),color.mQv(),color.FHv())){
+                    if(w.getClass()==dzh.class&&width>=72&&height>=14){paintToolbarCapsule(g,w,x,y,width,height);return;} // "Activate Audio Engine" stands alone
                     if(paintIconOnlyTopbar(g,w,x,y,width,height))return;
                 }
                 if(GlassState.controlPolish()){
@@ -5263,12 +5437,12 @@ public final class GlassProbe {
                     }
                     boolean toolbar=GlassState.transportButtons()&&GlassState.chromeEnabled()&&GlassState.chromeOpacity()<100
                         &&w instanceof dyz&&transportButtonPath(w.SLz(),w.skO(),path);
-                    boolean strip=GlassState.pillControls()&&stripButtonPath(candidate,w.SLz(),w.skO(),path)
+                    boolean strip=stripButtonPath(candidate,w.SLz(),w.skO(),path)
                         &&(candidate==4&&GlassState.arrangerEnabled()||candidate==5&&GlassState.mixerEnabled()||candidate==2&&GlassState.inspectorEnabled())
                         &&GlassState.panelOpacity(candidate)<100;
                     boolean inspector=extraBackingEnabled(64)&&inspectorCompactPath(candidate,w.SLz(),w.skO(),path)
                         &&(w instanceof dyz||w instanceof dBc);
-                    boolean dialog=GlassState.pillControls()&&!menuSwatchPath(path)&&dialogControlPath(path)
+                    boolean dialog=!menuSwatchPath(path)&&dialogControlPath(path)
                         &&dialogButtonBounds(w.SLz(),w.skO())&&(w instanceof dyz||w instanceof dBc);
                     if(dialog&&(neutralTransport(color.YEn(),color.d3J(),color.mQv(),color.FHv())||activeButtonColor(color.YEn(),color.d3J(),color.mQv(),color.FHv()))){
                         if(paintDialogButton(g,w,x,y,width,height,states,color))return;
@@ -5276,11 +5450,11 @@ public final class GlassProbe {
                     if(toolbar||strip||inspector){
                         int controlPanel=toolbar?7:candidate;
                         if(neutralTransport(color.YEn(),color.d3J(),color.mQv(),color.FHv())
-                            ||(GlassState.pillControls()&&GlassState.buttonRadius()>0&&activeButtonColor(color.YEn(),color.d3J(),color.mQv(),color.FHv()))){
+                            ||(GlassState.buttonRadius()>0&&activeButtonColor(color.YEn(),color.d3J(),color.mQv(),color.FHv()))){
                             if(paintPolishedButton(g,w,x,y,width,height,states,color,controlPanel))return;
                         }else if(strip&&controlPanel==4&&GlassState.buttonRadius()>0&&paintPolishedButton(g,w,x,y,width,height,states,color,controlPanel)){
                             return;
-                        }else if((toolbar||strip)&&GlassState.pillControls()&&GlassState.buttonRadius()>0){
+                        }else if((toolbar||strip)&&GlassState.buttonRadius()>0){
                             Ieo outside=surfaceTint(w,controlPanel);
                             if(outside!=null){g.AxB();try{fillGlassPath(g,x,y,width,height,outside,false);}finally{g.LHs();}}
                         }
@@ -5673,7 +5847,13 @@ public final class GlassProbe {
         return a>=1||k<=0?0:(float)(.04+.30*k);
     }
     /** The edge follows the contents, so nothing inside a box can cover it. */
-    public static void paintWidgetContents(duh w,rxJ g){w.b_(g);paintWidgetEdge(w,g);}
+    public static void paintWidgetContents(duh w,rxJ g){
+        if(litDisplay!=null&&litContents(w)){
+            Thread before=printing;printing=Thread.currentThread();
+            try{w.b_(g);}finally{printing=before;}
+        }else w.b_(g);
+        paintWidgetEdge(w,g);
+    }
     private static void paintWidgetEdge(duh w,rxJ g){
         if(w.getClass()!=dmM.class&&w.getClass()!=dVD.class||w.skO()<40||w.skO()>1024||w.SLz()<32||w.SLz()>8192
             ||GlassState.hierarchyStrength()<=0||!darkTest())return;

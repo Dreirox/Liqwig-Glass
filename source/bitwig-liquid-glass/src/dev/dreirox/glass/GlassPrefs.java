@@ -8,13 +8,18 @@ public final class GlassPrefs implements PreferenceProvider {
   Section main=p.section(page,"bitwig_liquid_glass_probe","Liqwig Glass");
   p.checkbox("glass_exp_all_settings","Show all settings (restart Bitwig)").in(main).value(GlassState::allSettings,GlassState::allSettings);
   p.dropdown("glass_opacity_profile_beta4","Opacity profile","Manual (Advanced)","Clear glass","Balanced glass","Frosted glass").in(main).value(GlassState::opacityProfile,GlassState::opacityProfile);
-  p.dropdown("glass_tint_palette_beta4","Tint palette","Saved tint (legacy)","Cool slate","Warm smoke","Violet dusk","Theme background","Neutral dark","Black Pine","Deep Lagoon","Midnight Fjord","Velvet Orchid","Black Cherry","Burnished Copper","Storm Glass","Obsidian","Frutiger Aero","Classic","Carmine Red","Deep Forest").in(main).value(GlassState::tintPalette,GlassState::tintPalette);
+  p.dropdown("glass_tint_palette_beta4","Tint palette",GlassState.tintNames()).in(main).value(GlassState::tintChoice,GlassState::tintChoice);
   p.slider("glass_tint_intensity_rc13","Tint palette intensity (%)",0,100).wholeNumbers().in(main).value(GlassState::tintIntensity,GlassState::tintIntensity);
   p.dropdown("glass_backdrop",GlassState.backdropLabel(),GlassState.backdropOptions()).in(main).value(GlassState::backdrop,GlassState::backdrop);
+  p.slider("glass_dimming_exp26","Dim what is behind the Glass backdrop (%)",0,100).wholeNumbers().in(main).value(GlassState::glassDimming,GlassState::glassDimming);
   p.slider("glass_look_contrast_rc12","Contrast",0,200).wholeNumbers().in(main).value(GlassState::contrast,GlassState::contrast);
   p.slider("glass_look_brightness_rc12","Brightness",0,200).wholeNumbers().in(main).value(GlassState::brightness,GlassState::brightness);
   p.slider("glass_hierarchy_strength_v96","Visual hierarchy strength (%)",0,100).wholeNumbers().in(main).value(GlassState::hierarchyStrength,GlassState::hierarchyStrength);
-  p.dropdown("glass_toolbar_accent_beta2","Accent color","Theme default","White","Soft white","Custom RGB","Orange","Rose","Violet","Blue","Cyan","Mint","Green","Gold","Tints Default").in(main).value(GlassState::toolbarAccent,GlassState::toolbarAccent);
+  p.dropdown("glass_toolbar_accent_beta2","Accent color",GlassState.accentNames()).in(main).value(GlassState::accentIndex,GlassState::accentIndex);
+  p.dropdown("glass_style_exp19","Glass style","Soft","Lens").in(main).value(GlassState::glassStyle,GlassState::glassStyle);
+  p.checkbox("glass_menu_blur_exp23","Blur behind menus (Windows 11)").in(main).value(GlassState::menuBlur,GlassState::menuBlur);
+  p.checkbox("glass_light_effects_exp23","Lighter effects for slow computers").in(main).value(GlassState::lightEffects,GlassState::lightEffects);
+  p.dropdown("glass_browser_icons_exp12","Browser icons","Bitwig's own","Match the tint","Color by type").in(main).value(GlassState::browserIcons,GlassState::browserIcons);
   p.dropdown("glass_meter_colors_rc10","Volume meter colors","Bitwig default","White to tint","White to accent").in(main).value(GlassState::meterColors,GlassState::meterColors);
   p.checkbox("glass_pill_controls_v90","Rounded buttons, fields and sliders").in(main).value(GlassState::pillControls,GlassState::pillControls);
   p.slider("glass_control_roundness_v90","Control roundness (%)",0,100).wholeNumbers().in(main).value(GlassState::customControlRoundness,GlassState::controlRoundness);
@@ -26,9 +31,10 @@ public final class GlassPrefs implements PreferenceProvider {
   Section appearance=p.section(page,"bitwig_liquid_glass_probe","Liqwig Glass - Appearance");
   p.checkbox("glass_exp_all_settings","Show all settings (restart Bitwig)").in(appearance).value(GlassState::allSettings,GlassState::allSettings);
   p.dropdown("glass_opacity_profile_beta4","Opacity profile","Manual (Advanced)","Clear glass","Balanced glass","Frosted glass").in(appearance).value(GlassState::opacityProfile,GlassState::opacityProfile);
-  p.dropdown("glass_tint_palette_beta4","Tint palette","Saved tint (legacy)","Cool slate","Warm smoke","Violet dusk","Theme background","Neutral dark","Black Pine","Deep Lagoon","Midnight Fjord","Velvet Orchid","Black Cherry","Burnished Copper","Storm Glass","Obsidian","Frutiger Aero","Classic","Carmine Red","Deep Forest").in(appearance).value(GlassState::tintPalette,GlassState::tintPalette);
+  p.dropdown("glass_tint_palette_beta4","Tint palette",GlassState.tintNames()).in(appearance).value(GlassState::tintChoice,GlassState::tintChoice);
   p.slider("glass_tint_intensity_rc13","Tint palette intensity (%)",0,100).wholeNumbers().in(appearance).value(GlassState::tintIntensity,GlassState::tintIntensity);
   p.dropdown("glass_backdrop",GlassState.backdropLabel(),GlassState.backdropOptions()).in(appearance).value(GlassState::backdrop,GlassState::backdrop);
+  p.slider("glass_dimming_exp26","Dim what is behind the Glass backdrop (%)",0,100).wholeNumbers().in(appearance).value(GlassState::glassDimming,GlassState::glassDimming);
   p.slider("glass_look_contrast_rc12","Contrast",0,200).wholeNumbers().in(appearance).value(GlassState::contrast,GlassState::contrast);
   p.slider("glass_look_brightness_rc12","Brightness",0,200).wholeNumbers().in(appearance).value(GlassState::brightness,GlassState::brightness);
   p.slider("glass_look_intensity_rc12","Color intensity",0,200).wholeNumbers().in(appearance).value(GlassState::intensity,GlassState::intensity);
@@ -36,7 +42,11 @@ public final class GlassPrefs implements PreferenceProvider {
   p.checkbox("glass_panel_dividers_v80","Panel divider glass").in(appearance).value(GlassState::panelDividers,GlassState::panelDividers);
   p.slider("glass_divider_brightness_beta1_dev11","Panel divider brightness (%)",0,100).wholeNumbers().in(appearance).value(GlassState::dividerBrightness,GlassState::dividerBrightness);
   p.checkbox("glass_integrated_theme_beta1_dev11","Integrated Liqwig Glass theme (restart required)").in(appearance).value(GlassState::integratedTheme,GlassState::integratedTheme);
-  p.dropdown("glass_toolbar_accent_beta2","Accent color","Theme default","White","Soft white","Custom RGB","Orange","Rose","Violet","Blue","Cyan","Mint","Green","Gold","Tints Default").in(appearance).value(GlassState::toolbarAccent,GlassState::toolbarAccent);
+  p.dropdown("glass_style_exp19","Glass style","Soft","Lens").in(appearance).value(GlassState::glassStyle,GlassState::glassStyle);
+  p.checkbox("glass_menu_blur_exp23","Blur behind menus (Windows 11)").in(appearance).value(GlassState::menuBlur,GlassState::menuBlur);
+  p.checkbox("glass_light_effects_exp23","Lighter effects for slow computers").in(appearance).value(GlassState::lightEffects,GlassState::lightEffects);
+  p.dropdown("glass_browser_icons_exp12","Browser icons","Bitwig's own","Match the tint","Color by type").in(appearance).value(GlassState::browserIcons,GlassState::browserIcons);
+  p.dropdown("glass_toolbar_accent_beta2","Accent color",GlassState.accentNames()).in(appearance).value(GlassState::accentIndex,GlassState::accentIndex);
 
 
 

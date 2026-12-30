@@ -2,7 +2,7 @@ from pathlib import Path
 import tempfile, os, shutil, subprocess
 # Rc17Test uses Bitwig 6.1.4 class names, so it only compiles against the 6.1.4 port.
 root=Path(__file__).resolve().parents[1]
-mod=root/'bitwig-liquid-glass'
+mod=root/'source/bitwig-liquid-glass'
 deps=os.pathsep.join(str(p) for p in (root/'deps').glob('*.jar'))
 if not deps: raise SystemExit('See BUILD.md for the required local dependencies.')
 def run(*args,**kw):

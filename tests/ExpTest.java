@@ -24,8 +24,8 @@ public class ExpTest {
   check(panel==23&&Surfaces.opacity(23,60,Surfaces.Kind.DISPLAY)>panel&&Surfaces.opacity(23,60,Surfaces.Kind.SHELL)<panel&&Surfaces.opacity(90,60,Surfaces.Kind.LINE)<=36,"order");
   Beta5Test.RecordingPreferences small=new Beta5Test.RecordingPreferences(),full=new Beta5Test.RecordingPreferences();
   GlassState.allSettings(false);new GlassPrefs().declare(small);GlassState.allSettings(true);new GlassPrefs().declare(full);GlassState.allSettings(false);
-  check(small.controls.size()==13&&full.controls.containsKey("glass_exp_surfaces")&&full.controls.containsKey("glass_exp_fast_timeline")&&small.pages.size()==1,"short page "+small.controls.size());
-  check(full.controls.size()==113&&full.controls.keySet().containsAll(small.controls.keySet()),"full page "+full.controls.size());
+  check(small.controls.size()==18&&full.controls.containsKey("glass_exp_surfaces")&&full.controls.containsKey("glass_exp_fast_timeline")&&small.pages.size()==1,"short page "+small.controls.size());
+  check(full.controls.size()==118&&full.controls.keySet().containsAll(small.controls.keySet()),"full page "+full.controls.size());
   GlassState.surfaces(false);check(!Surfaces.active(),"can be switched off");GlassState.surfaces(true);
   System.out.println("Experimental checks passed: "+n);
  }

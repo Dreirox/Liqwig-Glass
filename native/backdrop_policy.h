@@ -5,7 +5,7 @@
 #include <initializer_list>
 namespace glassBackdrop {
 constexpr int fromSetting(char first) noexcept {
-    return first>='0'&&first<='4'?first-'0':1;
+    return first>='0'&&first<='5'?first-'0':1;
 }
 constexpr bool mica(int mode) noexcept { return mode==3||mode==4; }
 constexpr int systemMaterial(int mode) noexcept {
@@ -19,6 +19,8 @@ constexpr int systemMaterial(int mode) noexcept {
 // DWMWA_SYSTEMBACKDROP_TYPE exists from Windows 11 22H2. Informational only:
 // what DWM accepts decides the behaviour, not this number.
 constexpr unsigned systemMaterialBuild=22621;
+// "Liquid Glass" draws the background itself (liquid_backdrop.h) and needs Windows 11.
+constexpr bool liquid(int mode) noexcept { return mode==5; }
 constexpr bool usesSystemMaterial(int mode) noexcept { return mode==1||mode==3||mode==4; }
 // Acrylic, Mica and Mica Alt become Hyperglass when DWM rejects the material.
 constexpr int withoutSystemMaterial(int mode) noexcept { return usesSystemMaterial(mode)?2:mode; }
@@ -50,7 +52,7 @@ constexpr bool hasGap(long top,long bottom,const Bounds& monitor) noexcept {
 constexpr int whileCovering(int mode,bool covering) noexcept { return mode==1&&covering?2:mode; }
 // Without the detailed log only these lines are written. Failed Windows calls carry an 0x8... result.
 inline bool isProblem(const char* line) noexcept {
-    for(const char* mark:{"fail","ERROR","unavailable","missing","not installed","still covering","needs Windows","result=0x8","hr=0x8","set=0x8"})
+    for(const char* mark:{"Liquid backdrop","fail","ERROR","unavailable","missing","not installed","still covering","needs Windows","result=0x8","hr=0x8","set=0x8"})
         if(std::strstr(line,mark))return true;
     return false;
 }
@@ -61,6 +63,7 @@ constexpr const char* name(int mode) noexcept {
         case 2:return "Hyperglass";
         case 3:return "Mica";
         case 4:return "Mica Alt";
+        case 5:return "Glass";
         default:return "Unknown";
     }
 }

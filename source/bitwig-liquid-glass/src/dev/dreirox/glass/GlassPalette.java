@@ -44,13 +44,21 @@ public record GlassPalette(Map<String,Integer> roles, boolean flat) {
         String key="component.bte-theme-loader.group.themes.selected.0.id";
         return !properties.getProperty(key,"").isBlank();
     }
+    static final int STOCK=13;
+    /** Bitwig's own values, RGBA. Its accent is more than one color: values are orange, the "hitech" parts and the browser selection blue. */
+    private static final Map<String,Integer> STOCK_ACCENTS=Map.of("Accent (default)",0xFF8713FF,"Accent (hitech)",0x3EBAFFFF,"Implicit On (subtle)",0xE47611FF,
+        "Number field bar background",0xE57E0EFF,"Knob Value Color",0xFF7D0FFF,"Meter Hitech",0x3EBAFFFF,
+        "Dark tree background (selected)",0x387097FF,"Dark tree background (standby selected)",0x2C3B45FF,"Dark tree selection frame",0x629BC2FF);
+    private static Map<String,Integer> stock(Map<String,Integer> palette,List<String> names){
+        Map<String,Integer> result=new LinkedHashMap<>(palette);for(String role:names)result.put(role,STOCK_ACCENTS.get(role));return Map.copyOf(result);
+    }
     public static int accentRgb(int choice,int r,int g,int b) {
         return switch(choice) {
             case 1 -> 0xFFFFFF; case 2 -> 0xF5F5F5;
             case 3 -> (clamp(r)<<16)|(clamp(g)<<8)|clamp(b);
             case 4 -> 0xFFA459; case 5 -> 0xED8DA6; case 6 -> 0xAB9AF2;
             case 7 -> 0x78ABF4; case 8 -> 0x72D8E9; case 9 -> 0x80DFBC;
-            case 10 -> 0xA8D47A; case 11 -> 0xE9CB78;
+            case 10 -> 0xA8D47A; case 11 -> 0xE9CB78; case STOCK -> 0xFF8713;
             default -> -1;
         };
     }
@@ -67,13 +75,21 @@ public record GlassPalette(Map<String,Integer> roles, boolean flat) {
     /** Loud end of the volume meters; -1 keeps Bitwig's own colors. Colorless choices fall back to the other source. */
     public static int meterTopRgb(int mode,int tintAccent,int accent){
         if(mode<=0)return -1;
+        if(mode==2&&white(accent))return METER_GREY; // from white to grey
         int first=mode==2?accent:tintAccent,second=mode==2?tintAccent:accent;
         return colorful(first)?first:colorful(second)?second:-1;
     }
+    static final int METER_GREY=0x5C5F66;
+    private static boolean white(int rgb){return rgb>=0&&!colorful(rgb)&&(rgb&255)>=200;}
     private static boolean colorful(int rgb){
         if(rgb<0)return false;
         int r=(rgb>>>16)&255,g=(rgb>>>8)&255,b=rgb&255;
         return Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b))>=25;
+    }
+    /** The selected row of a list on the dashboard: its surface with some of the accent. */
+    public static int selectedRowRgb(int surface,int accent){
+        int c=0;for(int shift=16;shift>=0;shift-=8){int a=(surface>>>shift)&255,b=(accent>>>shift)&255;c|=(int)Math.round(a+(b-a)*.24)<<shift;}
+        return c;
     }
     /** Menu and dashboard surfaces: the tint's hue, dark enough for white text, keeping darker fields darker. */
     public static int shellTintRgb(int rgb,int r,int g,int b){
@@ -113,6 +129,30 @@ public record GlassPalette(Map<String,Integer> roles, boolean flat) {
         double k=max/255d;
         return (mix((rgb>>>16)&255,(r+(255-r)*.55)*k,.6)<<16)|(mix((rgb>>>8)&255,(g+(255-g)*.55)*k,.6)<<8)|mix(rgb&255,(b+(255-b)*.55)*k,.6);
     }
+    /** A light display: bright silver, laid thinly over the bar, so the glass shows through and black print stays readable. */
+    public static int litDisplayRgb(int r,int g,int b){
+        int max=Math.max(1,Math.max(r,Math.max(g,b)));double k=250d/max;
+        return (clamp((int)Math.round(r*k))<<16)|(clamp((int)Math.round(g*k))<<8)|clamp((int)Math.round(b*k));
+    }
+    /** Thin, but nearly white: as bright as a thick grey sheet, with much more of the desktop in it. */
+    public static final float LIT_ALPHA=.36f;
+    public static final int PRINT=0x0D0E10,PRINT_RED=0x82040A;
+    /**
+     * What is drawn on a light display, as print: accents black, light greys (switched-off icons) a weaker black, red a dark red.
+     * Dark greys such as the dividers stay. Returns 0xAARRGGBB, or -1 for "leave it".
+     */
+    public static long litPrint(int r,int g,int b,float a){
+        int max=Math.max(r,Math.max(g,b)),min=Math.min(r,Math.min(g,b));if(a<=0)return -1;
+        double strength;int rgb=PRINT;
+        if(max-min<=24){if(max<=90)return -1;strength=.25+.45*max/255d;}
+        else{strength=a>=.5f?1/a:1;if(r>=150&&g<=60&&b<=60)rgb=PRINT_RED;}
+        return ((long)Math.round(255*Math.min(1,a*strength))<<24)|rgb;
+    }
+    /** Displays: nearly black, with a hint of the tint. */
+    public static int displayRgb(int r,int g,int b){
+        double k=26d/Math.max(26,Math.max(r,Math.max(g,b)));
+        return (clamp((int)Math.round(r*k))<<16)|(clamp((int)Math.round(g*k))<<8)|clamp((int)Math.round(b*k));
+    }
     /** Overall look: contrast, brightness and color intensity in percent, 100 = unchanged. Alpha is never touched. */
     public static int[] lookTable(int contrast,int brightness){
         double gamma=Math.pow(2,(100-Math.max(0,Math.min(200,brightness)))/100d*.9),slope=.5+Math.max(0,Math.min(200,contrast))/200d;
@@ -141,6 +181,7 @@ public record GlassPalette(Map<String,Integer> roles, boolean flat) {
     private static int mix(double from,double to,double k){return clamp((int)Math.round(from+(to-from)*k));}
     private static int clamp(int x){return Math.max(0,Math.min(255,x));}
     public Map<String,Integer> resolve(int choice,int r,int g,int b){
+        if(choice==STOCK)return stock(roles,ACCENTS);
         int rgb=accentRgb(choice,r,g,b);
         if(rgb<0)return roles;
         Map<String,Integer> result=new LinkedHashMap<>(roles);
@@ -181,6 +222,7 @@ public record GlassPalette(Map<String,Integer> roles, boolean flat) {
     // Scope these roles to browser widgets at resolution time. A subdued
     // accent shade maintains white text contrast even with a bright custom RGB.
     public Map<String,Integer> resolveBrowserSelection(Map<String,Integer> palette,int choice,int r,int g,int b){
+        if(choice==STOCK)return stock(palette,BROWSER_SELECTIONS);
         int rgb=accentRgb(choice,r,g,b);
         if(rgb<0)return palette;
         int red=(rgb>>>16)&255,green=(rgb>>>8)&255,blue=rgb&255;

@@ -173,6 +173,8 @@ final class Surfaces {
         float alpha=panel==2&&kind==Kind.FIELD?GlassProbe.inspectorFieldAlpha(GlassState.inspectorOpacity())
             :(float)(opacity(GlassState.panelOpacity(panel),GlassState.hierarchyStrength(),kind)/100);
         Ieo c;int tint=GlassState.effectiveTint();
+        if(GlassState.silver()&&GlassState.vivid()&&tint==2&&kind==Kind.DISPLAY) // black print on silver
+            return new Ieo(14/255f,14/255f,15/255f,alpha+(1-alpha)*.36f);
         if(cool(original))original=grey(original);
         if(tint==0||!kind.frame&&GlassState.vivid())c=new Ieo(original.jaQ(),original.EwU(),original.qKA(),alpha);
         else if(tint==2)c=new Ieo((float)(GlassState.effectiveRed()/255),(float)(GlassState.effectiveGreen()/255),(float)(GlassState.effectiveBlue()/255),alpha);
