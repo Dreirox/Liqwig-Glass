@@ -1,8 +1,12 @@
-# Liqwig Glass Beta 3.1
+# Liqwig Glass Beta 3.2
 
 | Mod | Download |
 | --- | --- |
-| Interface: Liqwig Glass 0.6.4 | `bitwig-liquid-glass-0.6.4.zip` |
+| Interface: Liqwig Glass 0.6.5 | `bitwig-liquid-glass-0.6.5.zip` |
+
+## New in Beta 3.2
+
+- **Works with Patchbay 1.0.0 again.** Bitwig did not start when Liqwig Glass was turned on together with "Framework: Themes" or "Framework: Interface", because both changed the same places in Bitwig. Liqwig Glass now uses places of its own. Nothing changes in how it looks.
 
 ## New in Beta 3.1
 

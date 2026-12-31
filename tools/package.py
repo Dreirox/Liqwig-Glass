@@ -11,7 +11,7 @@ args=parser.parse_args()
 if args.port614:mod=root/'bitwig-liquid-glass'
 version='6.1.4' if args.port614 else '6.1'
 name='existing-native' if args.existing_native else 'windows-x64'
-number='0.6.4'
+number='0.6.5'
 # The Patchbay Launcher only finds <mod-id>-<version>.zip.
 out=root/'dist'/(mod.name+'-'+number+('' if args.port614 and not args.existing_native else '-bitwig-'+version+'-'+name)+'.zip')
 out.parent.mkdir(exist_ok=True)

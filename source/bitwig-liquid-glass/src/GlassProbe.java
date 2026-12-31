@@ -9,6 +9,7 @@ import com.bitwig.graphics.oJn;
 import com.bitwig.graphics.Tl3;
 import com.bitwig.graphics.rxJ;
 import com.bitwig.graphics.nj2;
+import com.bitwig.graphics.H3Y;
 import com.bitwig.graphics.Zj3;
 import com.bitwig.flt.widget.core.timeline.qFm;
 import java.util.Collections;
@@ -22,7 +23,6 @@ import dev.dreirox.glass.GlassState;
 import com.bitwig.flt.widget.core.device.Ozp;
 import com.bitwig.flt.widget.core.device.x1Q;
 import com.bitwig.flt.widget.core.device.Msg;
-import com.bitwig.flt.widget.core.device.H3Y;
 import com.bitwig.flt.widget.core.device.Xjk;
 public final class GlassProbe {
     private GlassProbe(){}
@@ -639,13 +639,24 @@ public final class GlassProbe {
     private record Unfiltered(duh widget,rxJ graphics){}
     private static final ThreadLocal<Unfiltered> unfiltered=new Slot<>();
     public static void enterDisabled(duh widget,rxJ g){unfiltered.set(new Unfiltered(widget,g));}
+    /** An element without a function right now. The display has its own way of greying out, see paintDisabledDisplay. */
+    public static void paintDisabledChild(duh widget,rxJ g){
+        if(widget instanceof aOH||!darkTest()){widget.c_(g);return;}
+        rxJ grey;
+        try{grey=greyedOut(widget,g);}
+        catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("disabled-paint","Disabled element fallback: "+failure);widget.c_(g);return;}
+        widget.YLV(grey);
+    }
+    private static rxJ greyedOut(duh widget,rxJ g){
+        Ieo behind=widget.Tlk();
+        cNp stock=widget instanceof aOH?new dBQ(behind,.75):new cNq(new cNp[]{new cNs(.25),new dBQ(behind,.5)});
+        return new nj2(g,new SwitchedOff(stock,false));
+    }
     public static void paintDisabled(duh widget,rxJ filtered){
         Unfiltered raw=unfiltered.get();unfiltered.remove();
         rxJ g=filtered;
         if(raw!=null&&raw.widget()==widget&&darkTest())try{
-            Ieo behind=widget.Tlk();
-            cNp stock=widget instanceof aOH?new dBQ(behind,.75):new cNq(new cNp[]{new cNs(.25),new dBQ(behind,.5)});
-            g=new nj2(raw.graphics(),new SwitchedOff(stock,false));
+            g=greyedOut(widget,raw.graphics());
         }catch(RuntimeException|AssertionError|LinkageError failure){GlassState.once("disabled-paint","Disabled element fallback: "+failure);}
         widget.YLV(g);
     }
@@ -861,7 +872,7 @@ public final class GlassProbe {
         for(int i=0;i<64 && w!=null;i++,w=w.xxo()){
             if(w instanceof cFv)return new Region(1,w);
             if(w instanceof aLF || w instanceof aXN)inspector=w;
-            if(w instanceof Ozp || w instanceof Msg || w instanceof H3Y || w instanceof aYi)device=w;
+            if(w instanceof Ozp || w instanceof Msg || DeviceTypes.is(w) || w instanceof aYi)device=w;
             if(w instanceof aXY)arranger=w;
             if(observeEditor && (w instanceof aZa || (editor==null && w instanceof qFm)))editor=w;
             if(w instanceof aYw || (mixer==null && w instanceof aYE))mixer=w;
@@ -2746,15 +2757,14 @@ public final class GlassProbe {
         return (float)(floor+(1-floor)*Math.max(0,Math.min(100,opacity))/100);
     }
     private static final ThreadLocal<duh> pianoKeyScope=new Slot<>();
-    public static void pianoWhiteKeyColor(rxJ g,Ieo c){pianoKeyColor(g,c,true);}
-    public static void pianoBlackKeyColor(rxJ g,Ieo c){pianoKeyColor(g,c,false);}
-    private static void pianoKeyColor(rxJ g,Ieo c,boolean light){
-        duh w=pianoKeyScope.get();
-        if(w!=null&&c!=null&&light){
-            Ieo glass=new Ieo(c.jaQ(),c.EwU(),c.qKA(),c.FHv()*pianoKeyAlpha(true,GlassState.editorOpacity()));
-            g.YLV(glass);
-            if(GlassState.opacityScan())OpacityScanner.focus(w,light?"Piano white key fill":"Piano black key fill");
-        }else g.YLV(c);
+    /** The white keys are one large area behind everything else. The black ones stay as they are. */
+    public static void fillWhiteKeys(rxJ g){
+        duh w=pianoKeyScope.get();Brush n=brush.get();
+        if(w!=null&&n.on&&n.set){
+            Ieo c=n.color();g.YLV(new Ieo(c.jaQ(),c.EwU(),c.qKA(),c.FHv()*pianoKeyAlpha(true,GlassState.editorOpacity())));
+            if(GlassState.opacityScan())OpacityScanner.focus(w,"Piano white key fill");
+        }
+        g.FSQ();
     }
     static boolean editorAutomationLabelPath(String theme,long w,long h,String... p){
         if(w<16||w>256||h<16||h>4096||!containsPath(p,"aIA")||!containsPath(p,"aZa")
@@ -2895,7 +2905,7 @@ public final class GlassProbe {
             if(p instanceof x1Q)return false;
             if(p==r.root())break;
         }
-        if(w==r.root() || w instanceof aYi || w instanceof Msg || w instanceof H3Y || w instanceof Ozp)return true;
+        if(w==r.root() || w instanceof aYi || w instanceof Msg || DeviceTypes.is(w) || w instanceof Ozp)return true;
         // The chain is hosted in a dmM inside a dSl/dVa viewport, outside Ozp.
         return layout(type) && w.skO()>=48 && w.SLz()>=100;
     }
@@ -4332,8 +4342,23 @@ public final class GlassProbe {
             default -> color;
         };
     }
-    public static void recordHoverFill(rxJ g,Ieo c){g.YLV(iconBrush(g,c));}
-    public static void recordHoverStroke(rxJ g,Ieo c){g.TUp(iconBrush(g,c));}
+    /** The last color Bitwig, a theme or another mod asked for, noted only while an element that needs it is drawn. */
+    private static final class Brush{boolean on,set;double r,g,b,a;Ieo color(){return new Ieo((float)r,(float)g,(float)b,(float)a);}}
+    private static final ThreadLocal<Brush> brush=ThreadLocal.withInitial(Brush::new);
+    public static void brushColor(rxJ g,double red,double green,double blue,double alpha){
+        Brush n=brush.get();
+        if(n.on){n.set=true;n.r=red;n.g=green;n.b=blue;n.a=alpha;}
+        g.v33(red,green,blue,alpha);
+    }
+    private static void paintWithBrush(duh w,rxJ g){
+        Brush n=brush.get();boolean before=n.on;n.on=true;n.set=false;
+        try{w.v33(g);}finally{n.on=before;n.set=false;}
+    }
+    public static void drawIcon(H3Y icon,rxJ g,double x,double y){
+        Brush n=brush.get();
+        if(n.on&&n.set){Ieo color=n.color(),ink=iconBrush(g,color);if(ink!=color)g.YLV(ink);}
+        icon.v33(g,x,y);
+    }
     static boolean pianoPitchCanvasPath(long w,long h,String... p){
         return w>=128&&h>=16&&startsPath(p,TL+"gzM",TL+"QmE")
             &&orderedPath(p,"aIA",TL+"XWp","aZa");
@@ -4414,7 +4439,7 @@ public final class GlassProbe {
             if(ink!=IconInk.STOCK){
                 IconScope prior=recordHoverScope.get();
                 recordHoverScope.set(new IconScope(g,ink));
-                try{w.v33(g);}finally{if(prior==null)recordHoverScope.remove();else recordHoverScope.set(prior);}
+                try{paintWithBrush(w,g);}finally{if(prior==null)recordHoverScope.remove();else recordHoverScope.set(prior);}
                 return;
             }
         }
@@ -4423,7 +4448,7 @@ public final class GlassProbe {
         if(widgetType(w).equals(TL+"Ntj")&&darkTest()&&GlassState.editorEnabled()&&GlassState.editorTools()
             &&GlassState.editorOpacity()<100&&pianoKeyPath(w.SLz(),w.skO(),compactPath(w))){
             duh priorKey=pianoKeyScope.get();pianoKeyScope.set(w);
-            try{w.v33(g);}finally{if(priorKey==null)pianoKeyScope.remove();else pianoKeyScope.set(priorKey);}
+            try{paintWithBrush(w,g);}finally{if(priorKey==null)pianoKeyScope.remove();else pianoKeyScope.set(priorKey);}
             return;
         }
         ControlPaint prior=controlPaint.get(),current=null;
@@ -4594,37 +4619,85 @@ public final class GlassProbe {
         detailApplied(w,"Rounded strip pan track",tint);return true;
     }
     @SuppressWarnings("rawtypes")
-    public static void pillPath(rxJ g,double x,double y,double w,double h,double r,java.util.EnumSet corners){
-        corners=frameCorners(g,x,y,w,h,corners);
-        g.v33(x,y,w,h,frameRadius(g,x,y,w,h,r,corners),corners);
+    /** The frame Bitwig is drawing right now. Its shape comes from calls that no other mod replaces. */
+    private static final class FrameBox{rxJ g;double x,y,w,h,stock,radius;java.util.EnumSet excluded,corners;boolean saved,added;}
+    private static final ThreadLocal<FrameBox> frameBox=ThreadLocal.withInitial(FrameBox::new);
+    public static void enterFrame(rxJ g,double x,double y,double w,double h,java.util.EnumSet excluded){
+        FrameBox b=frameBox.get();b.g=g;b.x=x;b.y=y;b.w=w;b.h=h;b.excluded=excluded;b.corners=null;b.stock=b.radius=0;b.saved=b.added=false;
     }
-    @SuppressWarnings("rawtypes")
-    public static void pillFill(rxJ g,double x,double y,double w,double h,double r,java.util.EnumSet corners){
-        corners=frameCorners(g,x,y,w,h,corners);
-        g.TUp(x,y,w,h,frameRadius(g,x,y,w,h,r,corners),corners);
+    public static void enterFrameInset(dxP style,rxJ g,double x,double y,double w,double h,java.util.EnumSet excluded){
+        double line=style.TUp(g);enterFrame(g,x+line,y+line,w-2*line,h-2*line,excluded);
     }
-    @SuppressWarnings("rawtypes")
-    public static void pillCutout(rxJ g,double x,double y,double w,double h,double r,java.util.EnumSet corners){
-        corners=frameCorners(g,x,y,w,h,corners);
-        double radius=frameRadius(g,x,y,w,h,r,corners);
+    /** Bitwig paints what lies outside a rounded control. On glass that has to be the glass behind it. */
+    public static void enterFrameCutout(rxJ g,double x,double y,double w,double h,java.util.EnumSet excluded){
+        enterFrame(g,x,y,w,h,excluded);
         ControlPaint p=controlPaint.get();
-        if(GlassState.controlPolish()&&pillScope(g,x,y,w,h)&&p!=null){
-            try{
-                Region region=region(p.widget());int panel=p.toolbar()?7:region==null?0:region.panel();
-                if((panel==7&&GlassState.transportButtons()&&GlassState.chromeEnabled()&&GlassState.chromeOpacity()<100)
-                    ||(panel==2&&extraBackingEnabled(64))||(panel==4&&GlassState.arrangerEnabled()&&GlassState.arrangerOpacity()<100)
-                    ||(panel==5&&GlassState.mixerEnabled()&&GlassState.mixerOpacity()<100)){
-                    Ieo tint=surfaceTint(p.widget(),panel);
-                    if(tint!=null){
-                        g.AxB();try{g.v33(KGE.valueOf("SOURCE"));g.YLV(glassTone(tint));g.YLV(x,y,w,h,radius,corners);}finally{g.LHs();}
-                        return;
-                    }
-                }
-            }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("control-cutout"))GlassState.log("Control cutout fallback "+e);}}
-        }
-        g.YLV(x,y,w,h,radius,corners);
+        if(!GlassState.controlPolish()||p==null||!pillScope(g,x,y,w,h))return;
+        try{
+            Region region=region(p.widget());int panel=p.toolbar()?7:region==null?0:region.panel();
+            if((panel==7&&GlassState.transportButtons()&&GlassState.chromeEnabled()&&GlassState.chromeOpacity()<100)
+                ||(panel==2&&extraBackingEnabled(64))||(panel==4&&GlassState.arrangerEnabled()&&GlassState.arrangerOpacity()<100)
+                ||(panel==5&&GlassState.mixerEnabled()&&GlassState.mixerOpacity()<100)){
+                Ieo tint=surfaceTint(p.widget(),panel);
+                if(tint!=null){tint=glassTone(tint);g.AxB();frameBox.get().saved=true;g.v33(KGE.valueOf("SOURCE"));g.YLV(tint);}
+            }
+        }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("control-cutout"))GlassState.log("Control cutout fallback "+e);}}
     }
-    @SuppressWarnings("rawtypes")
+    public static void leaveFrame(){
+        FrameBox b=frameBox.get();rxJ g=b.g;b.g=null;b.excluded=null;
+        if(g==null)return;
+        if(b.saved){b.saved=false;g.LHs();}
+        Ieo line=frameLine.get();
+        if(line==null)return;
+        frameLine.remove();
+        if(GlassState.liquid()&&b.corners!=null){g.AxB();try{g.v33(KGE.valueOf("OVER"));g.TUp(line);LiquidEdge.frame(g,b.x,b.y,b.w,b.h,b.radius,b.corners);}finally{g.LHs();}}
+    }
+    @SuppressWarnings("unchecked")
+    /** Which corners are round. Bitwig squares some number fields; with rounded controls they get theirs back. */
+    public static java.util.EnumSet frameSet(java.util.EnumSet corners){
+        FrameBox b=frameBox.get();
+        if(b.g==null)return corners;
+        java.util.EnumSet wanted=frameCorners(b.g,b.x,b.y,b.w,b.h,corners);
+        b.added=wanted!=corners;
+        if(b.added)corners.addAll(wanted); // Bitwig made this copy for this one frame
+        return b.corners=corners;
+    }
+    /** The corners as they will be asked for a moment later, only to know whether there are any. */
+    private static java.util.EnumSet frameHasCorners(dxP style,FrameBox b,double stock){
+        return stock==0||style.v33(b.excluded)?squareNumericCorners(b.g,b.x,b.y,b.w,b.h):ALL_CORNERS;
+    }
+    private static final java.util.EnumSet ALL_CORNERS=java.util.EnumSet.allOf(bgM.class);
+    public static double frameArc(dxP style,rxJ g){
+        double stock=style.v33(g);FrameBox b=frameBox.get();b.stock=stock;
+        return b.g!=g?stock:frameRadius(g,b.x,b.y,b.w,b.h,stock,frameHasCorners(style,b,stock));
+    }
+    /** The filled part inside a line, half a pixel smaller. */
+    public static double frameArcInner(double zero,double inner){
+        FrameBox b=frameBox.get();rxJ g=b.g;
+        if(g==null)return Math.max(zero,inner);
+        double stock=Math.max(zero,b.stock-.5);long line=Math.round(g.YLV());
+        return frameRadius(g,b.x+line,b.y+line,b.w-2*line,b.h-2*line,stock,b.corners);
+    }
+    /** Bitwig takes half the line off the result. */
+    public static double frameArcLine(dxZ style,rxJ g){
+        double stock=style.v33(g);FrameBox b=frameBox.get();
+        if(b.g!=g)return stock;
+        double half=.5*style.FHv(g.jaQ());b.radius=stock-half;
+        return frameLine.get()!=null?stock:frameRadius(g,b.x,b.y,b.w,b.h,stock-half,frameHasCorners(style,b,stock))+half;
+    }
+    private static boolean subduedFrame(){return Boolean.TRUE.equals(transportGlassPaint.get());}
+    // Keep the theme's full active-state outlines. Only neutral transparent toolbar buttons receive a subdued specular rim.
+    public static Ieo frameShadeUpper(eeC theme,duh w){Ieo stock=theme.v33(w);return subduedFrame()?new Ieo(.91f,.93f,.96f,.32f):stock;}
+    public static Ieo frameShadeLower(eeC theme,duh w){Ieo stock=theme.v33(w);return subduedFrame()?new Ieo(.60f,.64f,.69f,.16f):stock;}
+    public static Ieo frameShadeLine(eeC theme,duh w){return subduedLine(theme.v33(w));}
+    private static Ieo subduedLine(Ieo stock){
+        if(!GlassState.controlPolish()||!subduedFrame())return stock;
+        frameMode("OVER");return new Ieo(.83f,.86f,.91f,.24f);
+    }
+    /** A panel frame keeps the corners Bitwig gave it. */
+    private static void plainCorners(){FrameBox b=frameBox.get();if(b.g!=null&&b.added)b.corners.clear();}
+    /** Holds until Bitwig restores its own state after the line. */
+    private static void frameMode(String mode){rxJ g=frameBox.get().g;if(g!=null)g.v33(KGE.valueOf(mode));}
     public static void pillGradientBorder(rxJ g,double x,double y,double w,double h,double r,Ieo a,Ieo b,java.util.EnumSet corners){
         if(corners!=null&&corners.isEmpty()){
             java.util.EnumSet alternate=squareNumericCorners(g,x,y,w,h);
@@ -4664,14 +4737,14 @@ public final class GlassProbe {
     }
     public static Ieo frameLineColor(eeC theme,duh w){
         frameLine.remove();
-        Ieo stock=theme.v33(w);
+        Ieo stock=subduedLine(theme.v33(w));
         try{
             String role=String.valueOf(theme.IFc());boolean focused=role.equals("Panel Stroke (focused)");
             if(!focused&&!role.equals("Grey 5")||!darkTest())return stock;
             Ieo pane=framePane(w);
             if(pane!=null){
                 if(GlassState.liquidBackdrop()){Region place=region(w);LiquidPanels.seen(place!=null&&place.panel()==2?place.root():w);}
-                Ieo line=focused?focusLine(pane):pane;frameLine.set(line);
+                Ieo line=focused?focusLine(pane):pane;frameLine.set(line);frameMode("SOURCE");plainCorners();
                 detailApplied(w,focused?"Focused panel frame":"Panel frame",line);return line;
             }
             return GlassState.surfaces()&&GlassState.vivid()?shellTint(stock):stock; // dialogs stay solid
@@ -4915,7 +4988,7 @@ public final class GlassProbe {
             detailApplied(w,"Toolbar utility group matching surface",tint);
         }catch(RuntimeException|AssertionError|LinkageError e){{if(GlassState.claimLog("dev98-toolbar-group"))GlassState.log("Toolbar group fallback: "+e);}}
     }
-    // Beta 3.1: restricted structural paths, no global theme or native changes.
+    // Beta 3.2: restricted structural paths, no global theme or native changes.
     private static boolean beta3DeviceDetails(){
         return darkTest()&&GlassState.beta3Details()&&GlassState.deviceEnabled()&&GlassState.deviceOpacity()<100;
     }

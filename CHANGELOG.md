@@ -1,5 +1,9 @@
 # Changelog
 
+## Beta 3.2 (0.6.5)
+
+- **Works with Patchbay 1.0.0 again.** Bitwig did not start when Liqwig Glass was turned on together with "Framework: Themes" or "Framework: Interface", because both changed the same places in Bitwig. Liqwig Glass now uses places of its own. Nothing changes in how it looks.
+
 ## Beta 3.1 (0.6.4)
 
 - If Bitwig is set to the Vulkan graphics engine, the backdrop setting now says that it needs Direct3D. The see-through window relies on the Direct3D output, which does not exist with Vulkan.
